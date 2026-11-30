@@ -37,7 +37,7 @@ Una **sala** es la unidad autónoma de trabajo y de contención de fallos: tiene
 
 1. **Solo por compuerta.** Una sala importa a otra únicamente por su compuerta. Las compuertas «por crear» o «por definir» son deuda declarada de su sala y nacen con su tarea.
 2. **Una sola fuente de asignación.** Este catálogo declara qué sala responde de cada requisito; cada tarea en `governance/tareas/` declara la sala que la ejecuta y los archivos de su propiedad exclusiva.
-3. **Puntos de contención.** `app_core/`, `compose*.yaml`, el arnés, `INVARIANTS.md`, `FUENTES_Y_BIBLIOGRAFIA.md` y `VPA_INDEX.md` los edita solo el coordinador de la sesión; cada sala entrega sus herramientas MCP a través de `herramientas_glamping/server.py` por su compuerta.
+3. **Puntos de contención.** `app_core/`, `compose*.yaml`, el arnés, `INVARIANTS.md`, `FUENTES_Y_BIBLIOGRAFIA.md` y `VPA_MAP.md` los edita solo el coordinador de la sesión; cada sala entrega sus herramientas MCP a través de `herramientas_glamping/server.py` por su compuerta.
 4. **Árbitro de salida.** Una entrega se acepta con el arnés en Exit Code 0, `adpa_linter` y `huellas_linter` sin errores en sus archivos y las evaluaciones de la fase sobre umbral.
 5. **Reservado al propietario.** Cuenta de Meta, claves de Anthropic, credenciales del PMS y del CRM, despliegue en el servidor contable: no los cambia ningún agente.
 

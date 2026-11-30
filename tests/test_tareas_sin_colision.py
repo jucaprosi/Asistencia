@@ -50,7 +50,7 @@ RECURSOS_POR_SALA = {
     "panel_operativo": {"tests/e2e/"},
 }
 CAMPOS = ("id", "ola", "fase", "estado", "sala", "rol", "propiedad", "arbitro", "depende_de", "bloqueada_por")
-GOBERNANZA_COMUN = frozenset({"governance/tareas/TASKS.md", "docs/adr/README.md", "governance/artefactos/VPA_INDEX.md"})
+GOBERNANZA_COMUN = frozenset({"governance/tareas/TASKS.md", "docs/adr/README.md", "governance/artefactos/VPA_MAP.md"})
 # R2: los conftest.py son compartidos (fixtures de toda una carpeta): ninguna ficha de sala los toma, ni con límite.
 def _es_conftest(ruta: str) -> bool:
     return ruta == "conftest.py" or ruta.endswith("/conftest.py")

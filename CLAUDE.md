@@ -43,7 +43,7 @@
 
 > **ENFORCE: Ausencia de secretos en repositorio.** Árbitro: `scripts/verificar_secretos.py`.
 
-> **ENFORCE: Nido de artefactos vivos antes del código.** No se escribe `.py` si falta alguno de `governance/artefactos/{PRD.md, INVARIANTS.md, FUENTES_Y_BIBLIOGRAFIA.md, VPA_INDEX.md, PROBLEMS.json}`. Árbitro: test `tests/test_especificacion.py` en el arnés.
+> **ENFORCE: Nido de artefactos vivos antes del código.** No se escribe `.py` si falta alguno de `governance/artefactos/{PRD.md, INVARIANTS.md, FUENTES_Y_BIBLIOGRAFIA.md, VPA_MAP.md, PROBLEMS.json}`. Árbitro: test `tests/test_especificacion.py` en el arnés.
 
 > **ENFORCE: Sellado.** Una fase se da por completada solo con `ejecutar_arnes_glamping.bat` (o `.sh`) en Exit Code 0 y su certificado `.test_verdict.json` en `governance/artefactos/data/`. El arnés nace en la fase 0 (TASK-000). Hasta entonces el cierre de sesión se registra como `fallo_honesto`, nunca como éxito autodeclarado.
 
@@ -53,7 +53,7 @@
 
 ## Método (guía, sin árbitro)
 
-- **Búsqueda por rastro.** Antes de buscar en lenguaje natural, busca el rastro: `git grep --untracked "¤arm-jarvis"` devuelve PRD, invariantes, tarea, ADR y código de esa capacidad en una sola pasada. El índice de rastros está en `governance/artefactos/VPA_INDEX.md`.
+- **Búsqueda por rastro.** Antes de buscar en lenguaje natural, busca el rastro: `git grep --untracked "¤arm-jarvis"` devuelve PRD, invariantes, tarea, ADR y código de esa capacidad en una sola pasada. El índice de rastros está en `governance/artefactos/VPA_MAP.md`.
 - **Decisiones pendientes.** Las marcas `[DECISIÓN PENDIENTE]` del PRD no se resuelven por iniciativa de la IA: se proponen al propietario con un ADR en estado *Propuesto*.
 - **Secretos.** Tokens de Meta, claves de Anthropic, credenciales del PMS y del CRM no se escriben en el repositorio ni se repiten en el chat; viven en variables de entorno o en el gestor de secretos del servidor.
 - **Conducta.** Investigar la causa raíz antes de proponer alternativas; no parchear; no pedir input interactivo si hay vía no interactiva; ante un comando que exige privilegios, parar y reportar el comando exacto.

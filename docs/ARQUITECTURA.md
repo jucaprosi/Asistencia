@@ -118,7 +118,7 @@ glamping-imbabura-agent/
 ├── evals/           set_dorado.jsonl · inyecciones.jsonl · ventas.jsonl · enrutador.jsonl
 ├── scripts/         seed_knowledge.py · run_evals.py
 ├── tests/           una carpeta por sala + test_canal_oficial.py · test_sin_clientes_ota.py · test_interfaz_purificada.py · test_estructura_adpa.py
-└── governance/      artefactos/ (PRD · INVARIANTS · FUENTES · VPA_INDEX · PROBLEMS.json · data/) · tareas/
+└── governance/      artefactos/ (PRD · INVARIANTS · FUENTES · VPA_MAP · PROBLEMS.json · data/) · tareas/
 ```
 
 Convenciones: un `pyproject.toml` en la raíz con un paquete por sala (`features.<sala>`), de modo que cada sala se prueba sola (`pytest tests/<sala>`) y se puede extraer a su propio paquete si algún día se despliega aparte, como pedía el informe §11.
