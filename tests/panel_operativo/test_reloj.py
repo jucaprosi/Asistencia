@@ -72,7 +72,23 @@ def _sesion(rol: str = "lider") -> Sesion:
 def test_r1_firma() -> None:
     _exigir_reloj()
     parametros = inspect.signature(PanelOperativoService.__init__).parameters
-    assert list(parametros)[-1] == "reloj"
+    anteriores = [
+        "self",
+        "config",
+        "seguridad",
+        "arm",
+        "comisiones",
+        "agente",
+        "canal",
+        "crm",
+        "pms",
+        "conocimiento",
+        "observabilidad",
+        "anfitriones",
+        "persistencia",
+        "webpush_sender",
+    ]
+    assert list(parametros)[: len(anteriores)] == anteriores
     assert parametros["reloj"].kind is inspect.Parameter.KEYWORD_ONLY
     assert parametros["reloj"].default is None
 

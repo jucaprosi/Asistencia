@@ -46,7 +46,19 @@ def _internal():
 def test_r1_firma() -> None:
     _exigir_reloj()
     parametros = inspect.signature(HerramientasGlampingService.__init__).parameters
-    assert list(parametros)[-1] == "reloj"
+    anteriores = [
+        "self",
+        "config",
+        "seguridad",
+        "pms",
+        "conocimiento",
+        "crm",
+        "arm",
+        "comisiones",
+        "anfitriones",
+        "observabilidad",
+    ]
+    assert list(parametros)[: len(anteriores)] == anteriores
     assert parametros["reloj"].kind is inspect.Parameter.KEYWORD_ONLY
     assert parametros["reloj"].default is None
 

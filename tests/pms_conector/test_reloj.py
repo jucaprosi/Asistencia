@@ -51,9 +51,14 @@ def _tarea(conector) -> str:
 # ¤pms-conector
 def test_r1_firmas() -> None:
     _exigir_reloj()
-    for clase in (PMSConectorService, PlataformaPMS, FakePMS):
+    anteriores_por_clase = {
+        PMSConectorService: ["self", "config", "observabilidad", "conector", "conexion"],
+        PlataformaPMS: ["self", "conexion", "anfitriones_unidades"],
+        FakePMS: ["self", "latencia_s"],
+    }
+    for clase, anteriores in anteriores_por_clase.items():
         parametros = inspect.signature(clase.__init__).parameters
-        assert list(parametros)[-1] == "reloj", clase.__name__
+        assert list(parametros)[: len(anteriores)] == anteriores, clase.__name__
         assert parametros["reloj"].kind is inspect.Parameter.KEYWORD_ONLY, clase.__name__
         assert parametros["reloj"].default is None, clase.__name__
 

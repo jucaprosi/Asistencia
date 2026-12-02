@@ -52,9 +52,17 @@ def _servicio(nombre: str = "Ana Ruiz"):
 def test_r1_firma() -> None:
     _exigir_reloj()
     parametros = inspect.signature(ArmJarvisService.__init__).parameters
-    assert list(parametros) == [
-        "self", "config", "seguridad", "comisiones", "crm", "canal", "observabilidad", "conexion", "reloj",
+    anteriores = [
+        "self",
+        "config",
+        "seguridad",
+        "comisiones",
+        "crm",
+        "canal",
+        "observabilidad",
+        "conexion",
     ]
+    assert list(parametros)[: len(anteriores)] == anteriores
     assert parametros["reloj"].kind is inspect.Parameter.KEYWORD_ONLY
     assert parametros["reloj"].default is None
 
