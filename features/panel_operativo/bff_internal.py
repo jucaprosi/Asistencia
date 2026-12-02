@@ -546,7 +546,7 @@ def crear_router_bff(servicio: PanelOperativoService) -> APIRouter:
         if sesion.rol not in {"lider", "administrador"}:
             raise HTTPException(status_code=403, detail={"mensaje_usuario": "No tiene permisos para ver el tablero de comisiones."})
         try:
-            datos = servicio.tablero_comisiones(sesion, periodo_id=periodo or "2026-10")
+            datos = servicio.tablero_comisiones(sesion, periodo_id=periodo)
             return JSONResponse(content=jsonable_encoder(datos), headers={"Cache-Control": "no-store"})
         except ErrorPanel as exc:
             if exc.codigo == "rol_no_autorizado":
@@ -565,7 +565,7 @@ def crear_router_bff(servicio: PanelOperativoService) -> APIRouter:
         if sesion.rol not in {"lider", "administrador"}:
             raise HTTPException(status_code=403, detail={"mensaje_usuario": "No tiene permisos para ver estados de cuenta de vendedores."})
         try:
-            datos = servicio.estado_cuenta_vendedor(sesion, vendedor_id, periodo_id=periodo or "2026-10")
+            datos = servicio.estado_cuenta_vendedor(sesion, vendedor_id, periodo_id=periodo)
             return JSONResponse(content=jsonable_encoder(datos), headers={"Cache-Control": "no-store"})
         except ErrorPanel as exc:
             if exc.codigo == "rol_no_autorizado":

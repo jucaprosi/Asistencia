@@ -5,9 +5,10 @@
 from __future__ import annotations
 
 import re
-from datetime import date, datetime
+from datetime import date, datetime, timezone
 from decimal import Decimal
-from typing import Any, Mapping
+from typing import Any, Callable, Mapping
+from zoneinfo import ZoneInfo
 
 from features.arm_jarvis.persistencia_internal import RepositorioArm
 from features.arm_jarvis.tipos import (
@@ -28,10 +29,23 @@ CAMBIOS_PERMITIDOS = {"notificaciones.al_validar", "notificaciones.al_rechazar"}
 
 
 # ¤arm-jarvis
+def _hoy_ecuador(instante: datetime | None = None) -> date:
+    """Fecha en Ecuador del instante dado (o de ahora); en Cloud Run date.today() es la fecha UTC."""
+    return (instante or datetime.now(timezone.utc)).astimezone(ZoneInfo("America/Guayaquil")).date()
+
+
+# ¤arm-jarvis
 class AsistenteLider:
     """Procesa consultas operativas del líder y orquesta cambios de configuración acotados."""
 
-    def __init__(self, repositorio: RepositorioArm, config: Mapping[str, Any] | None = None) -> None:
+    def __init__(
+        self,
+        repositorio: RepositorioArm,
+        config: Mapping[str, Any] | None = None,
+        *,
+        reloj: Callable[[], date] | None = None,
+    ) -> None:
+        self._reloj = _hoy_ecuador if reloj is None else reloj
         self._repo = repositorio
         self._config = config or {}
 
@@ -75,7 +89,7 @@ class AsistenteLider:
                 if nombre_mes in p:
                     mes_num = cod
                     break
-            anio = str(date.today().year)
+            anio = str(self._reloj().year)
             periodo = f"{anio}-{mes_num}"
 
             # Buscar al vendedor por nombre
