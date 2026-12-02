@@ -65,8 +65,8 @@
 | **Ola 11** | `T-411` (Salida de Beta) · `T-511` (Meta Canal Vendedores + Plantillas) · `T-610` (Servidor Producción + Backups `S-08`) · `T-810` (Proxy HTTPS + Claves VAPID) | TASK-005, TASK-006, servidor propio y despliegue móvil |
 | **Ola 12** | `T-611` (Proveedor CRM Cloud Real + Cierre Producción) · `T-701` (Inbox Huéspedes condicional `ADR-0010`) | TASK-007 y TASK-008 |
 | **Ola 13** | `T-901` (C1 — Fail-fast en montaje de panel operativo y CRM) | Calidad pasillo central (`app_core`) |
-| **Ola 14** | `T-902` (C2 — Profundizar pruebas de contrato dobles vs compuertas) | Contratos tipados y mutantes muertos |
-| **Ola 15** | `T-903` (C3 — Árbitro real de escritura conforme y casos sintéticos) | Verificación formal UTF-8, huellas e IP safety |
+| **Ola 14** | `T-902` (C2 — Profundizar pruebas de contrato dobles vs compuertas) · `T-437` (C4, `panel_operativo`) | Contratos tipados y mutantes muertos; períodos del panel desde el reloj |
+| **Ola 15** | `T-903` (C3 — Árbitro real de escritura conforme y casos sintéticos) · `T-434` (C4, `arm_jarvis`) · `T-435` (C4, `herramientas_glamping`) · `T-436` (C4, `pms_conector`) | Escritura conforme; reloj inyectable y pruebas sin fecha fija |
 | **Ola 16** (A) | `T-408` (H-1, `herramientas_glamping`) · `T-409` (I-1, `inferencia`) · `T-416` (`observabilidad`) · `T-417` (`agente`, `estado_asistente`) | Anotaciones `x-pii`, espera ante 429 y estado del asistente |
 | **Ola 17** (B) | `T-412` (P-1, pasillo) · `T-407` (A11 con A2, `agente`) · `T-413` (S-2, `seguridad`) · `T-414` (O-1, `observabilidad`) | Entorno de producción, salidas de herramientas tokenizadas y suite PII real |
 | **Ola 18** (C) | `T-415` (A8-bis, `agente`) · `T-507` (TL-2, `arm_jarvis`) · `G-2` (árbitro de especificaciones) · `S-3` (`seguridad`, secretos sin clave publicada) | Argumentos inválidos al modelo, ARM con inferencia y secretos con clave efímera |
@@ -1069,6 +1069,29 @@ comando_arbitro = "pytest tests/test_contratos_compuertas_vs_dobles.py"
 ```
 Entregables: derivación programática de compuertas consumidas desde `FIRMAS_COMPUERTAS.json`, pruebas de contrato con aserciones estrictas de valor y error (no solo tipos), y tests de mutantes muertos con dobles alterados.
 
+### T-437 — Panel operativo: reloj inyectable y períodos sin fechas fijas
+`¤panel-operativo`
+```toml
+id = "T-437"
+ola = 14
+fase = 9
+estado = "pendiente"
+sala = "panel_operativo"
+rol = "¤¤frontend-developer"
+requisitos = ["RF-PAN-04", "RF-PAN-05"]
+depende_de = []
+bloqueada_por = []
+propiedad = [
+  "features/panel_operativo/panel_operativo_service.py",
+  "features/panel_operativo/bff_internal.py",
+  "tests/panel_operativo/test_reloj.py",
+]
+crea = ["tests/panel_operativo/test_reloj.py"]
+consume = ["panel_operativo_service", "comisiones_service"]
+arbitro = "tests/panel_operativo/test_reloj.py; arnés Exit Code 0"
+```
+Entregables: parámetro `reloj`, período por defecto, serie de meses, confirmación exacta del cierre y fecha de Ecuador por omisión. Revisa UX/UI G.I. [128401].
+
 ---
 
 ## Ola 15 — Tanda 15 Corrección C3 Escritura Conforme
@@ -1093,6 +1116,86 @@ fecha_arbitro = "2026-11-22"
 comando_arbitro = "pytest tests/test_escritura_conforme.py"
 ```
 Entregables: prueba `tests/test_escritura_conforme.py` que audita UTF-8 sin BOM, ausencia de huellas abiertas e IP safety sobre el repositorio, casos de prueba sintéticos que fallan ante transgresiones, y actualización de `CLAUDE.md` para que los 7 árbitros ejecuten pruebas físicas y `check_arbitros_cliente.py` termine en Exit Code 0.
+
+### T-434 — ARM Jarvis: reloj inyectable y período por defecto
+`¤arm-jarvis`
+```toml
+id = "T-434"
+ola = 15
+fase = 9
+estado = "pendiente"
+sala = "arm_jarvis"
+rol = "¤¤backend-developer"
+requisitos = ["RF-ARM-02", "RF-ARM-07", "RF-ARM-09"]
+depende_de = []
+bloqueada_por = []
+propiedad = [
+  "features/arm_jarvis/arm_jarvis_service.py",
+  "features/arm_jarvis/asistente_lider_internal.py",
+  "tests/arm_jarvis/test_tablero.py",
+  "tests/arm_jarvis/test_reloj.py",
+  "tests/integracion/test_fase6.py",
+]
+crea = ["tests/arm_jarvis/test_reloj.py"]
+consume = ["arm_jarvis_service"]
+arbitro = "tests/arm_jarvis/test_reloj.py; arnés Exit Code 0"
+[limites]
+"tests/integracion/test_fase6.py" = "Solo la línea 180 y su importación: año del ticket en America/Guayaquil."
+```
+Entregables: parámetro `reloj` en la compuerta; fecha de venta y períodos por defecto salen de él.
+
+### T-435 — Herramientas: reloj inyectable en el período por defecto
+`¤herramientas-mcp`
+```toml
+id = "T-435"
+ola = 15
+fase = 9
+estado = "pendiente"
+sala = "herramientas_glamping"
+rol = "¤¤backend-developer"
+requisitos = ["RF-MCP-09"]
+depende_de = []
+bloqueada_por = []
+propiedad = [
+  "features/herramientas_glamping/herramientas_glamping_service.py",
+  "features/herramientas_glamping/herramientas_internal.py",
+  "tests/herramientas_glamping/test_contratos.py",
+  "tests/herramientas_glamping/test_reloj.py",
+]
+crea = ["tests/herramientas_glamping/test_reloj.py"]
+consume = ["herramientas_glamping_service", "arm_jarvis_service"]
+arbitro = "tests/herramientas_glamping/test_reloj.py; arnés Exit Code 0"
+```
+Entregables: parámetro `reloj`, período por defecto y doble del ARM sembrado desde el mismo reloj.
+
+### T-436 — PMS: reloj inyectable, años de los identificadores y fechas relativas
+`¤pms-conector`
+```toml
+id = "T-436"
+ola = 15
+fase = 9
+estado = "pendiente"
+sala = "pms_conector"
+rol = "¤¤integration-engineer"
+requisitos = ["RF-PMS-07", "RF-PMS-08"]
+depende_de = []
+bloqueada_por = []
+propiedad = [
+  "features/pms_conector/pms_conector_service.py",
+  "features/pms_conector/plataforma_internal.py",
+  "features/pms_conector/fake_internal.py",
+  "tests/pms_conector/test_calendario.py",
+  "tests/pms_conector/test_contrato.py",
+  "tests/pms_conector/test_reloj.py",
+  "tests/integracion/test_fase3.py",
+]
+crea = ["tests/pms_conector/test_reloj.py"]
+consume = ["pms_conector_service"]
+arbitro = "tests/pms_conector/test_reloj.py; arnés Exit Code 0"
+[limites]
+"tests/integracion/test_fase3.py" = "Solo la línea 227 y su importación: año de la incidencia en America/Guayaquil."
+```
+Entregables: parámetro `reloj`, siembra y años desde él; pruebas de calendario y contrato con fechas relativas.
 
 ---
 
@@ -1381,7 +1484,7 @@ estado = "pendiente"
 sala = "arm_jarvis"
 rol = "¤¤backend-developer"
 requisitos = ["RF-ARM-02", "RF-SEC-05"]
-depende_de = ["T-602", "T-407", "T-409"]
+depende_de = ["T-602", "T-407", "T-409", "T-434"]
 bloqueada_por = ["diseño con el Arquitecto: falla cerrada de inferencia y salida estructurada"]
 propiedad = [
   "features/arm_jarvis/arm_jarvis_service.py",

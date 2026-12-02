@@ -16,7 +16,8 @@ from dataclasses import replace
 from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
 from pathlib import Path
-from typing import Any, Mapping
+from typing import Any, Callable, Mapping
+from zoneinfo import ZoneInfo
 
 import yaml
 
@@ -110,6 +111,12 @@ def comprobar_interfaz_purificada(ruta_build: Path | None = None) -> list[str]:
 
 
 # ¤panel-operativo
+def _hoy_ecuador(instante: datetime | None = None) -> date:
+    """Fecha en Ecuador del instante dado (o de ahora); en Cloud Run date.today() es la fecha UTC."""
+    return (instante or datetime.now(timezone.utc)).astimezone(ZoneInfo("America/Guayaquil")).date()
+
+
+# ¤panel-operativo
 class PanelOperativoService:
     """Casos de uso de la UI del equipo: sesión, ventas, comisiones, Jarvis, handoffs, incidencias, administración."""
 
@@ -129,7 +136,9 @@ class PanelOperativoService:
         anfitriones: Any = None,
         persistencia: PersistenciaPanel | None = None,
         webpush_sender: Any = None,
+        reloj: Callable[[], date] | None = None,
     ) -> None:
+        self._reloj = _hoy_ecuador if reloj is None else reloj
         self._config = config
         self._seguridad = seguridad
         self._arm = arm
@@ -198,7 +207,7 @@ class PanelOperativoService:
                     nombre="Regla Departamentos",
                     tipo="porcentaje",
                     parametros={"porcentaje": 10},
-                    vigencia_desde="2026-01-01",
+                    vigencia_desde=f"{self._reloj().year}-01-01",
                     activa=True,
                 )
             ]
@@ -215,12 +224,13 @@ class PanelOperativoService:
             "recordatorio_llegada": True,
             "comision_validada": True,
         }
-        hoy = date.today()
+        hoy = self._reloj()
+        mes_anterior = hoy.replace(day=1) - timedelta(days=1)
         self._estados_cuenta_anfitrion: dict[str, dict[str, Any]] = {
             "ec_octubre": {
                 "estado_cuenta_id": "ec_octubre",
                 "anfitrion_id": "anf_1",
-                "periodo": "2026-10",
+                "periodo": hoy.strftime("%Y-%m"),
                 "total": Decimal("150.00"),
                 "estado": "emitido",
                 "vence_en": hoy + timedelta(days=14),
@@ -230,7 +240,7 @@ class PanelOperativoService:
             "ec_vencido": {
                 "estado_cuenta_id": "ec_vencido",
                 "anfitrion_id": "anf_2",
-                "periodo": "2026-09",
+                "periodo": mes_anterior.strftime("%Y-%m"),
                 "total": Decimal("220.00"),
                 "estado": "vencido",
                 "vence_en": hoy - timedelta(days=16),
@@ -908,7 +918,7 @@ class PanelOperativoService:
         nombre = regla.get("nombre", f"Regla {regla_id} v{nueva_version}")
         tipo = regla.get("tipo", "porcentaje")
         parametros = dict(regla.get("parametros", {}))
-        vigencia = str(regla.get("vigencia_desde") or datetime.now(timezone.utc).date().isoformat())
+        vigencia = str(regla.get("vigencia_desde") or self._reloj().isoformat())
 
         nueva = VistaReglaComision(
             regla_id=regla_id,
@@ -1189,7 +1199,7 @@ class PanelOperativoService:
                         cliente=v.extraida.cliente_token or "Cliente",
                         producto=v.extraida.producto or "Hospedaje",
                         monto=v.extraida.monto or Decimal("0.00"),
-                        fecha_venta=v.extraida.fecha_venta or date.today(),
+                        fecha_venta=v.extraida.fecha_venta or self._reloj(),
                         confianza=float(v.extraida.confianza),
                         campos_dudosos=tuple(v.extraida.campos_faltantes),
                         texto_original=v.texto_original_token,
@@ -1366,10 +1376,10 @@ class PanelOperativoService:
         return {"ok": True, "confirmado": confirmado, "cambio": dict(cambio)}
 
     # Tablero de comisiones, estado de cuenta y cierre (RF-PAN-04, RF-PAN-05)
-    def tablero_comisiones(self, sesion: Sesion, periodo_id: str = "2026-10") -> dict[str, Any]:
+    def tablero_comisiones(self, sesion: Sesion, periodo_id: str | None = None) -> dict[str, Any]:
         """RF-PAN-04: Tablero de ventas y comisiones con filtro por período (P-05)."""
         self._verificar_rol_ventas(sesion)
-        periodo_id = periodo_id or "2026-10"
+        periodo_id = periodo_id or self._reloj().strftime("%Y-%m")
 
         resumen_gral = {}
         if self._comisiones is not None and hasattr(self._comisiones, "resumen"):
@@ -1401,11 +1411,14 @@ class PanelOperativoService:
                 "comision_pendiente": f"{Decimal(str(v_pend)):.2f}",
             })
 
-        ventas_por_mes = [
-            {"mes": "2026-08", "total_ventas": "10200.00", "total_comisiones": "1020.00"},
-            {"mes": "2026-09", "total_ventas": "11500.00", "total_comisiones": "1150.00"},
-            {"mes": periodo_id, "total_ventas": f"{Decimal(str(base_acumulada)):.2f}", "total_comisiones": f"{Decimal(str(validada)):.2f}"},
-        ]
+        ventas_por_mes = []
+        forma = re.fullmatch(r"([0-9]{4})-(0[1-9]|1[0-2])", periodo_id)
+        if forma:
+            indice = int(forma[1]) * 12 + int(forma[2]) - 1
+            for atras, total_v, total_c in ((2, "10200.00", "1020.00"), (1, "11500.00", "1150.00")):
+                anio, mes = divmod(indice - atras, 12)
+                ventas_por_mes.append({"mes": f"{anio:04d}-{mes + 1:02d}", "total_ventas": total_v, "total_comisiones": total_c})
+        ventas_por_mes.append({"mes": periodo_id, "total_ventas": f"{Decimal(str(base_acumulada)):.2f}", "total_comisiones": f"{Decimal(str(validada)):.2f}"})
 
         ventas_por_propiedad = [
             {"propiedad_id": "glamping", "nombre": "Glamping San Pablo", "ventas": 1, "monto_total": "200.00"},
@@ -1423,10 +1436,10 @@ class PanelOperativoService:
             "ventas_por_propiedad": ventas_por_propiedad,
         }
 
-    def estado_cuenta_vendedor(self, sesion: Sesion, vendedor_id: str, periodo_id: str = "2026-10") -> dict[str, Any]:
+    def estado_cuenta_vendedor(self, sesion: Sesion, vendedor_id: str, periodo_id: str | None = None) -> dict[str, Any]:
         """RF-PAN-04: Estado de cuenta por vendedor con líneas por venta y ajuste (P-05b)."""
         self._verificar_rol_ventas(sesion)
-        periodo_id = periodo_id or "2026-10"
+        periodo_id = periodo_id or self._reloj().strftime("%Y-%m")
         if self._comisiones is not None and hasattr(self._comisiones, "estado_cuenta"):
             return dict(self._comisiones.estado_cuenta(vendedor_id, periodo_id))
         return {
@@ -1439,10 +1452,10 @@ class PanelOperativoService:
             "numero_ajustes": 0,
         }
 
-    def resumen_cierre(self, sesion: Sesion, periodo_id: str = "2026-10") -> dict[str, Any]:
+    def resumen_cierre(self, sesion: Sesion, periodo_id: str | None = None) -> dict[str, Any]:
         """RF-PAN-05: Resumen previo al cierre del período mensual (P-06)."""
         self._verificar_rol_ventas(sesion)
-        periodo_id = periodo_id or "2026-10"
+        periodo_id = periodo_id or self._reloj().strftime("%Y-%m")
         resumen_gral = self._comisiones.resumen(None, periodo_id) if self._comisiones and hasattr(self._comisiones, "resumen") else {}
         validada = resumen_gral.get("validada", Decimal("0.00"))
         pendiente = resumen_gral.get("pendiente", Decimal("0.00"))
@@ -1460,7 +1473,7 @@ class PanelOperativoService:
         self._verificar_rol_ventas(sesion)
         periodo_id = (periodo_id or "").strip()
         conf = (confirmacion_escrita or "").strip().upper()
-        if not conf or (conf != periodo_id.upper() and conf != "OCT-2026"):
+        if not conf or conf != periodo_id.upper():
             raise ErrorPanel(
                 "confirmacion_invalida",
                 f"Debe confirmar por escrito el período exacto ({periodo_id}) para proceder al cierre inmutable.",
@@ -1513,7 +1526,7 @@ class PanelOperativoService:
     def exportar_periodo(self, sesion: Sesion, periodo_id: str, formato: str = "csv") -> bytes:
         """RF-PAN-05: Exportación CSV o JSON del período cerrado conforme a esquema (P-06)."""
         self._verificar_rol_ventas(sesion)
-        periodo_id = periodo_id or "2026-10"
+        periodo_id = periodo_id or self._reloj().strftime("%Y-%m")
         if self._comisiones is not None and hasattr(self._comisiones, "exportar"):
             return self._comisiones.exportar(periodo_id, formato)
         raise ErrorPanel("exportacion_no_disponible", "Servicio de comisiones no disponible para exportar.")
@@ -1566,7 +1579,7 @@ class PanelOperativoService:
         if self._anfitriones_service and hasattr(self._anfitriones_service, "pausar_hospedajes_por_cobro_vencido"):
             pausados = self._anfitriones_service.pausar_hospedajes_por_cobro_vencido(dias_tolerancia)
         else:
-            hoy = date.today()
+            hoy = self._reloj()
             pausados = []
             for ec_id, ec in self._estados_cuenta_anfitrion.items():
                 if ec.get("estado") in {"emitido", "vencido"}:

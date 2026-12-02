@@ -8,7 +8,8 @@ import sqlite3
 import threading
 from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
-from typing import Mapping
+from typing import Callable, Mapping
+from zoneinfo import ZoneInfo
 
 from features.pms_conector.base_internal import PMSConnector
 from features.pms_conector.persistencia_internal import inicializar_base_datos
@@ -33,6 +34,12 @@ from features.pms_conector.tipos import (
 
 
 # ¤pms-conector
+def _hoy_ecuador(instante: datetime | None = None) -> date:
+    """Fecha en Ecuador del instante dado (o de ahora); en Cloud Run date.today() es la fecha UTC."""
+    return (instante or datetime.now(timezone.utc)).astimezone(ZoneInfo("America/Guayaquil")).date()
+
+
+# ¤pms-conector
 class PlataformaPMS(PMSConnector):
     """Conector PMS nativo respaldado por tablas relacionales del esquema pms."""
 
@@ -40,7 +47,10 @@ class PlataformaPMS(PMSConnector):
         self,
         conexion: sqlite3.Connection | None = None,
         anfitriones_unidades: Mapping[str, str] | None = None,
+        *,
+        reloj: Callable[[], date] | None = None,
     ) -> None:
+        self._reloj = _hoy_ecuador if reloj is None else reloj
         self._conn = conexion or inicializar_base_datos()
         self._lock = threading.RLock()
         self._secuencia_reservas: int = 1
@@ -94,7 +104,7 @@ class PlataformaPMS(PMSConnector):
             # 3. Tarifas iniciales por 365 días si la tabla está vacía
             cursor = self._conn.execute("SELECT COUNT(*) FROM pms.tarifas_noche")
             if cursor.fetchone()[0] == 0:
-                hoy = date.today()
+                hoy = self._reloj()
                 tarifas_defecto = [
                     ("domo_lago", Decimal("120.00"), 1),
                     ("domo_bosque", Decimal("180.00"), 2),
@@ -558,7 +568,7 @@ class PlataformaPMS(PMSConnector):
                 if not cur_u.fetchone():
                     raise UnidadInexistente(f"Unidad '{incidencia.unidad_id}' inexistente")
 
-            anio = date.today().year
+            anio = self._reloj().year
             # INV_TICKET_UNICO mediante secuencia atómica
             cur_seq = self._conn.execute(
                 """
@@ -626,7 +636,7 @@ class PlataformaPMS(PMSConnector):
                 raise UnidadInexistente(f"Unidad '{unidad_id}' inexistente")
 
             self._secuencia_hk += 1
-            return f"HK-2026-{self._secuencia_hk:04d}"
+            return f"HK-{self._reloj().year}-{self._secuencia_hk:04d}"
 
     def guardar_tarifas(
         self,

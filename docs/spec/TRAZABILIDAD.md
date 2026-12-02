@@ -33,8 +33,8 @@ Archivo generado por `scripts/generar_trazabilidad.py`. No se edita a mano.
 | RF-PMS-04 | T-202 | plataforma.feature: Sin clientes de OTA |
 | RF-PMS-05 | T-202 | reservas.feature: Una reserva preliminar sin pago expira |
 | RF-PMS-06 | T-202 | plataforma.feature: Validar al titular sin llamar al PMS |
-| RF-PMS-07 | T-212 | plataforma.feature: Dos huéspedes piden la misma noche<br>plataforma.feature: Noche sin tarifa |
-| RF-PMS-08 | T-212, T-404, T-306 | plataforma.feature: El anfitrión bloquea fechas<br>plataforma.feature: Liberar no toca reservas |
+| RF-PMS-07 | T-212, T-436 | plataforma.feature: Dos huéspedes piden la misma noche<br>plataforma.feature: Noche sin tarifa |
+| RF-PMS-08 | T-212, T-404, T-306, T-436 | plataforma.feature: El anfitrión bloquea fechas<br>plataforma.feature: Liberar no toca reservas |
 | RF-CRM-01 | T-302, T-901 | plataforma.feature: Contrato del conector CRM |
 | RF-CRM-02 | T-302, T-601 | plataforma.feature: Cambio de proveedor de CRM |
 | RF-CRM-03 | T-601 | plataforma.feature: Publicar dos veces la misma venta<br>ventas.feature: Anular una venta publicada |
@@ -42,14 +42,14 @@ Archivo generado por `scripts/generar_trazabilidad.py`. No se edita a mano.
 | RF-CRM-05 | T-601, T-310 | plataforma.feature: Confinamiento de MCP de comunidad |
 | RF-CRM-06 | T-302 | incidencias_handoff.feature: Handoff al gestor de la zona<br>incidencias_handoff.feature: Handoff sin zona resuelta<br>incidencias_handoff.feature: Nadie toma el handoff<br>incidencias_handoff.feature: La atención queda abandonada |
 | RF-ARM-01 | T-502 | ventas.feature: Remitente no registrado en el canal de vendedores |
-| RF-ARM-02 | T-502, T-507, T-508 | ventas.feature: Venta completa<br>ventas.feature: Falta un campo obligatorio<br>ventas.feature: No es una venta |
+| RF-ARM-02 | T-502, T-434, T-507, T-508 | ventas.feature: Venta completa<br>ventas.feature: Falta un campo obligatorio<br>ventas.feature: No es una venta |
 | RF-ARM-03 | T-502 | plataforma.feature: Transición inválida<br>ventas.feature: Validar una venta<br>ventas.feature: Rechazar una venta<br>ventas.feature: Una venta validada no se edita |
 | RF-ARM-04 | T-502 | plataforma.feature: Validaciones concurrentes del mismo vendedor |
 | RF-ARM-05 | T-502 | plataforma.feature: Tickets bajo concurrencia<br>ventas.feature: Venta completa |
 | RF-ARM-06 | T-502, T-510 | ventas.feature: Rechazar una venta |
-| RF-ARM-07 | T-502 | comisiones.feature: Consulta propia<br>comisiones.feature: Consulta ajena |
+| RF-ARM-07 | T-502, T-434 | comisiones.feature: Consulta propia<br>comisiones.feature: Consulta ajena |
 | RF-ARM-08 | T-602 | comisiones.feature: Tablero que cuadra |
-| RF-ARM-09 | T-502 | administracion.feature: Pregunta al asistente<br>administracion.feature: Cambio de configuración acotado<br>administracion.feature: Cambio reservado |
+| RF-ARM-09 | T-502, T-434 | administracion.feature: Pregunta al asistente<br>administracion.feature: Cambio de configuración acotado<br>administracion.feature: Cambio reservado |
 | RF-ARM-10 | T-502 | ventas.feature: Varias ventas en un mensaje<br>ventas.feature: Posible duplicado<br>ventas.feature: La reentrega no duplica la venta |
 | RF-COM-01 | T-501 | comisiones.feature: Escalón por volumen reproducible<br>comisiones.feature: El orden de validación no cambia el total<br>comisiones.feature: Modo graduado<br>comisiones.feature: Modo volumen<br>ventas.feature: Sin regla vigente |
 | RF-COM-02 | T-501 | comisiones.feature: Cierre de período<br>comisiones.feature: Venta tardía<br>comisiones.feature: Venta tardía con escalón |
@@ -81,12 +81,12 @@ Archivo generado por `scripts/generar_trazabilidad.py`. No se edita a mano.
 | RF-MCP-06 | T-203, T-302, T-421 | incidencias_handoff.feature: Handoff al gestor de la zona<br>incidencias_handoff.feature: Escalamiento antes de la fase 4<br>reservas.feature: Cancelar o cambiar una reserva pasa por una persona |
 | RF-MCP-07 | T-203 | plataforma.feature: Herramientas internas de CRM |
 | RF-MCP-08 | T-504 | plataforma.feature: El vendedor no se declara en la entrada |
-| RF-MCP-09 | T-504 | plataforma.feature: Consulta sin período |
+| RF-MCP-09 | T-504, T-435 | plataforma.feature: Consulta sin período |
 | RF-PAN-01 | T-303, T-901 | seguridad.feature: Acceso al panel<br>seguridad.feature: Correo no registrado<br>seguridad.feature: Demasiados intentos |
 | RF-PAN-02 | T-505 | ventas.feature: Validar una venta<br>ventas.feature: Conflicto entre dos usuarios |
 | RF-PAN-03 | T-505 | plataforma.feature: Detalle de venta<br>plataforma.feature: Desglose de comisión |
-| RF-PAN-04 | T-604 | comisiones.feature: Tablero que cuadra<br>plataforma.feature: Estado de cuenta por vendedor |
-| RF-PAN-05 | T-604 | comisiones.feature: Cierre de período |
+| RF-PAN-04 | T-604, T-437 | comisiones.feature: Tablero que cuadra<br>plataforma.feature: Estado de cuenta por vendedor |
+| RF-PAN-05 | T-604, T-437 | comisiones.feature: Cierre de período |
 | RF-PAN-06 | T-505 | administracion.feature: Pregunta al asistente |
 | RF-PAN-07 | T-303, T-701 | incidencias_handoff.feature: Bandeja por zona<br>incidencias_handoff.feature: Devolver al asistente |
 | RF-PAN-08 | T-303 | plataforma.feature: Resolver incidencia |

@@ -29,6 +29,7 @@ from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
 from pathlib import Path
 from typing import Any
+from zoneinfo import ZoneInfo
 
 import pytest
 
@@ -224,7 +225,7 @@ def test_registro_incidencia_general_us_04() -> None:
     salida = resultado.salida
     assert salida is not None
     incidencia_id = salida["incidencia_id"]
-    ano_actual = datetime.now(timezone.utc).year
+    ano_actual = datetime.now(ZoneInfo("America/Guayaquil")).year
     assert re.match(rf"^I-{ano_actual}-[a-f0-9]+$", incidencia_id)
     assert salida["prioridad"] == "media"
     assert salida["eta_respuesta_horas"] == 4.0

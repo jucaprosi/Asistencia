@@ -7,9 +7,10 @@ from __future__ import annotations
 from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
 import time
-from typing import Mapping
+from typing import Callable, Mapping
 
 from features.pms_conector.base_internal import PMSConnector
+from features.pms_conector.plataforma_internal import _hoy_ecuador
 from features.pms_conector.tipos import (
     AislamientoAnfitrionError,
     CapacidadExcedida,
@@ -35,7 +36,8 @@ from features.pms_conector.tipos import (
 class FakePMS(PMSConnector):
     """PMS sintético con dos propiedades preconfiguradas, disponibilidad y ciclo de reservas."""
 
-    def __init__(self, latencia_s: float = 0.0) -> None:
+    def __init__(self, latencia_s: float = 0.0, *, reloj: Callable[[], date] | None = None) -> None:
+        self._reloj = _hoy_ecuador if reloj is None else reloj
         self.latencia_s = latencia_s
         self.llamadas_realizadas: int = 0
 
@@ -258,7 +260,7 @@ class FakePMS(PMSConnector):
 
         cotizacion = self.cotizar(propiedad_id, unidad_id, desde, hasta, huespedes)
         self._contador_reservas += 1
-        codigo = f"RES-2026-{self._contador_reservas:04d}"
+        codigo = f"RES-{self._reloj().year}-{self._contador_reservas:04d}"
 
         # 24 horas de vigencia para pago y confirmación
         ahora = datetime.now(timezone.utc)
@@ -386,7 +388,7 @@ class FakePMS(PMSConnector):
             raise PropiedadInexistente(f"Propiedad '{incidencia.propiedad_id}' inexistente")
 
         self._secuencia_incidencias += 1
-        ticket_id = f"I-2026-{self._secuencia_incidencias:04d}"
+        ticket_id = f"I-{self._reloj().year}-{self._secuencia_incidencias:04d}"
 
         creada = Incidencia(
             incidencia_id=ticket_id,
@@ -417,7 +419,7 @@ class FakePMS(PMSConnector):
             raise UnidadInexistente(f"Unidad '{unidad_id}' inexistente")
 
         self._secuencia_housekeeping += 1
-        tarea_id = f"HK-2026-{self._secuencia_housekeeping:04d}"
+        tarea_id = f"HK-{self._reloj().year}-{self._secuencia_housekeeping:04d}"
         self._housekeeping[tarea_id] = TareaHousekeeping(
             tarea_id=tarea_id,
             propiedad_id=propiedad_id,

@@ -13,11 +13,11 @@ import uuid
 from datetime import date, datetime, timezone
 from decimal import Decimal
 from pathlib import Path
-from typing import Any, Mapping
+from typing import Any, Callable, Mapping
 
 import yaml
 
-from features.arm_jarvis.asistente_lider_internal import AsistenteLider
+from features.arm_jarvis.asistente_lider_internal import AsistenteLider, _hoy_ecuador
 from features.arm_jarvis.dobles_internal import (
     DobleCanalWhatsApp,
     DobleComisiones,
@@ -88,7 +88,9 @@ class ArmJarvisService:
         canal: Any = None,
         observabilidad: Any = None,
         conexion: Any = None,
+        reloj: Callable[[], date] | None = None,
     ) -> None:
+        self._reloj = _hoy_ecuador if reloj is None else reloj
         self._config = config or cargar_config()
         self._seguridad = seguridad or DobleSeguridad()
         self._comisiones = comisiones or DobleComisiones()
@@ -100,7 +102,7 @@ class ArmJarvisService:
         self._extractor = ExtractorVentas(self._config)
         self._estados = GestorEstados(self._repo)
         self._notificador = NotificadorVendedor(self._canal, self._config)
-        self._asistente_lider = AsistenteLider(self._repo, self._config)
+        self._asistente_lider = AsistenteLider(self._repo, self._config, reloj=self._reloj)
         self._locks_vendedor: dict[str, threading.RLock] = {}
         self._lock_general = threading.RLock()
 
@@ -186,7 +188,7 @@ class ArmJarvisService:
                     return "Solo puedes consultar tu propia comisión."
 
             # Consulta propia
-            periodo = f"{date.today().year}-{date.today().month:02d}"
+            periodo = self._reloj().strftime("%Y-%m")
             resumen = self.consultar_comision_propia(vendedor.vendedor_id, periodo)
             return (
                 f"Resumen de comisiones para {vendedor.nombre} ({resumen.periodo}):\n"
@@ -199,7 +201,7 @@ class ArmJarvisService:
         if not self._extractor.es_mensaje_venta(texto):
             return "Hola, soy el asistente de ventas. Puedes registrar ventas indicando cliente, noches, producto, monto y fecha de llegada."
 
-        ventas_extraidas = self._extractor.extraer_todas(texto)
+        ventas_extraidas = self._extractor.extraer_todas(texto, fecha_referencia=self._reloj())
         if not ventas_extraidas:
             return "No se pudo identificar una venta válida en el mensaje."
 
@@ -223,7 +225,7 @@ class ArmJarvisService:
                 cliente_token=extraida.cliente_token,
                 producto=extraida.producto or "",
                 monto=extraida.monto or Decimal("0"),
-                fecha_venta=extraida.fecha_venta or date.today(),
+                fecha_venta=extraida.fecha_venta or self._reloj(),
             )
 
             nueva_venta_id = str(uuid.uuid4())
@@ -239,14 +241,14 @@ class ArmJarvisService:
                         propiedad_id=extraida.propiedad_id,
                         producto=extraida.producto or "",
                         monto=monto_venta,
-                        fecha_venta=extraida.fecha_venta or date.today(),
+                        fecha_venta=extraida.fecha_venta or self._reloj(),
                     )
                     comision_estimada = getattr(c_sim, "monto", getattr(c_sim, "comision", Decimal("0")))
                 except Exception:
                     comision_estimada = (monto_venta * Decimal("0.10")).quantize(Decimal("0.01"))
 
             # Inserción con generación atómica de ticket (INV_TICKET_UNICO)
-            anio = (extraida.fecha_venta or date.today()).year
+            anio = (extraida.fecha_venta or self._reloj()).year
 
             def _accion_insertar(ticket_asignado: str) -> Venta:
                 nueva_venta = Venta(
@@ -447,7 +449,7 @@ class ArmJarvisService:
     # ¤arm-jarvis
     def consultar_comision_propia(self, vendedor_id: str, periodo: str | None = None) -> ResumenComision:
         """Calcula el total validado y pendiente exclusivo del vendedor (RF-ARM-07)."""
-        per = periodo or f"{date.today().year}-{date.today().month:02d}"
+        per = periodo or self._reloj().strftime("%Y-%m")
         val, pend, cnt = self._repo.obtener_resumen_comisiones(vendedor_id, per)
         return ResumenComision(
             vendedor_id=vendedor_id,

@@ -13,7 +13,7 @@ import time
 from datetime import date, datetime
 from decimal import Decimal
 from pathlib import Path
-from typing import Any, Mapping
+from typing import Any, Callable, Mapping
 
 import yaml
 
@@ -109,7 +109,9 @@ class PMSConectorService:
         observabilidad: Any = None,
         conector: PMSConnector | None = None,
         conexion: sqlite3.Connection | None = None,
+        reloj: Callable[[], date] | None = None,
     ) -> None:
+        self._reloj = reloj
         cfg = cargar_config() if config is None else config
         self._config = dict(cfg)
         self._observabilidad = observabilidad
@@ -130,10 +132,10 @@ class PMSConectorService:
     def _seleccionar_proveedor(self) -> PMSConnector:
         nombre = str(_resolver_valor(self._config.get("proveedor", "fake"))).lower()
         if nombre == "fake":
-            return FakePMS()
+            return FakePMS(reloj=self._reloj)
         if nombre == "plataforma":
-            return PlataformaPMS(conexion=self._conn)
-        return FakePMS()
+            return PlataformaPMS(conexion=self._conn, reloj=self._reloj)
+        return FakePMS(reloj=self._reloj)
 
     @property
     def conector(self) -> PMSConnector:

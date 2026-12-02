@@ -22,6 +22,7 @@ import time
 from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
 from typing import Any, Mapping
+from zoneinfo import ZoneInfo
 
 import pytest
 
@@ -177,7 +178,7 @@ def test_registro_venta_completa_ticket_y_comision_estimada_us_05() -> None:
     assert venta.extraida.monto == Decimal("450.00")
     assert venta.comision_estimada == Decimal("45.00")
     assert venta.comision_fijada is None
-    assert venta.ticket.startswith(f"V-{date.today().year}-")
+    assert venta.ticket.startswith(f"V-{datetime.now(ZoneInfo('America/Guayaquil')).year}-")
 
 
 # ¤pasillo-central

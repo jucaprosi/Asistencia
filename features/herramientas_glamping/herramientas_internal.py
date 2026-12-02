@@ -9,8 +9,9 @@ import time
 from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
 from pathlib import Path
-from typing import Any, Mapping
+from typing import Any, Callable, Mapping
 import uuid
+from zoneinfo import ZoneInfo
 
 import jsonschema
 
@@ -130,6 +131,12 @@ class GestorIntentosCheckin:
 
 
 # ¤herramientas-mcp
+def _hoy_ecuador(instante: datetime | None = None) -> date:
+    """Fecha en Ecuador del instante dado (o de ahora); en Cloud Run date.today() es la fecha UTC."""
+    return (instante or datetime.now(timezone.utc)).astimezone(ZoneInfo("America/Guayaquil")).date()
+
+
+# ¤herramientas-mcp
 class EjecutorHerramientas:
     """Orquesta la autorización, validación y despacho de herramientas a sus salas dueñas."""
 
@@ -148,7 +155,9 @@ class EjecutorHerramientas:
         cargador: CargadorEsquemas | None = None,
         validador: ValidadorEntrada | None = None,
         gestor_checkin: GestorIntentosCheckin | None = None,
+        reloj: Callable[[], date] | None = None,
     ) -> None:
+        self._reloj = _hoy_ecuador if reloj is None else reloj
         self._config = config
         self._seguridad = seguridad
         self._pms = pms
@@ -719,8 +728,7 @@ class EjecutorHerramientas:
             )
         periodo = entrada.get("periodo")
         if not periodo:
-            hoy = date.today()
-            periodo = f"{hoy.year}-{hoy.month:02d}"
+            periodo = self._reloj().strftime("%Y-%m")
 
         resultado = self._arm.consultar_comision_propia(
             vendedor_id=vendedor_id,

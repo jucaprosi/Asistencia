@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+import inspect
 from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
 from typing import Any, Mapping
@@ -70,7 +71,8 @@ class ResumenComisionFake:
 
 # ¤herramientas-mcp
 class DobleArm:
-    def __init__(self) -> None:
+    def __init__(self, reloj: Any = None) -> None:
+        self._reloj = reloj or date.today
         self.ventas_registradas: list[dict[str, Any]] = []
         self.comisiones: dict[str, dict[str, Any]] = {
             "vendedor_01": {
@@ -78,6 +80,11 @@ class DobleArm:
                 "2026-10": {"validada": Decimal("600.00"), "pendiente": Decimal("0.00"), "ventas": 5},
             }
         }
+        if reloj is not None:
+            hoy = reloj()
+            self.comisiones["vendedor_01"][f"{hoy.year}-{hoy.month:02d}"] = {
+                "validada": Decimal("250.00"), "pendiente": Decimal("75.00"), "ventas": 3
+            }
         self.duplicados_conocidos: set[str] = {"Domo Lago 101"}
 
     def registrar_venta(
@@ -111,7 +118,8 @@ class DobleArm:
         vendedor_id: str,
         periodo: str | None = None,
     ) -> ResumenComisionFake:
-        per = periodo or f"{date.today().year}-{date.today().month:02d}"
+        hoy = self._reloj()
+        per = periodo or f"{hoy.year}-{hoy.month:02d}"
         datos_vendedor = self.comisiones.get(vendedor_id, {})
         datos_periodo = datos_vendedor.get(per, {"validada": Decimal("0.00"), "pendiente": Decimal("0.00"), "ventas": 0})
         return ResumenComisionFake(
@@ -784,14 +792,19 @@ def test_registrar_venta_detecta_posible_duplicado(servicio_con_arm: Any) -> Non
 
 
 # ¤herramientas-mcp
-def test_consultar_comision_propia_sin_periodo(servicio_con_arm: Any) -> None:
+def test_consultar_comision_propia_sin_periodo() -> None:
     """Escenario: Consulta sin período (@RF-MCP-09 @INV_COMISION_PROPIA).
 
     Dado un vendedor que no indica período
     Cuando consulta su comisión
     Entonces recibe el período en curso
     """
-    svc, _, _ = servicio_con_arm
+    assert "reloj" in inspect.signature(HerramientasGlampingService.__init__).parameters, "falta el parámetro reloj"
+    reloj = lambda: date(2027, 1, 1)
+    svc = HerramientasGlampingService(
+        config=dict(cargar_config()), seguridad=DobleSeguridad(), pms=DoblePMS(), conocimiento=None,
+        crm=DobleCRM(), arm=DobleArm(reloj=reloj), reloj=reloj,
+    )
     identidad = Identidad(remitente_token="tel_vend_01", rol=Rol.VENDEDOR, sujeto_id="vendedor_01")
 
     res = svc.ejecutar(
@@ -802,8 +815,7 @@ def test_consultar_comision_propia_sin_periodo(servicio_con_arm: Any) -> None:
     )
 
     salida = res.salida
-    hoy = date.today()
-    assert salida["periodo"] == f"{hoy.year}-{hoy.month:02d}"
+    assert salida["periodo"] == "2027-01"
     assert salida["validada"] == "250.00"
     assert salida["pendiente"] == "75.00"
     assert salida["ventas"] == 3

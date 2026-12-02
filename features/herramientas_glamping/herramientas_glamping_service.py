@@ -5,7 +5,8 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Any, Mapping
+from datetime import date
+from typing import Any, Callable, Mapping
 
 import yaml
 
@@ -59,6 +60,7 @@ class HerramientasGlampingService:
         comisiones: Any = None,
         anfitriones: Any = None,
         observabilidad: Any = None,
+        reloj: Callable[[], date] | None = None,
     ) -> None:
         self._config = config
         self._seguridad = seguridad
@@ -79,6 +81,7 @@ class HerramientasGlampingService:
             comisiones=comisiones,
             anfitriones=anfitriones,
             observabilidad=observabilidad,
+            reloj=reloj,
         )
 
     # ¤herramientas-mcp

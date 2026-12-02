@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import csv
+import inspect
 from datetime import date, datetime, timezone
 from decimal import Decimal
 import io
@@ -34,7 +35,8 @@ def test_tablero_cuadra_totales_y_coincide_con_exportacion() -> None:
     Y los totales coinciden al centavo con la exportación CSV
     """
     obs = DobleObservabilidad()
-    servicio = ArmJarvisService(observabilidad=obs)
+    assert "reloj" in inspect.signature(ArmJarvisService.__init__).parameters, "falta el parámetro reloj"
+    servicio = ArmJarvisService(observabilidad=obs, reloj=lambda: date(2026, 11, 20))
     periodo = "2026-11"
 
     # Registrar vendedores
@@ -217,7 +219,8 @@ def test_crm_falla_publicacion_queda_no_publicada_alerta_y_reintento_pasa_a_publ
 # ¤arm-jarvis
 def test_exportar_ventas_csv_incluye_columnas_y_datos_completos() -> None:
     """Verifica la exportación detallada de ventas del período a formato CSV."""
-    servicio = ArmJarvisService()
+    assert "reloj" in inspect.signature(ArmJarvisService.__init__).parameters, "falta el parámetro reloj"
+    servicio = ArmJarvisService(reloj=lambda: date(2026, 11, 20))
     periodo = "2026-11"
 
     v = servicio.registrar_vendedor(telefono_token="tel_exp", nombre="Vendedor Export")
