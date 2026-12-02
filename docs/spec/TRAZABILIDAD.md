@@ -59,11 +59,11 @@ Archivo generado por `scripts/generar_trazabilidad.py`. No se edita a mano.
 | RF-SEC-02 | T-102, T-453 | seguridad.feature: Pasar a huésped activo<br>seguridad.feature: El modelo pide una herramienta prohibida |
 | RF-SEC-03 | T-102, T-433 | seguridad.feature: Límite por remitente |
 | RF-SEC-04 | T-102, T-401 | seguridad.feature: Intento de inyección |
-| RF-SEC-05 | T-102, T-462, T-408, T-416, T-407, T-413, T-415, T-507, T-419, T-422, T-423, T-428, T-450, T-431, T-451, T-429, T-467, T-463, T-461, T-466, T-464 | privacidad.feature: Nada de PII hacia el modelo |
+| RF-SEC-05 | T-102, T-462, T-467, T-408, T-416, T-407, T-413, T-415, T-507, T-419, T-422, T-423, T-428, T-450, T-431, T-451, T-429, T-463, T-461, T-466, T-464 | privacidad.feature: Nada de PII hacia el modelo |
 | RF-SEC-06 | T-102 | plataforma.feature: Audit log inalterable |
 | RF-SEC-07 | T-304 | plataforma.feature: Aislamiento por propiedad en la base |
 | RF-SEC-08 | T-304, T-423 | checkin.feature: Un código de reserva ajeno no abre las instrucciones<br>checkin.feature: Los secretos operativos no pasan por el modelo |
-| RF-PRIV-01 | T-102, T-422, T-509, T-425, T-427, T-467 | privacidad.feature: Aviso en el primer contacto |
+| RF-PRIV-01 | T-102, T-467, T-422, T-509, T-425, T-427 | privacidad.feature: Aviso en el primer contacto |
 | RF-PRIV-02 | T-102, T-425 | plataforma.feature: Inventario completo |
 | RF-PRIV-03 | T-401, T-443, T-446, T-469 | privacidad.feature: Retención automática |
 | RF-PRIV-04 | T-401, S-3, T-469 | privacidad.feature: Eliminación por criptoborrado |

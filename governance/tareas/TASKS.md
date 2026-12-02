@@ -65,7 +65,7 @@
 | **Ola 11** | `T-610` (Respaldos y restauración en Cloud SQL) · `T-810` (HTTPS de Cloud Run + claves VAPID) | TASK-005, TASK-006, producción en Google Cloud y terminal móvil |
 | **Ola 12** | `T-611` (Proveedor CRM Cloud Real + Cierre Producción) · `T-701` (Inbox de huéspedes en el panel, `ADR-0010`) | TASK-007 y TASK-008 |
 | **Ola 13** | `T-901` (C1, pasillo) · `T-439` (`panel_operativo`) · `T-453` (`comisiones`) · `T-462` (`seguridad`) | Fail-fast del montaje; sal de sesión; comisiones autoriza de verdad; identificador con clave |
-| **Ola 14** | `T-902` (C2 — Profundizar pruebas de contrato dobles vs compuertas) · `T-437` (C4, `panel_operativo`) | Contratos tipados y mutantes muertos; períodos del panel desde el reloj |
+| **Ola 14** | `T-902` (C2 — Profundizar pruebas de contrato dobles vs compuertas) · `T-437` (C4, `panel_operativo`) · `T-467` (`seguridad`) | Contratos tipados y mutantes muertos; períodos del panel desde el reloj; teléfonos internacionales |
 | **Ola 15** | `T-903` (C3 — Árbitro real de escritura conforme y casos sintéticos) · `T-434` (C4, `arm_jarvis`) · `T-435` (C4, `herramientas_glamping`) · `T-436` (C4, `pms_conector`) | Escritura conforme; reloj inyectable y pruebas sin fecha fija |
 | **Ola 16** (A) | `T-408` (H-1, `herramientas_glamping`) · `T-409` (I-1, `inferencia`) · `T-416` (`observabilidad`) · `T-417` (`agente`, `estado_asistente`) | Anotaciones `x-pii`, espera ante 429 y estado del asistente |
 | **Ola 17** (B) | `T-412` (P-1, pasillo) · `T-407` (A11 con A2, `agente`) · `T-413` (S-2, `seguridad`) · `T-414` (O-1, `observabilidad`) | Entorno de producción, salidas de herramientas tokenizadas y suite PII real |
@@ -80,7 +80,7 @@
 | **Ola 26** | `T-441` (`infraestructura`) · `T-442` (pasillo) · `T-444` (`panel_operativo`) · `T-452` (`infraestructura`) | Manifiestos completos; producción sin dobles; Web Push; alertas sin sondeo por minuto |
 | **Ola 27** | `T-443` (pasillo) · `T-457` (`panel_operativo`) · `T-459` (`observabilidad`) · `T-460` (`crm_conector`) | Tareas programadas; «CRM no conectado»; métricas con muestra; CRM sin envíos fingidos |
 | **Ola 28** | `T-448` (pasillo) · `T-445` (`conocimiento`, bloqueada) · `T-446` (`canal_whatsapp`) · `T-458` (`panel_operativo`) | Arranque del panel en producción; salud sin cifras fijas; embeddings por decidir; medios en Cloud Storage |
-| **Ola 29** | `T-461` (`panel_operativo`) · `T-463` (`seguridad`) · `T-467` (`seguridad`) · `T-469` (pasillo) | Identificadores de usuario sin la terminación; token del remitente con clave; teléfonos internacionales; retención de medios |
+| **Ola 29** | `T-461` (`panel_operativo`) · `T-463` (`seguridad`) · `T-469` (pasillo) | Identificadores de usuario sin la terminación; token del remitente con clave; retención de medios |
 | **Ola 30** | `T-464` (`panel_operativo`) · `T-466` (`arm_jarvis`) | Token del anfitrión; el ARM reconoce al vendedor tras el cambio |
 
 Estados: `pendiente` → `boceto` → `sellada` · `bloqueada`.
@@ -1142,7 +1142,7 @@ Entregables: cierre, anulación, ajuste y regla autorizados de verdad. Bloquea c
 
 ---
 
-## Ola 14 — Tanda 14 Corrección C2 Contratos de Compuertas
+## Ola 14 — Tanda 14 Corrección C2 y teléfonos internacionales
 
 ### T-902 — Contratos profundos: verificación exhaustiva de valores y errores entre dobles y compuertas reales derivados de FIRMAS_COMPUERTAS.json
 `¤pasillo-central`
@@ -1187,6 +1187,30 @@ consume = ["panel_operativo_service", "comisiones_service"]
 arbitro = "tests/panel_operativo/test_reloj.py; arnés Exit Code 0"
 ```
 Entregables: parámetro `reloj`, período por defecto, serie de meses, confirmación exacta del cierre y fecha de Ecuador por omisión. Revisa UX/UI G.I. [128401].
+
+### T-467 — Seguridad: teléfonos internacionales y ecuatorianos con separadores
+`¤seguridad-canal`
+```toml
+id = "T-467"
+ola = 14
+fase = 9
+estado = "pendiente"
+sala = "seguridad"
+rol = "¤¤security-engineer"
+requisitos = ["RF-SEC-05", "RF-PRIV-01"]
+depende_de = []
+bloqueada_por = []
+propiedad = [
+  "features/seguridad/pii_internal.py",
+  "tests/seguridad/test_t467_telefonos_internacionales.py",
+]
+crea = ["tests/seguridad/test_t467_telefonos_internacionales.py"]
+consume = []
+arbitro = "tests/seguridad/test_t467_telefonos_internacionales.py; arnés Exit Code 0"
+[limites]
+"features/seguridad/pii_internal.py" = "Solo RX_TELEFONO."
+```
+Entregables: los números extranjeros y los ecuatorianos con separadores no llegan en claro al modelo.
 
 ---
 
@@ -2071,7 +2095,7 @@ estado = "pendiente"
 sala = "seguridad"
 rol = "¤¤security-engineer"
 requisitos = ["RF-SEC-05"]
-depende_de = ["T-412", "T-413", "S-3", "T-423"]
+depende_de = ["T-412", "T-413", "S-3", "T-423", "T-467"]
 bloqueada_por = []
 propiedad = [
   "features/seguridad/pii_internal.py",
@@ -2412,6 +2436,7 @@ bloqueada_por = []
 propiedad = [
   "app_core/contenedor.py",
   "docs/modulos/app_core.md",
+  "docs/modulos/observabilidad.md",
   "tests/app_core/test_o1_entorno_cuota.py",
   "tests/app_core/test_r4_cuota_produccion.py",
   "tests/app_core/test_inferencia_obligatoria_en_produccion.py",
@@ -2423,6 +2448,7 @@ arbitro = "tests/app_core/test_inferencia_obligatoria_en_produccion.py; tests/ap
 [limites]
 "app_core/contenedor.py" = "Solo las dos comprobaciones nuevas (PostgreSQL, justo después de la de la bóveda; inferencia, justo después de construir InferenciaService)."
 "docs/modulos/app_core.md" = "Solo la sección del arranque productivo."
+"docs/modulos/observabilidad.md" = "Solo el punto del runbook de la cuota sobre APP_ENV=produccion sin PostgreSQL."
 "tests/app_core/test_o1_entorno_cuota.py" = "Solo los cuerpos de test_r1_cloud_run_sin_postgres_niega_sea_cual_sea_app_env, test_r1_app_env_desconocido_sin_postgres_niega y test_r3_con_clave_configurada_arranca, sus ayudantes y la línea del docstring sobre R2."
 "tests/app_core/test_r4_cuota_produccion.py" = "Solo los cuerpos de test_r4_produccion_sin_database_url_no_tiene_tope y test_r4_produccion_con_sqlite_no_tiene_tope y su docstring."
 ```
@@ -2851,31 +2877,7 @@ arbitro = "tests/panel_operativo/test_t458_salud_real.py; arnés Exit Code 0"
 ```
 Entregables: toda cifra sale de los datos o es «Sin datos».
 
-## Ola 29 — Identificadores, token del remitente, teléfonos internacionales y retención de medios
-
-### T-467 — Seguridad: teléfonos internacionales y ecuatorianos con separadores
-`¤seguridad-canal`
-```toml
-id = "T-467"
-ola = 29
-fase = 9
-estado = "pendiente"
-sala = "seguridad"
-rol = "¤¤security-engineer"
-requisitos = ["RF-SEC-05", "RF-PRIV-01"]
-depende_de = ["T-428"]
-bloqueada_por = []
-propiedad = [
-  "features/seguridad/pii_internal.py",
-  "tests/seguridad/test_t467_telefonos_internacionales.py",
-]
-crea = ["tests/seguridad/test_t467_telefonos_internacionales.py"]
-consume = []
-arbitro = "tests/seguridad/test_t467_telefonos_internacionales.py; arnés Exit Code 0"
-[limites]
-"features/seguridad/pii_internal.py" = "Solo RX_TELEFONO."
-```
-Entregables: los números extranjeros y los ecuatorianos con separadores no llegan en claro al modelo.
+## Ola 29 — Identificadores, token del remitente y retención de medios
 
 ### T-469 — Pasillo central: la retención programada alcanza a los medios
 `¤pasillo-central` `¤canal-whatsapp`
