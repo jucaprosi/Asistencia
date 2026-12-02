@@ -34,6 +34,8 @@ from fastapi.testclient import TestClient
 
 from app_core.app_core_service import Contenedor, construir
 from features.canal_whatsapp.tipos import Plantilla
+from tests.comisiones.dobles import DobleSeguridad as DobleSeguridadComisiones
+from features.seguridad.seguridad_service import Identidad, Rol
 from features.comisiones.comisiones_service import (
     ComisionesService,
     Escalon,
@@ -308,7 +310,7 @@ def test_escenario_reglas_por_version_inmutables() -> None:
     persistencia = PersistenciaComisiones()
     servicio = ComisionesService(
         config={},
-        seguridad=None,
+        seguridad=DobleSeguridadComisiones(),
         observabilidad=DobleObservabilidadService(),
         persistencia=persistencia,
     )
@@ -321,7 +323,7 @@ def test_escenario_reglas_por_version_inmutables() -> None:
         vigente_desde=date(2026, 1, 1),
         vigente_hasta=date(2026, 5, 31),
     )
-    servicio.crear_regla("admin", regla_v1)
+    servicio.crear_regla(Identidad(remitente_token="admin", rol=Rol.ADMINISTRADOR), regla_v1)
 
     # El administrador introduce un cambio en una nueva versión (v2)
     regla_v2 = ReglaComision(
@@ -332,7 +334,7 @@ def test_escenario_reglas_por_version_inmutables() -> None:
         vigente_desde=date(2026, 6, 1),
         vigente_hasta=None,
     )
-    servicio.crear_regla("admin", regla_v2)
+    servicio.crear_regla(Identidad(remitente_token="admin", rol=Rol.ADMINISTRADOR), regla_v2)
 
     # Verificar que existen ambas versiones y la versión 1 no se alteró
     v1_recuperada = persistencia.obtener_regla("regla_comision_general", 1)
@@ -491,7 +493,7 @@ def test_escenario_venta_tardia() -> None:
     persistencia = PersistenciaComisiones()
     servicio = ComisionesService(
         config={},
-        seguridad=None,
+        seguridad=DobleSeguridadComisiones(),
         observabilidad=DobleObservabilidadService(),
         persistencia=persistencia,
     )
@@ -507,7 +509,7 @@ def test_escenario_venta_tardia() -> None:
     # Registrar venta base y cerrar octubre 2026
     c_base = servicio.calcular("v_base_001", "usr_vendedor_1", None, "alojamiento", Decimal("100.00"), date(2026, 10, 1))
     servicio.fijar(c_base.comision_id)
-    servicio.cerrar_periodo("2026-10", "lider")
+    servicio.cerrar_periodo("2026-10", Identidad(remitente_token="lider", rol=Rol.LIDER))
 
     # Llega una venta tardía de octubre
     venta_octubre = servicio.calcular(
@@ -537,7 +539,7 @@ def test_escenario_escalon_por_volumen_reproducible() -> None:
     persistencia = PersistenciaComisiones()
     servicio = ComisionesService(
         config={},
-        seguridad=None,
+        seguridad=DobleSeguridadComisiones(),
         observabilidad=DobleObservabilidadService(),
         persistencia=persistencia,
     )
@@ -587,7 +589,7 @@ def test_escenario_orden_validacion_no_cambia_total() -> None:
         persistencia = PersistenciaComisiones(":memory:")  # cada orden en una base nueva
         servicio = ComisionesService(
             config={},
-            seguridad=None,
+            seguridad=DobleSeguridadComisiones(),
             observabilidad=DobleObservabilidadService(),
             persistencia=persistencia,
         )
@@ -639,7 +641,7 @@ def test_escenario_modo_graduado() -> None:
         persistencia = PersistenciaComisiones(":memory:")  # cada orden en una base nueva
         servicio = ComisionesService(
             config={},
-            seguridad=None,
+            seguridad=DobleSeguridadComisiones(),
             observabilidad=DobleObservabilidadService(),
             persistencia=persistencia,
         )
@@ -683,7 +685,7 @@ def test_escenario_modo_volumen() -> None:
         persistencia = PersistenciaComisiones(":memory:")  # cada orden en una base nueva
         servicio = ComisionesService(
             config={},
-            seguridad=None,
+            seguridad=DobleSeguridadComisiones(),
             observabilidad=DobleObservabilidadService(),
             persistencia=persistencia,
         )
@@ -726,7 +728,7 @@ def test_escenario_anulacion_venta_no_toca_a_las_demas() -> None:
     persistencia = PersistenciaComisiones()
     servicio = ComisionesService(
         config={},
-        seguridad=None,
+        seguridad=DobleSeguridadComisiones(),
         observabilidad=DobleObservabilidadService(),
         persistencia=persistencia,
     )
@@ -755,7 +757,7 @@ def test_escenario_anulacion_venta_no_toca_a_las_demas() -> None:
     assert servicio.resumen("vend_anul", "2026-10")["validada"] == Decimal("110.00")
 
     # El administrador anula la venta de 700.10
-    ajuste = servicio.anular_venta("v2", "admin", "Anulacion por cancelacion del huesped")
+    ajuste = servicio.anular_venta("v2", Identidad(remitente_token="admin", rol=Rol.ADMINISTRADOR), "Anulacion por cancelacion del huesped")
 
     # Entra un solo ajuste de -65.00 y el total del mes queda en 45.00
     assert ajuste.monto == Decimal("-65.00")
@@ -779,7 +781,7 @@ def test_escenario_venta_tardia_con_escalon() -> None:
     persistencia = PersistenciaComisiones()
     servicio = ComisionesService(
         config={},
-        seguridad=None,
+        seguridad=DobleSeguridadComisiones(),
         observabilidad=DobleObservabilidadService(),
         persistencia=persistencia,
     )
@@ -802,7 +804,7 @@ def test_escenario_venta_tardia_con_escalon() -> None:
     servicio.fijar(c_base.comision_id)
 
     # Se cierra el mes de octubre
-    servicio.cerrar_periodo("2026-10", "lider")
+    servicio.cerrar_periodo("2026-10", Identidad(remitente_token="lider", rol=Rol.LIDER))
 
     # Llega una venta tardía de 200.00 correspondiente a octubre
     c_tardia = servicio.calcular("v_oct_tardia", "vend_tardio", None, "alojamiento", Decimal("200.00"), date(2026, 10, 25))

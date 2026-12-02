@@ -4,31 +4,26 @@
 """Dobles de prueba para la sala comisiones (seguridad y observabilidad)."""
 from __future__ import annotations
 
-from dataclasses import dataclass, field
 from typing import Any
 
-
-# ¤comisiones
-@dataclass(frozen=True)
-class VeredictoDoble:
-    permitido: bool = True
-    motivo: str | None = None
+from features.seguridad.seguridad_service import EventoAuditoria, Rol
 
 
 # ¤comisiones
 class DobleSeguridad:
-    """Doble de seguridad para pruebas de comisiones."""
+    """Doble de seguridad con las firmas de la compuerta real (T-453)."""
 
     def __init__(self) -> None:
-        self.autorizaciones: list[tuple[Any, str, str]] = []
-        self.auditorias: list[tuple[Any, str, str, Any]] = []
+        self.autorizaciones: list[tuple[Any, str]] = []
+        self.auditorias: list[tuple[str, str, str | None, EventoAuditoria]] = []
 
-    def autorizar(self, actor: Any, accion: str, recurso: str) -> VeredictoDoble:
-        self.autorizaciones.append((actor, accion, recurso))
-        return VeredictoDoble(permitido=True)
+    def exigir_autorizacion(self, rol: Rol | str, herramienta: str) -> None:
+        self.autorizaciones.append((rol, herramienta))
 
-    def auditar(self, actor: Any, accion: str, recurso: str, detalle: Any = None) -> None:
-        self.auditorias.append((actor, accion, recurso, detalle))
+    def auditar(self, evento: EventoAuditoria, *sobrantes: Any) -> None:
+        if sobrantes or not isinstance(evento, EventoAuditoria):
+            raise AssertionError("auditar recibe un único EventoAuditoria, como la compuerta real")
+        self.auditorias.append((evento.actor_token, evento.accion, evento.herramienta, evento))
 
 
 # ¤comisiones

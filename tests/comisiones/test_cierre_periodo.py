@@ -9,6 +9,7 @@ from decimal import Decimal
 import sqlite3
 import pytest
 
+from features.seguridad.seguridad_service import Identidad, Rol
 from features.comisiones.comisiones_service import (
     ComisionesService,
     PeriodoCerrado,
@@ -48,7 +49,7 @@ def test_cierre_periodo_inmutable(servicio_y_db: tuple[ComisionesService, sqlite
         valor=Decimal("5.0"),
         vigente_desde=date(2026, 1, 1),
     )
-    servicio.crear_regla("admin", regla)
+    servicio.crear_regla(Identidad(remitente_token="admin", rol=Rol.ADMINISTRADOR), regla)
 
     # Ventas en octubre 2026
     c1 = servicio.calcular("v-oct-1", "vend-1", None, "prod", Decimal("1000.00"), date(2026, 10, 5))
@@ -58,7 +59,7 @@ def test_cierre_periodo_inmutable(servicio_y_db: tuple[ComisionesService, sqlite
     servicio.fijar(c2.comision_id)
 
     # Cierre de octubre
-    periodo = servicio.cerrar_periodo("2026-10", "lider-comercial")
+    periodo = servicio.cerrar_periodo("2026-10", Identidad(remitente_token="lider-comercial", rol=Rol.LIDER))
     assert periodo.cerrado_en is not None
     assert periodo.cerrado_por == "lider-comercial"
 
@@ -72,7 +73,7 @@ def test_cierre_periodo_inmutable(servicio_y_db: tuple[ComisionesService, sqlite
 
     # Intentar cerrar nuevamente el período cerrado debe fallar
     with pytest.raises(PeriodoCerrado):
-        servicio.cerrar_periodo("2026-10", "lider-comercial")
+        servicio.cerrar_periodo("2026-10", Identidad(remitente_token="lider-comercial", rol=Rol.LIDER))
 
     # Intentar modificar directamente una comisión de octubre mediante SQL debe disparar el trigger
     with pytest.raises(sqlite3.IntegrityError, match="PeriodoCerrado"):
@@ -112,7 +113,7 @@ def test_venta_tardia_con_escalon(servicio_y_db: tuple[ComisionesService, sqlite
             Escalon(desde_monto=Decimal("1000.0"), porcentaje=Decimal("10.0")),
         ),
     )
-    servicio.crear_regla("admin", regla)
+    servicio.crear_regla(Identidad(remitente_token="admin", rol=Rol.ADMINISTRADOR), regla)
 
     # Venta de octubre de 900.00 fijada
     c_oct = servicio.calcular("v-oct-1", "vend-1", None, "prod", Decimal("900.00"), date(2026, 10, 15))
@@ -121,7 +122,7 @@ def test_venta_tardia_con_escalon(servicio_y_db: tuple[ComisionesService, sqlite
     assert c_oct_fijada.periodo_id == "2026-10"
 
     # Se cierra octubre
-    servicio.cerrar_periodo("2026-10", "lider")
+    servicio.cerrar_periodo("2026-10", Identidad(remitente_token="lider", rol=Rol.LIDER))
 
     # Llega una venta tardía de octubre de 200.00 cuando octubre ya cerró
     c_tardia = servicio.calcular("v-tardia-1", "vend-1", None, "prod", Decimal("200.00"), date(2026, 10, 20))
