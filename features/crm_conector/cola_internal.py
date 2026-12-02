@@ -183,7 +183,14 @@ def procesar_cola_reintentos(
         creado_en = datetime.fromisoformat(fila["creado_en"])
 
         tiempo_transcurrido = (ahora_dt - creado_en).total_seconds()
-        if tiempo_transcurrido >= max_horas * 3600.0:
+        if fila["intentos"] == 0:
+            # Nunca enviada (p. ej. guardada sin CRM): la ventana se cuenta desde este primer intento
+            with conexion:
+                conexion.execute(
+                    "UPDATE crm.publicaciones SET creado_en = ? WHERE venta_id = ? AND evento = ?",
+                    (ahora_iso, venta_id, evento),
+                )
+        elif tiempo_transcurrido >= max_horas * 3600.0:
             # Ventana de 24 horas agotada: queda como 'error' (no_publicada) y dispara alerta crítica
             # INV_VENTA_NO_SE_PIERDE: nunca se borra de la tabla
             with conexion:
