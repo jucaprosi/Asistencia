@@ -85,7 +85,7 @@ Supuesto crítico a validar en la fase 1: **S-01**, que la API oficial permita l
 
 - **Triaje primero:** toda sesión de IA empieza con `mcp_orchestrate_triage` ([`CLAUDE.md`](CLAUDE.md)).
 - **Boceto → arnés → sellado:** una fase se da por completada solo con `ejecutar_arnes_glamping` en Exit Code 0 y su certificado en `governance/artefactos/data/`.
-- **Rastros `¤`:** `git grep --untracked "¤arm-jarvis"` devuelve PRD, invariantes, tarea, ADR y código de esa capacidad. Índice en [`governance/artefactos/VPA_INDEX.md`](governance/artefactos/VPA_INDEX.md).
+- **Rastros `¤`:** `git grep --untracked "¤arm-jarvis"` devuelve PRD, invariantes, tarea, ADR y código de esa capacidad. Índice en [`governance/artefactos/VPA_MAP.md`](governance/artefactos/VPA_MAP.md).
 - **Interfaz purificada:** ningún texto de cara al huésped, al vendedor o al equipo contiene rastros.
 
 ---
