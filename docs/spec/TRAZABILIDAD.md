@@ -65,9 +65,9 @@ Archivo generado por `scripts/generar_trazabilidad.py`. No se edita a mano.
 | RF-SEC-08 | T-304, T-423 | checkin.feature: Un código de reserva ajeno no abre las instrucciones<br>checkin.feature: Los secretos operativos no pasan por el modelo |
 | RF-PRIV-01 | T-102, T-467, T-422, T-509, T-425, T-427 | privacidad.feature: Aviso en el primer contacto |
 | RF-PRIV-02 | T-102, T-425 | plataforma.feature: Inventario completo |
-| RF-PRIV-03 | T-401, T-443, T-446, T-469 | privacidad.feature: Retención automática |
-| RF-PRIV-04 | T-401, S-3, T-469 | privacidad.feature: Eliminación por criptoborrado |
-| RF-PRIV-05 | T-401 | privacidad.feature: Conservación por obligación legal |
+| RF-PRIV-03 | T-401, T-470, T-472, T-443, T-446, T-469, T-473 | privacidad.feature: Retención automática |
+| RF-PRIV-04 | T-401, S-3, T-469, T-474, T-475 | privacidad.feature: Eliminación por criptoborrado |
+| RF-PRIV-05 | T-401, T-474, T-475 | privacidad.feature: Conservación por obligación legal |
 | RF-PRIV-06 | T-401 | plataforma.feature: Inventario completo |
 | RF-OBS-01 | T-103 | plataforma.feature: Logs sin datos personales |
 | RF-OBS-02 | T-103, T-414, T-459 | plataforma.feature: Traza por mensaje |
@@ -90,7 +90,7 @@ Archivo generado por `scripts/generar_trazabilidad.py`. No se edita a mano.
 | RF-PAN-06 | T-505 | administracion.feature: Pregunta al asistente |
 | RF-PAN-07 | T-303, T-701 | incidencias_handoff.feature: Bandeja por zona<br>incidencias_handoff.feature: Devolver al asistente |
 | RF-PAN-08 | T-303 | plataforma.feature: Resolver incidencia |
-| RF-PAN-09 | T-404, T-604, T-420, T-702, T-449, T-454, T-457, T-459, T-458, T-461 | administracion.feature: Administrar usuarios<br>administracion.feature: Reglas por versión<br>administracion.feature: Solo el administrador entra |
+| RF-PAN-09 | T-404, T-604, T-420, T-702, T-449, T-454, T-457, T-459, T-458, T-461, T-475 | administracion.feature: Administrar usuarios<br>administracion.feature: Reglas por versión<br>administracion.feature: Solo el administrador entra |
 | RF-PAN-10 | T-404 | plataforma.feature: Calidad del panel |
 | RF-PAN-11 | T-801, T-810, T-444, T-448 | plataforma.feature: Instalar la terminal móvil |
 | RF-PAN-12 | T-801, T-810, T-444 | plataforma.feature: Aviso de venta por validar |

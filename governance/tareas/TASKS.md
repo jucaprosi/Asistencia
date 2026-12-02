@@ -65,13 +65,13 @@
 | **Ola 11** | `T-610` (Respaldos y restauración en Cloud SQL) · `T-810` (HTTPS de Cloud Run + claves VAPID) | TASK-005, TASK-006, producción en Google Cloud y terminal móvil |
 | **Ola 12** | `T-611` (Proveedor CRM Cloud Real + Cierre Producción) · `T-701` (Inbox de huéspedes en el panel, `ADR-0010`) | TASK-007 y TASK-008 |
 | **Ola 13** | `T-901` (C1, pasillo) · `T-439` (`panel_operativo`) · `T-453` (`comisiones`) · `T-462` (`seguridad`) | Fail-fast del montaje; sal de sesión; comisiones autoriza de verdad; identificador con clave |
-| **Ola 14** | `T-902` (C2 — Profundizar pruebas de contrato dobles vs compuertas) · `T-437` (C4, `panel_operativo`) · `T-467` (`seguridad`) | Contratos tipados y mutantes muertos; períodos del panel desde el reloj; teléfonos internacionales |
+| **Ola 14** | `T-902` (C2 — Profundizar pruebas de contrato dobles vs compuertas) · `T-437` (C4, `panel_operativo`) · `T-467` (`seguridad`) · `T-470` (`pms_conector`) | Contratos tipados y mutantes muertos; períodos del panel desde el reloj; teléfonos internacionales; remitente en la reserva |
 | **Ola 15** | `T-903` (C3 — Árbitro real de escritura conforme y casos sintéticos) · `T-434` (C4, `arm_jarvis`) · `T-435` (C4, `herramientas_glamping`) · `T-436` (C4, `pms_conector`) | Escritura conforme; reloj inyectable y pruebas sin fecha fija |
 | **Ola 16** (A) | `T-408` (H-1, `herramientas_glamping`) · `T-409` (I-1, `inferencia`) · `T-416` (`observabilidad`) · `T-417` (`agente`, `estado_asistente`) | Anotaciones `x-pii`, espera ante 429 y estado del asistente |
 | **Ola 17** (B) | `T-412` (P-1, pasillo) · `T-407` (A11 con A2, `agente`) · `T-413` (S-2, `seguridad`) · `T-414` (O-1, `observabilidad`) | Entorno de producción, salidas de herramientas tokenizadas y suite PII real |
 | **Ola 18** (C) | `T-415` (A8-bis, `agente`) · `T-507` (TL-2, `arm_jarvis`) · `G-2` (árbitro de especificaciones) · `S-3` (`seguridad`, secretos sin clave publicada) | Argumentos inválidos al modelo, ARM con inferencia y secretos con clave efímera |
 | **Ola 19** | `T-508` (TL-2, pasillo: `app_core` inyecta `inferencia` en el ARM) · `T-420` (`agente`, pausa dinámica) · `T-418` (`web_huespedes`, contraste de `--aviso`) · `T-419` (`herramientas_glamping`, `incidencia_id` acotado) | Ensamblaje del ARM con inferencia, pausa dinámica del asistente, contraste AA e `incidencia_id` sin forma de teléfono |
-| **Ola 20** | `T-702` (`panel_operativo`, estado del asistente) · `T-421` (`agente`, derivación a una persona) · `T-422` (`seguridad`, aviso LOPDP) | Estado del asistente en el panel, con la pausa dinámica; aviso LOPDP y derivación |
+| **Ola 20** | `T-702` (`panel_operativo`, estado del asistente) · `T-421` (`agente`, derivación a una persona) · `T-422` (`seguridad`, aviso LOPDP) · `T-472` (`herramientas_glamping`) | Estado del asistente en el panel, con la pausa dinámica; aviso LOPDP y derivación; reserva enlazada al remitente |
 | **Ola 21** | `T-509` (pasillo) · `T-423` (`seguridad`) · `T-438` (`panel_operativo`) · `T-456` (`crm_conector`) | Lazo del huésped; rotación de la bóveda; tablero sin montos inventados; modo sin CRM |
 | **Ola 22** | `T-425` (`inferencia`) · `T-426` (`canal_whatsapp`) · `T-428` (`seguridad`) · `T-450` (`arm_jarvis`) | Transcripción; audio efímero; PII de nombres; nombres de vendedor |
 | **Ola 23** | `T-432` (`canal_whatsapp`) · `T-433` (`seguridad`) · `T-447` (`observabilidad`) · `T-449` (`panel_operativo`) | Cliente de Meta; filtro de transcripción; notificación de alertas; panel sin datos sembrados |
@@ -81,7 +81,8 @@
 | **Ola 27** | `T-443` (pasillo) · `T-457` (`panel_operativo`) · `T-459` (`observabilidad`) · `T-460` (`crm_conector`) | Tareas programadas; «CRM no conectado»; métricas con muestra; CRM sin envíos fingidos |
 | **Ola 28** | `T-448` (pasillo) · `T-445` (`conocimiento`, bloqueada) · `T-446` (`canal_whatsapp`) · `T-458` (`panel_operativo`) | Arranque del panel en producción; salud sin cifras fijas; embeddings por decidir; medios en Cloud Storage |
 | **Ola 29** | `T-461` (`panel_operativo`) · `T-463` (`seguridad`) · `T-469` (pasillo) | Identificadores de usuario sin la terminación; token del remitente con clave; retención de medios |
-| **Ola 30** | `T-464` (`panel_operativo`) · `T-466` (`arm_jarvis`) | Token del anfitrión; el ARM reconoce al vendedor tras el cambio |
+| **Ola 30** | `T-464` (`panel_operativo`) · `T-466` (`arm_jarvis`) · `T-473` (pasillo, bloqueada) · `T-474` (`seguridad`) | Token del anfitrión; el ARM reconoce al vendedor tras el cambio; plazos de medios; identificadores sin escritura |
+| **Ola 31** | `T-475` (`panel_operativo`) | Borrado a pedido del titular |
 
 Estados: `pendiente` → `boceto` → `sellada` · `bloqueada`.
 
@@ -1142,7 +1143,7 @@ Entregables: cierre, anulación, ajuste y regla autorizados de verdad. Bloquea c
 
 ---
 
-## Ola 14 — Tanda 14 Corrección C2 y teléfonos internacionales
+## Ola 14 — Tanda 14 Corrección C2, teléfonos internacionales y remitente en la reserva
 
 ### T-902 — Contratos profundos: verificación exhaustiva de valores y errores entre dobles y compuertas reales derivados de FIRMAS_COMPUERTAS.json
 `¤pasillo-central`
@@ -1211,6 +1212,34 @@ arbitro = "tests/seguridad/test_t467_telefonos_internacionales.py; arnés Exit C
 "features/seguridad/pii_internal.py" = "Solo RX_TELEFONO."
 ```
 Entregables: los números extranjeros y los ecuatorianos con separadores no llegan en claro al modelo.
+
+### T-470 — PMS: la reserva guarda el remitente y publica su check-out
+`¤pms-conector`
+```toml
+id = "T-470"
+ola = 14
+fase = 9
+estado = "pendiente"
+sala = "pms_conector"
+rol = "¤¤backend-developer"
+requisitos = ["RF-PRIV-03"]
+depende_de = []
+bloqueada_por = []
+propiedad = [
+  "features/pms_conector/pms_conector_service.py",
+  "features/pms_conector/persistencia_internal.py",
+  "docs/modulos/pms_conector.md",
+  "tests/pms_conector/test_t470_checkout_por_remitente.py",
+]
+crea = ["tests/pms_conector/test_t470_checkout_por_remitente.py"]
+consume = []
+arbitro = "tests/pms_conector/test_t470_checkout_por_remitente.py; arnés Exit Code 0"
+[limites]
+"features/pms_conector/pms_conector_service.py" = "Solo el argumento remitente_token, su guardado y fecha_checkout_de."
+"features/pms_conector/persistencia_internal.py" = "Solo la columna remitente_token."
+"docs/modulos/pms_conector.md" = "Solo la sección nueva de esta ficha."
+```
+Entregables: enlace local entre la reserva y el remitente, y la fecha de check-out por remitente.
 
 ---
 
@@ -1883,6 +1912,32 @@ arbitro = "tests/seguridad/test_aviso_primer_mensaje.py; tests/seguridad/test_co
 "tests/seguridad/test_identidad.py" = "Solo las aserciones sobre la versión del aviso y sobre cuándo se registra."
 ```
 Entregables: `SeguridadService.aviso_primer_mensaje(pais)` devuelve el aviso aprobado de la Enmienda 3 con versión 2.0 y hash, y falla cerrado sin país o sin enlace https. El aviso se registra cuando se envía (`registrar_aviso_enviado`), no al filtrar. Fuera de alcance: las columnas de hash, canal y respuesta del huésped, que solo necesita la variante con consentimiento, todavía [DECISIÓN PENDIENTE].
+
+### T-472 — Herramientas: la reserva preliminar queda enlazada al remitente huésped
+`¤herramientas-mcp`
+```toml
+id = "T-472"
+ola = 20
+fase = 9
+estado = "pendiente"
+sala = "herramientas_glamping"
+rol = "¤¤backend-developer"
+requisitos = ["RF-PRIV-03"]
+depende_de = ["T-470", "T-419"]
+bloqueada_por = []
+propiedad = [
+  "features/herramientas_glamping/herramientas_internal.py",
+  "tests/herramientas_glamping/test_contratos.py",
+  "tests/herramientas_glamping/test_t472_remitente_en_reserva.py",
+]
+crea = ["tests/herramientas_glamping/test_t472_remitente_en_reserva.py"]
+consume = ["pms_conector_service"]
+arbitro = "tests/herramientas_glamping/test_t472_remitente_en_reserva.py; arnés Exit Code 0"
+[limites]
+"features/herramientas_glamping/herramientas_internal.py" = "Solo el despacho y la ejecución de crear_reserva_preliminar."
+"tests/herramientas_glamping/test_contratos.py" = "Solo el argumento opcional nuevo del doble del PMS."
+```
+Entregables: la reserva que crea el asistente para un huésped lleva su remitente.
 
 ## Ola 21 — Lazo del huésped, rotación de la bóveda, tablero real y modo sin CRM
 
@@ -2889,7 +2944,7 @@ estado = "pendiente"
 sala = "pasillo_central"
 rol = "¤¤devops-engineer"
 requisitos = ["RF-PRIV-03", "RF-PRIV-04"]
-depende_de = ["T-443", "T-446"]
+depende_de = ["T-430", "T-442", "T-443", "T-446", "T-448"]
 bloqueada_por = []
 propiedad = [
   "app_core/worker.py",
@@ -2897,16 +2952,26 @@ propiedad = [
   "docs/modulos/app_core.md",
   "infra/gcp/medios_lifecycle.json",
   "tests/app_core/test_purga_medios.py",
+  "tests/app_core/test_o1_entorno_cuota.py",
+  "tests/app_core/test_r4_cuota_produccion.py",
+  "tests/app_core/test_inferencia_obligatoria_en_produccion.py",
+  "tests/app_core/test_produccion_sin_dobles.py",
+  "tests/app_core/test_sal_panel_en_produccion.py",
 ]
 crea = ["infra/gcp/medios_lifecycle.json", "tests/app_core/test_purga_medios.py"]
 consume = ["canal_whatsapp_service", "seguridad_service"]
 arbitro = "tests/app_core/test_purga_medios.py; arnés Exit Code 0"
 [limites]
-"app_core/worker.py" = "Solo purgar_retencion y la función nueva borrar_medios_titular."
+"app_core/worker.py" = "Solo purgar_retencion."
 "app_core/contenedor.py" = "Solo la comprobación del bucket en el arranque productivo."
 "docs/modulos/app_core.md" = "Solo la sección de la retención de medios."
+"tests/app_core/test_o1_entorno_cuota.py" = "Solo añadir S3_BUCKET al entorno de los casos de éxito."
+"tests/app_core/test_r4_cuota_produccion.py" = "Solo añadir S3_BUCKET al entorno de los casos de éxito."
+"tests/app_core/test_inferencia_obligatoria_en_produccion.py" = "Solo añadir S3_BUCKET al entorno de los casos de éxito."
+"tests/app_core/test_produccion_sin_dobles.py" = "Solo añadir S3_BUCKET al entorno de los casos de éxito."
+"tests/app_core/test_sal_panel_en_produccion.py" = "Solo añadir S3_BUCKET al entorno de los casos de éxito."
 ```
-Entregables: la tarea de retención purga canal.medios, borrado a pedido y regla de ciclo de vida de los audios.
+Entregables: la tarea de retención purga canal.medios y se declara la regla de ciclo de vida de los audios.
 
 ### T-463 — Seguridad: token del remitente con clave secreta
 `¤seguridad-canal`
@@ -3015,6 +3080,94 @@ arbitro = "tests/panel_operativo/test_t464_token_anfitrion.py; arnés Exit Code 
 "tests/panel_operativo/dobles.py" = "Solo tokenizar del doble de seguridad."
 ```
 Entregables: alta de anfitrión que falla cerrada.
+
+### T-474 — Seguridad: identificadores de un teléfono sin escribir nada
+`¤seguridad-canal`
+```toml
+id = "T-474"
+ola = 30
+fase = 9
+estado = "pendiente"
+sala = "seguridad"
+rol = "¤¤security-engineer"
+requisitos = ["RF-PRIV-04", "RF-PRIV-05"]
+depende_de = ["T-463"]
+bloqueada_por = []
+propiedad = [
+  "features/seguridad/seguridad_service.py",
+  "features/seguridad/identidad_internal.py",
+  "tests/seguridad/test_t474_identificadores.py",
+]
+crea = ["tests/seguridad/test_t474_identificadores.py"]
+consume = []
+arbitro = "tests/seguridad/test_t474_identificadores.py; arnés Exit Code 0"
+[limites]
+"features/seguridad/seguridad_service.py" = "Solo el método identificadores_de."
+"features/seguridad/identidad_internal.py" = "Solo extraer el cálculo que usa identificar."
+```
+Entregables: consulta sin efectos de remitente_token y numero_hash.
+
+### T-473 — Pasillo central: la purga aplica los plazos de 30 días
+`¤pasillo-central` `¤canal-whatsapp`
+```toml
+id = "T-473"
+ola = 30
+fase = 9
+estado = "pendiente"
+sala = "pasillo_central"
+rol = "¤¤devops-engineer"
+requisitos = ["RF-PRIV-03"]
+depende_de = ["T-469", "T-470", "T-472"]
+bloqueada_por = ["decisión del propietario: qué plazo tienen los medios de huéspedes cuya reserva no creó el asistente"]
+propiedad = [
+  "app_core/worker.py",
+  "docs/modulos/app_core.md",
+  "tests/app_core/test_purga_medios.py",
+  "tests/app_core/test_t473_plazos_medios.py",
+]
+crea = ["tests/app_core/test_t473_plazos_medios.py"]
+consume = ["canal_whatsapp_service", "pms_conector_service"]
+arbitro = "tests/app_core/test_t473_plazos_medios.py; arnés Exit Code 0"
+[limites]
+"app_core/worker.py" = "Solo el argumento checkout_de en purgar_retencion."
+"docs/modulos/app_core.md" = "Solo la sección de la retención de medios."
+"tests/app_core/test_purga_medios.py" = "Solo las afirmaciones sobre checkout_de y sobre la limitación documentada."
+```
+Entregables: la purga programada consulta el check-out de cada remitente.
+
+## Ola 31 — Borrado a pedido del titular desde el panel
+
+### T-475 — Panel operativo: borrado a pedido del titular
+`¤panel-operativo` `¤seguridad-canal`
+```toml
+id = "T-475"
+ola = 31
+fase = 9
+estado = "pendiente"
+sala = "panel_operativo"
+rol = "¤¤frontend-developer"
+requisitos = ["RF-PRIV-04", "RF-PRIV-05", "RF-PAN-09"]
+depende_de = ["T-446", "T-474"]
+bloqueada_por = []
+propiedad = [
+  "features/panel_operativo/panel_operativo_service.py",
+  "features/panel_operativo/bff_internal.py",
+  "features/panel_operativo/estaticos/app.js",
+  "tests/panel_operativo/dobles.py",
+  "docs/modulos/panel_operativo.md",
+  "tests/panel_operativo/test_t475_borrado_titular.py",
+]
+crea = ["tests/panel_operativo/test_t475_borrado_titular.py"]
+consume = ["seguridad_service", "canal_whatsapp_service"]
+arbitro = "tests/panel_operativo/test_t475_borrado_titular.py; arnés Exit Code 0"
+[limites]
+"features/panel_operativo/panel_operativo_service.py" = "Solo atender_borrado_titular y borrados_pendientes."
+"features/panel_operativo/bff_internal.py" = "Solo las dos rutas de privacidad/borrados."
+"features/panel_operativo/estaticos/app.js" = "Solo la sección de borrado de datos del administrador."
+"tests/panel_operativo/dobles.py" = "Solo métodos nuevos en los dobles de seguridad y de canal."
+"docs/modulos/panel_operativo.md" = "Solo la sección nueva de esta ficha."
+```
+Entregables: el administrador borra a pedido, con el plazo de 15 días a la vista. Requisito antes de producción.
 
 ---
 
