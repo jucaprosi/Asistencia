@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from datetime import date, timedelta
 from decimal import Decimal
+import inspect
 import pytest
 
 from features.pms_conector.base_internal import PMSConnector
@@ -27,22 +28,43 @@ from features.pms_conector.tipos import (
 )
 
 
+HOY = date(2031, 3, 15)
+
+
+# ¤pms-conector
+def _dia(offset: int) -> date:
+    """Fecha relativa al reloj fijo de las pruebas."""
+    return HOY + timedelta(days=offset)
+
+
+# ¤pms-conector
+def _reloj() -> date:
+    return HOY
+
+
+# ¤pms-conector
+def _exigir_reloj(clase: type) -> None:
+    assert "reloj" in inspect.signature(clase.__init__).parameters, f"{clase.__name__}: falta el parámetro reloj"
+
+
 # ¤pms-conector
 @pytest.fixture(params=[FakePMS, PlataformaPMS])
-def conector(request: pytest.FixtureRequest) -> PMSConnector:
-    """Fixture que provee instancias frescas de cada implementación bajo prueba de contrato."""
-    fabrica = request.param
-    return fabrica()
+def fabrica_conector(request: pytest.FixtureRequest) -> type:
+    """Fixture que provee cada implementación bajo contrato; la prueba la construye con el reloj fijo."""
+    return request.param
 
 
 # ¤pms-conector
-def test_contrato_pms_devuelve_tipos_puros_del_dominio(conector: PMSConnector) -> None:
+def test_contrato_pms_devuelve_tipos_puros_del_dominio(fabrica_conector: type) -> None:
     """Escenario: Contrato del conector PMS (@RF-PMS-01).
     
     Dado la implementación FakePMS y la del proveedor (PlataformaPMS)
     Cuando corre la misma prueba de contrato
     Entonces ambas devuelven tipos propios del dominio y ningún objeto del SDK
     """
+    _exigir_reloj(fabrica_conector)
+    conector: PMSConnector = fabrica_conector(reloj=_reloj)
+
     # 1. listar_propiedades
     propiedades = conector.listar_propiedades()
     assert isinstance(propiedades, tuple)
@@ -57,8 +79,8 @@ def test_contrato_pms_devuelve_tipos_puros_del_dominio(conector: PMSConnector) -
     prop_id = propiedades[0].propiedad_id
 
     # 2. consultar_disponibilidad
-    desde = date(2026, 12, 1)
-    hasta = date(2026, 12, 3)
+    desde = _dia(10)
+    hasta = _dia(12)
     disp = conector.consultar_disponibilidad(prop_id, desde, hasta, huespedes=2)
     assert isinstance(disp, Disponibilidad)
     assert isinstance(disp.disponible, bool)
@@ -139,13 +161,13 @@ def test_contrato_pms_devuelve_tipos_puros_del_dominio(conector: PMSConnector) -
         prop_id, unidad.unidad_id, fecha=desde, nota="Limpieza profunda previa", clave_idempotencia="idemp_hk_001"
     )
     assert isinstance(hk_id, str)
-    assert hk_id.startswith("HK-2026-")
+    assert hk_id.startswith(f"HK-{HOY.year}-")
 
     # 11. guardar_tarifas
     noches_tarifa = conector.guardar_tarifas(
         unidad.unidad_id,
-        desde=date(2026, 12, 10),
-        hasta=date(2026, 12, 15),
+        desde=_dia(30),
+        hasta=_dia(35),
         precio=Decimal("150.00"),
         minimo_noches=2,
         actor_id="admin_01",
@@ -155,8 +177,8 @@ def test_contrato_pms_devuelve_tipos_puros_del_dominio(conector: PMSConnector) -
     # 12. actualizar_calendario (bloquear y liberar)
     noches_bloq, omit = conector.actualizar_calendario(
         unidad.unidad_id,
-        desde=date(2026, 12, 20),
-        hasta=date(2026, 12, 22),
+        desde=_dia(50),
+        hasta=_dia(52),
         accion="bloquear",
         actor_id="admin_01",
     )

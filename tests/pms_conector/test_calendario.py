@@ -7,6 +7,7 @@ from __future__ import annotations
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, timedelta
 from decimal import Decimal
+import inspect
 
 import pytest
 
@@ -21,6 +22,25 @@ from features.pms_conector.tipos import (
 from tests.pms_conector.dobles import DobleObservabilidad
 
 
+HOY = date(2031, 3, 15)
+
+
+# ¤pms-conector
+def _dia(offset: int) -> date:
+    """Fecha relativa al reloj fijo de las pruebas."""
+    return HOY + timedelta(days=offset)
+
+
+# ¤pms-conector
+def _reloj() -> date:
+    return HOY
+
+
+# ¤pms-conector
+def _exigir_reloj(clase: type) -> None:
+    assert "reloj" in inspect.signature(clase.__init__).parameters, f"{clase.__name__}: falta el parámetro reloj"
+
+
 # ¤pms-conector
 def test_dos_huespedes_piden_misma_noche_concurrencia() -> None:
     """Escenario: Dos huéspedes piden la misma noche (@RF-PMS-07 @INV_SIN_DOBLE_RESERVA).
@@ -29,11 +49,12 @@ def test_dos_huespedes_piden_misma_noche_concurrencia() -> None:
     Cuando dos reservas preliminares llegan al mismo tiempo
     Entonces solo una ocupa la noche y la otra recibe SinDisponibilidad
     """
-    conector = PlataformaPMS()
+    _exigir_reloj(PlataformaPMS)
+    conector = PlataformaPMS(reloj=_reloj)
     prop_id = "glamping_imbabura"
     unidad_id = "domo_lago"
-    desde = date(2026, 12, 1)
-    hasta = date(2026, 12, 3)
+    desde = _dia(10)
+    hasta = _dia(12)
 
     resultados: list[Reserva] = []
     errores: list[Exception] = []
@@ -73,13 +94,14 @@ def test_noche_sin_tarifa_no_se_ofrece() -> None:
     Cuando un huésped consulta esa fecha
     Entonces la unidad no se ofrece
     """
+    _exigir_reloj(PlataformaPMS)
     conn = inicializar_base_datos()
-    conector = PlataformaPMS(conexion=conn)
+    conector = PlataformaPMS(conexion=conn, reloj=_reloj)
 
     prop_id = "glamping_imbabura"
     unidad_id = "domo_lago"
-    fecha_futura_sin_tarifa = date(2028, 5, 1)
-    hasta_futura = date(2028, 5, 3)
+    fecha_futura_sin_tarifa = _dia(400)
+    hasta_futura = _dia(402)
 
     # Asegurar que no hay tarifas para esa fecha futura
     conn.execute(
@@ -96,12 +118,13 @@ def test_noche_sin_tarifa_no_se_ofrece() -> None:
 # ¤pms-conector
 def test_respeto_minimo_noches() -> None:
     """RF-PMS-07: Se respeta la estancia mínima requerida para la unidad."""
-    conector = PlataformaPMS()
+    _exigir_reloj(PlataformaPMS)
+    conector = PlataformaPMS(reloj=_reloj)
     prop_id = "glamping_imbabura"
     unidad_id = "domo_bosque"  # configurado con mínimo 2 noches
-    desde = date(2026, 12, 1)
-    hasta_1_noche = date(2026, 12, 2)
-    hasta_2_noches = date(2026, 12, 3)
+    desde = _dia(10)
+    hasta_1_noche = _dia(11)
+    hasta_2_noches = _dia(12)
 
     # Consulta de 1 sola noche: domo_bosque no debe ofrecerse
     disp_1 = conector.consultar_disponibilidad(prop_id, desde, hasta_1_noche, huespedes=2)
@@ -123,12 +146,17 @@ def test_anfitrion_bloquea_fechas_y_aislamiento() -> None:
     Entonces esas noches dejan de ofrecerse
     Y no puede cambiar la unidad de otro anfitrión
     """
-    conector = PlataformaPMS()
+    _exigir_reloj(PlataformaPMS)
+    conector = PlataformaPMS(reloj=_reloj)
     prop_id = "glamping_imbabura"
     unidad_propia = "domo_lago"       # Dueño: anf_imbabura_01
     unidad_ajena = "suite_101"         # Dueño: anf_ibarra_01
-    desde = date(2026, 12, 5)
-    hasta = date(2026, 12, 8)
+    desde = _dia(20)
+    hasta = _dia(23)
+
+    # 0. Antes de bloquear, las noches tienen tarifa y la unidad se ofrece
+    antes = conector.consultar_disponibilidad(prop_id, desde, hasta, huespedes=2)
+    assert unidad_propia in [u.unidad_id for u in antes.unidades]
 
     # 1. El anfitrión bloquea fechas en su unidad propia
     afectadas, omitidas = conector.actualizar_calendario(
@@ -165,28 +193,29 @@ def test_liberar_no_toca_reservas() -> None:
     Cuando el anfitrión libera ese rango
     Entonces solo se liberan los bloqueos y la respuesta indica cuántas noches se omitieron
     """
-    conector = PlataformaPMS()
+    _exigir_reloj(PlataformaPMS)
+    conector = PlataformaPMS(reloj=_reloj)
     prop_id = "glamping_imbabura"
     unidad_id = "domo_lago"
 
     # Noche 1: reservada por un huésped
-    desde_reserva = date(2026, 12, 10)
-    hasta_reserva = date(2026, 12, 11)
+    desde_reserva = _dia(30)
+    hasta_reserva = _dia(31)
     reserva = conector.crear_reserva_preliminar(
         prop_id, unidad_id, desde_reserva, hasta_reserva, 2, "tok_huesped", "idemp_res_001"
     )
     conector.confirmar_reserva(reserva.codigo, "idemp_conf_001")
 
     # Noche 2 y 3: bloqueadas manualmente por el anfitrión
-    desde_bloqueo = date(2026, 12, 11)
-    hasta_bloqueo = date(2026, 12, 13)
+    desde_bloqueo = _dia(31)
+    hasta_bloqueo = _dia(33)
     conector.actualizar_calendario(
         unidad_id, desde_bloqueo, hasta_bloqueo, accion="bloquear", actor_id="anf_imbabura_01"
     )
 
     # Cuando el anfitrión intenta liberar todo el rango [10, 13)
-    desde_total = date(2026, 12, 10)
-    hasta_total = date(2026, 12, 13)
+    desde_total = _dia(30)
+    hasta_total = _dia(33)
     afectadas, omitidas = conector.actualizar_calendario(
         unidad_id, desde_total, hasta_total, accion="liberar", actor_id="anf_imbabura_01"
     )
@@ -203,13 +232,15 @@ def test_liberar_no_toca_reservas() -> None:
 # ¤pms-conector
 def test_actualizar_calendario_registra_en_observabilidad() -> None:
     """RF-PMS-08 (c): cada cambio de calendario queda registrado en el audit log."""
+    _exigir_reloj(PMSConectorService)
     obs = DobleObservabilidad()
     servicio = PMSConectorService(
         config={"proveedor": "plataforma"},
         observabilidad=obs,
+        reloj=_reloj,
     )
-    desde = date(2026, 12, 15)
-    hasta = date(2026, 12, 17)
+    desde = _dia(35)
+    hasta = _dia(37)
 
     servicio.actualizar_calendario(
         unidad_id="domo_lago",
