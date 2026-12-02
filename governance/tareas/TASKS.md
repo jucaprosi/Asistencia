@@ -64,7 +64,7 @@
 | **Ola 10** | `T-111` (Meta WhatsApp Cloud API) · `T-211` (Claude + RAG Corpus Real) · `T-311` (PostgreSQL RLS + Multi-propiedad) · `T-410` (Carga 200 msg/min + `agent-net`) | TASK-001, TASK-002, TASK-003, TASK-004 y carga beta |
 | **Ola 11** | `T-411` (Salida de Beta) · `T-511` (Meta Canal Vendedores + Plantillas) · `T-610` (Servidor Producción + Backups `S-08`) · `T-810` (Proxy HTTPS + Claves VAPID) | TASK-005, TASK-006, servidor propio y despliegue móvil |
 | **Ola 12** | `T-611` (Proveedor CRM Cloud Real + Cierre Producción) · `T-701` (Inbox Huéspedes condicional `ADR-0010`) | TASK-007 y TASK-008 |
-| **Ola 13** | `T-901` (C1 — Fail-fast en montaje de panel operativo y CRM) | Calidad pasillo central (`app_core`) |
+| **Ola 13** | `T-901` (C1, pasillo) · `T-439` (`panel_operativo`) · `T-453` (`comisiones`) · `T-462` (`seguridad`) | Fail-fast del montaje; sal de sesión; comisiones autoriza de verdad; identificador con clave |
 | **Ola 14** | `T-902` (C2 — Profundizar pruebas de contrato dobles vs compuertas) · `T-437` (C4, `panel_operativo`) | Contratos tipados y mutantes muertos; períodos del panel desde el reloj |
 | **Ola 15** | `T-903` (C3 — Árbitro real de escritura conforme y casos sintéticos) · `T-434` (C4, `arm_jarvis`) · `T-435` (C4, `herramientas_glamping`) · `T-436` (C4, `pms_conector`) | Escritura conforme; reloj inyectable y pruebas sin fecha fija |
 | **Ola 16** (A) | `T-408` (H-1, `herramientas_glamping`) · `T-409` (I-1, `inferencia`) · `T-416` (`observabilidad`) · `T-417` (`agente`, `estado_asistente`) | Anotaciones `x-pii`, espera ante 429 y estado del asistente |
@@ -72,11 +72,16 @@
 | **Ola 18** (C) | `T-415` (A8-bis, `agente`) · `T-507` (TL-2, `arm_jarvis`) · `G-2` (árbitro de especificaciones) · `S-3` (`seguridad`, secretos sin clave publicada) | Argumentos inválidos al modelo, ARM con inferencia y secretos con clave efímera |
 | **Ola 19** | `T-508` (TL-2, pasillo: `app_core` inyecta `inferencia` en el ARM) · `T-420` (`agente`, pausa dinámica) · `T-418` (`web_huespedes`, contraste de `--aviso`) · `T-419` (`herramientas_glamping`, `incidencia_id` acotado) | Ensamblaje del ARM con inferencia, pausa dinámica del asistente, contraste AA e `incidencia_id` sin forma de teléfono |
 | **Ola 20** | `T-702` (`panel_operativo`, estado del asistente) · `T-421` (`agente`, derivación a una persona) · `T-422` (`seguridad`, aviso LOPDP) | Estado del asistente en el panel, con la pausa dinámica; aviso LOPDP y derivación |
-| **Ola 21** | `T-509` (pasillo: lazo del huésped con aviso) · `T-423` (`seguridad`, rotación de `PII_VAULT_KEY`) | Filtro de entrada, aviso y respuesta enviada al huésped; rotación de la clave de la bóveda |
-| **Ola 22** | `T-425` (`inferencia`, transcripción de audio) · `T-426` (`canal_whatsapp`, audio efímero) · `T-428` (`seguridad`, PII de nombres y correos) | Transcripción de audio, audio que se elimina siempre y detección de nombres propios y correos con tilde |
-| **Ola 23** | `T-432` (`canal_whatsapp`, cliente real de Meta) · `T-433` (`seguridad`, filtro de la transcripción) | El canal habla con la Cloud API real y la transcripción se filtra sin contar dos veces |
-| **Ola 24** | `T-427` (`pasillo_central`, el lazo transcribe el audio y cablea el cliente de Meta) · `T-431` (`observabilidad`, las evaluaciones de ventas pasan seguridad) | Audio del huésped, apagado por omisión, y evaluaciones de ventas con seguridad real |
-| **Ola 25** | `T-429` (`arm_jarvis`, seguridad obligatoria en el ARM) · `T-430` (`pasillo_central`, arranque productivo exige PostgreSQL y Vertex) | Seguridad obligatoria en el ARM y arranque productivo con PostgreSQL y Vertex |
+| **Ola 21** | `T-509` (pasillo) · `T-423` (`seguridad`) · `T-438` (`panel_operativo`) · `T-456` (`crm_conector`) | Lazo del huésped; rotación de la bóveda; tablero sin montos inventados; modo sin CRM |
+| **Ola 22** | `T-425` (`inferencia`) · `T-426` (`canal_whatsapp`) · `T-428` (`seguridad`) · `T-450` (`arm_jarvis`) | Transcripción; audio efímero; PII de nombres; nombres de vendedor |
+| **Ola 23** | `T-432` (`canal_whatsapp`) · `T-433` (`seguridad`) · `T-447` (`observabilidad`) · `T-449` (`panel_operativo`) | Cliente de Meta; filtro de transcripción; notificación de alertas; panel sin datos sembrados |
+| **Ola 24** | `T-427` (pasillo) · `T-431` (`observabilidad`) · `T-440` (`canal_whatsapp`) · `T-451` (`panel_operativo`) | Audio en el lazo; evaluaciones de ventas; envío con falla cerrada; nombres en el tablero |
+| **Ola 25** | `T-429` (`arm_jarvis`) · `T-430` (pasillo) · `T-454` (`panel_operativo`) · `T-455` (`observabilidad`) | Seguridad en el ARM; arranque productivo; alta de vendedores; transporte de alertas |
+| **Ola 26** | `T-441` (`infraestructura`) · `T-442` (pasillo) · `T-444` (`panel_operativo`) · `T-452` (`infraestructura`) | Manifiestos completos; producción sin dobles; Web Push; alertas sin sondeo por minuto |
+| **Ola 27** | `T-443` (pasillo) · `T-457` (`panel_operativo`) · `T-459` (`observabilidad`) · `T-460` (`crm_conector`) | Tareas programadas; «CRM no conectado»; métricas con muestra; CRM sin envíos fingidos |
+| **Ola 28** | `T-448` (pasillo) · `T-445` (`conocimiento`, bloqueada) · `T-446` (`canal_whatsapp`, bloqueada) · `T-458` (`panel_operativo`) | Arranque del panel en producción; salud sin cifras fijas; embeddings y almacén por decidir |
+| **Ola 29** | `T-461` (`panel_operativo`) · `T-463` (`seguridad`) · `T-467` (`seguridad`) | Identificadores de usuario sin la terminación; token del remitente con clave; teléfonos internacionales |
+| **Ola 30** | `T-464` (`panel_operativo`) · `T-466` (`arm_jarvis`) | Token del anfitrión; el ARM reconoce al vendedor tras el cambio |
 
 Estados: `pendiente` → `boceto` → `sellada` · `bloqueada`.
 
@@ -1048,6 +1053,95 @@ comando_arbitro = "pytest tests/app_core/test_error_montaje_panel.py"
 ```
 Entregables: remoción de captura silenciosa `try/except Exception` en `app_core/main.py` para montaje de panel operativo y CRM, garantizando fallo explícito de `crear_app` ante error de montaje, y prueba unitaria en `tests/app_core/test_error_montaje_panel.py`.
 
+### T-462 — Seguridad: identificador de teléfono con clave secreta
+`¤seguridad-canal`
+```toml
+id = "T-462"
+ola = 13
+fase = 9
+estado = "pendiente"
+sala = "seguridad"
+rol = "¤¤security-engineer"
+requisitos = ["RF-SEC-05"]
+depende_de = []
+bloqueada_por = []
+propiedad = [
+  "features/seguridad/identificadores_internal.py",
+  "features/seguridad/seguridad_service.py",
+  "features/seguridad/config_seguridad.yaml",
+  "tests/seguridad/test_t462_identificador_con_clave.py",
+]
+crea = ["features/seguridad/identificadores_internal.py", "tests/seguridad/test_t462_identificador_con_clave.py"]
+consume = []
+arbitro = "tests/seguridad/test_t462_identificador_con_clave.py; arnés Exit Code 0"
+[limites]
+"features/seguridad/seguridad_service.py" = "Solo identificador_de_numero y la clave nueva de estado."
+"features/seguridad/config_seguridad.yaml" = "Solo la sección identificadores."
+```
+Entregables: HMAC estable del número y estado de la clave.
+
+### T-439 — Panel operativo: la sal de sesión no está escrita en el código
+`¤panel-operativo`
+```toml
+id = "T-439"
+ola = 13
+fase = 9
+estado = "pendiente"
+sala = "panel_operativo"
+rol = "¤¤backend-developer"
+requisitos = ["RF-PAN-01"]
+depende_de = []
+bloqueada_por = []
+propiedad = [
+  "features/panel_operativo/sesiones_internal.py",
+  "features/panel_operativo/panel_operativo_service.py",
+  "tests/panel_operativo/test_sal_sesion.py",
+]
+crea = ["tests/panel_operativo/test_sal_sesion.py"]
+consume = ["panel_operativo_service"]
+arbitro = "tests/panel_operativo/test_sal_sesion.py; arnés Exit Code 0"
+[limites]
+"features/panel_operativo/sesiones_internal.py" = "Solo la sal, _hash_codigo, su comparación y la propiedad sal_efimera."
+"features/panel_operativo/panel_operativo_service.py" = "Solo el método nuevo sesion_con_sal_efimera."
+```
+Entregables: sal efímera sin secreto, HMAC-SHA256 y `sesion_con_sal_efimera`.
+
+### T-453 — Comisiones: autoriza y audita contra la seguridad real
+`¤comisiones`
+```toml
+id = "T-453"
+ola = 13
+fase = 9
+estado = "pendiente"
+sala = "comisiones"
+rol = "¤¤backend-developer"
+requisitos = ["RF-COM-02", "RF-COM-04", "RF-SEC-02"]
+depende_de = []
+bloqueada_por = []
+propiedad = [
+  "features/comisiones/comisiones_service.py",
+  "tests/comisiones/dobles.py",
+  "tests/comisiones/test_t453_autorizacion_real.py",
+  "tests/comisiones/test_anulacion.py",
+  "tests/comisiones/test_cierre_periodo.py",
+  "tests/comisiones/test_exportacion.py",
+  "tests/comisiones/test_reglas.py",
+  "tests/integracion/test_fase7.py",
+]
+crea = ["tests/comisiones/test_t453_autorizacion_real.py"]
+consume = ["seguridad_service"]
+arbitro = "tests/comisiones/test_t453_autorizacion_real.py; arnés Exit Code 0"
+[limites]
+"features/comisiones/comisiones_service.py" = "Solo la autorización y la auditoría de los cuatro métodos y su ayudante privado."
+"tests/comisiones/dobles.py" = "Solo DobleSeguridad, con exigir_autorizacion y auditar(evento)."
+"tests/comisiones/test_anulacion.py" = "Solo el actor de las llamadas, que pasa a Identidad con Rol."
+"tests/comisiones/test_cierre_periodo.py" = "Solo el actor de las llamadas, que pasa a Identidad con Rol."
+"tests/comisiones/test_exportacion.py" = "Solo el actor de las llamadas, que pasa a Identidad con Rol."
+"tests/comisiones/test_reglas.py" = "Solo el actor de las llamadas, que pasa a Identidad con Rol."
+"tests/integracion/test_fase7.py" = "Solo los casos que construyen comisiones sin seguridad: doble explícito y actor con Rol."
+```
+Entregables: cierre, anulación, ajuste y regla autorizados de verdad. Bloquea cerrar un período.
+
 ---
 
 ## Ola 14 — Tanda 14 Corrección C2 Contratos de Compuertas
@@ -1934,7 +2028,7 @@ consume = ["canal_whatsapp_service", "inferencia_service", "seguridad_service", 
 arbitro = "tests/app_core/test_lazo_audio.py; tests/app_core; tests/canal_whatsapp; arnés Exit Code 0"
 
 [limites]
-"app_core/lazo_huesped.py" = "Solo el camino del audio (R1 a R7 y R12) y el parámetro audio_activo."
+"app_core/lazo_huesped.py" = "Solo el camino del audio (R1 a R7, R12 y R13) y el parámetro audio_activo."
 "app_core/contenedor.py" = "Solo la línea que construye LazoHuesped, para pasarle audio_activo, y la construcción de CanalWhatsappService, para pasarle cliente_http=crear_cliente_meta(...)."
 ".env.example" = "Solo la línea AUDIO_TRANSCRIPCION."
 "infra/gcp/cloudrun.yaml" = "Solo la variable AUDIO_TRANSCRIPCION en env, sin secretKeyRef."
@@ -1966,7 +2060,7 @@ consume = []
 arbitro = "tests/seguridad/test_pii_nombres_correos.py; tests/seguridad; arnés Exit Code 0"
 
 [limites]
-"features/seguridad/pii_internal.py" = "Solo RX_CORREO, RX_NOMBRE, la detección de nombres y la carga del archivo de nombres."
+"features/seguridad/pii_internal.py" = "Solo RX_CORREO, RX_NOMBRE, la detección de nombres, la carga del archivo de nombres y el bucle de tokenizar que sustituye los candidatos en el texto (solo para los de tipo nombre, R12)."
 "docs/modulos/seguridad.md" = "Solo la sección de la detección de nombres."
 ```
 Entregables: El detector de PII redacta correos con tilde y nombres propios sin introductor (introductores de parentesco, tratamientos y un diccionario de nombres sin ambiguos), sin tokenizar palabras comunes ni lugares; falla cerrado si falta `nombres_propios.yaml`. Se mide con `evals/pii_nombres.jsonl`.
@@ -2120,6 +2214,748 @@ arbitro = "tests/herramientas_glamping/test_t419_incidencia_id.py; tests/herrami
 "tests/herramientas_glamping/test_x_pii_esquemas.py" = "Solo añade a la tabla R1 la entrada (\"reportar_incidencia\", \"incidencia_id\"): {\"x-pii-exento\": True}."
 ```
 Entregables: `incidencia_id` queda acotado a `^I-[0-9]{4}-[0-9]{4,5}$` y declarado `x-pii-exento`, para que nunca tenga forma de teléfono. Se descarta `{4,8}`: el Arquitecto midió que con sufijos de 6 a 8 dígitos cerca del 90 % se detecta como TELEFONO. El id de respaldo de `herramientas_internal.py` usa 4 dígitos decimales en lugar de 4 hexadecimales, para cumplir el pattern. `docs/modulos/herramientas_glamping.md` documenta el pattern y la exención. `tests/herramientas_glamping/test_x_pii_esquemas.py` lo creó T-408 y ya está en `main`; su caso `test_r1_anotaciones_obligatorias` exige que las rutas anotadas sean exactamente las de la tabla `R1`, así que la propiedad lo incorpora, solo para añadir a `R1` la entrada de `incidencia_id` (decisión del CTO, 2026-11-25). Su A10 admite la exención de incidencia_id solo si el pattern rechaza sufijos de 6 dígitos o más, y T-419 la cumple sin tocarla. `test_t419_incidencia_id.py` prueba el pattern acotado, la exención declarada, las cero fugas del detector sobre ids válidos y el id de respaldo en dígitos.
+
+### T-438 — Panel operativo: el tablero de comisiones muestra solo datos reales
+`¤panel-operativo`
+```toml
+id = "T-438"
+ola = 21
+fase = 9
+estado = "pendiente"
+sala = "panel_operativo"
+rol = "¤¤frontend-developer"
+requisitos = ["RF-PAN-04", "RF-ARM-08"]
+depende_de = ["T-437"]
+bloqueada_por = []
+propiedad = [
+  "features/panel_operativo/panel_operativo_service.py",
+  "features/panel_operativo/ui/p05_tablero.ts",
+  "tests/panel_operativo/dobles.py",
+  "tests/panel_operativo/test_tablero_datos_reales.py",
+]
+crea = ["tests/panel_operativo/test_tablero_datos_reales.py"]
+consume = ["comisiones_service", "arm_jarvis_service"]
+arbitro = "tests/panel_operativo/test_tablero_datos_reales.py; arnés Exit Code 0"
+[limites]
+"features/panel_operativo/panel_operativo_service.py" = "Solo tablero_comisiones y sus auxiliares privados."
+"features/panel_operativo/ui/p05_tablero.ts" = "Solo los tipos, los rótulos y las celdas que pueden quedar sin dato."
+"tests/panel_operativo/dobles.py" = "Solo añade tablero a DobleArmJarvisService."
+```
+Entregables: sin montos inventados; «Sin datos», error de lectura y rótulos por código.
+
+### T-456 — CRM: modo explícito sin proveedor
+`¤crm-conector`
+```toml
+id = "T-456"
+ola = 21
+fase = 9
+estado = "pendiente"
+sala = "crm_conector"
+rol = "¤¤integration-engineer"
+requisitos = ["RF-CRM-02", "RF-CRM-04"]
+depende_de = []
+bloqueada_por = []
+propiedad = [
+  "features/crm_conector/ninguno_internal.py",
+  "features/crm_conector/crm_conector_service.py",
+  "features/crm_conector/cola_internal.py",
+  "features/crm_conector/config_crm_conector.yaml",
+  "tests/crm_conector/test_t456_sin_crm.py",
+]
+crea = ["features/crm_conector/ninguno_internal.py", "tests/crm_conector/test_t456_sin_crm.py"]
+consume = []
+arbitro = "tests/crm_conector/test_t456_sin_crm.py; arnés Exit Code 0"
+[limites]
+"features/crm_conector/crm_conector_service.py" = "Solo la rama ninguno, conectado, publicar_venta, publicar_anulacion, procesar_cola y reintentar_publicacion."
+"features/crm_conector/cola_internal.py" = "Solo la comprobación de la ventana en procesar_cola_reintentos."
+"features/crm_conector/config_crm_conector.yaml" = "Solo el comentario de proveedores."
+```
+Entregables: `CRM_PROVEEDOR=ninguno` persiste sin reintentar y no finge éxito.
+
+### T-450 — ARM Jarvis: publica los nombres de vendedor a roles autorizados
+`¤arm-jarvis`
+```toml
+id = "T-450"
+ola = 22
+fase = 9
+estado = "pendiente"
+sala = "arm_jarvis"
+rol = "¤¤backend-developer"
+requisitos = ["RF-ARM-08", "RF-SEC-05"]
+depende_de = ["T-438"]
+bloqueada_por = []
+propiedad = [
+  "features/arm_jarvis/arm_jarvis_service.py",
+  "features/arm_jarvis/tipos.py",
+  "tests/arm_jarvis/test_nombres_vendedores.py",
+]
+crea = ["tests/arm_jarvis/test_nombres_vendedores.py"]
+consume = ["arm_jarvis_service"]
+arbitro = "tests/arm_jarvis/test_nombres_vendedores.py; arnés Exit Code 0"
+[limites]
+"features/arm_jarvis/arm_jarvis_service.py" = "Solo el método nuevo nombres_vendedores y su exportación del error."
+"features/arm_jarvis/tipos.py" = "Solo la excepción ConsultaNoAutorizada."
+```
+Entregables: `nombres_vendedores`. Bloquea pagar comisiones desde el tablero.
+
+### T-447 — Observabilidad: las alertas se notifican
+`¤observabilidad`
+```toml
+id = "T-447"
+ola = 23
+fase = 9
+estado = "pendiente"
+sala = "observabilidad"
+rol = "¤¤devops-engineer"
+requisitos = ["RF-OBS-04"]
+depende_de = []
+bloqueada_por = []
+propiedad = [
+  "features/observabilidad/observabilidad_service.py",
+  "features/observabilidad/config_observabilidad.yaml",
+  "tests/observabilidad/test_notificar_alertas.py",
+]
+crea = ["tests/observabilidad/test_notificar_alertas.py"]
+consume = []
+arbitro = "tests/observabilidad/test_notificar_alertas.py; arnés Exit Code 0"
+[limites]
+"features/observabilidad/observabilidad_service.py" = "Solo el parámetro nuevo del constructor y el método notificar_alertas."
+"features/observabilidad/config_observabilidad.yaml" = "Solo alertas.repetir_min."
+```
+Entregables: `notificar_alertas` con transporte inyectable.
+
+### T-449 — Panel operativo: sin datos sembrados
+`¤panel-operativo`
+```toml
+id = "T-449"
+ola = 23
+fase = 9
+estado = "pendiente"
+sala = "panel_operativo"
+rol = "¤¤backend-developer"
+requisitos = ["RF-PAN-05", "RF-PAN-09"]
+depende_de = ["T-437", "T-438"]
+bloqueada_por = []
+propiedad = [
+  "features/panel_operativo/panel_operativo_service.py",
+  "features/panel_operativo/ui/p06_cierre.ts",
+  "tests/panel_operativo/test_sin_datos_sembrados.py",
+  "tests/panel_operativo/test_avisos.py",
+  "tests/panel_operativo/test_bff_admin.py",
+  "tests/panel_operativo/test_reloj.py",
+]
+crea = ["tests/panel_operativo/test_sin_datos_sembrados.py"]
+consume = ["pms_conector_service", "conocimiento_service", "arm_jarvis_service"]
+arbitro = "tests/panel_operativo/test_sin_datos_sembrados.py; arnés Exit Code 0"
+[limites]
+"features/panel_operativo/panel_operativo_service.py" = "Solo las siembras del constructor (incluidas las plantillas aprobadas), propiedades, conocimiento, resumen_cierre y la comprobación nueva de cerrar_periodo."
+"features/panel_operativo/ui/p06_cierre.ts" = "Solo el tipo y el texto de pendientes."
+"tests/panel_operativo/test_avisos.py" = "Solo test_aviso_por_rol_gestor_y_lider, que crea su líder."
+"tests/panel_operativo/test_bff_admin.py" = "Solo test_admin_gestion_usuarios_enmascaramiento_y_auditoria, que crea un usuario antes de listar."
+"tests/panel_operativo/test_reloj.py" = "Solo test_r5_semillas."
+```
+Entregables: ningún número ni dato que no salga de los datos.
+
+### T-440 — Canal WhatsApp: sin cliente de Meta, el envío falla cerrado
+`¤canal-whatsapp`
+```toml
+id = "T-440"
+ola = 24
+fase = 9
+estado = "pendiente"
+sala = "canal_whatsapp"
+rol = "¤¤integration-engineer"
+requisitos = ["RF-GW-02", "RF-GW-05"]
+depende_de = ["T-426", "T-432"]
+bloqueada_por = []
+propiedad = [
+  "features/canal_whatsapp/envio_internal.py",
+  "features/canal_whatsapp/medios_internal.py",
+  "docs/modulos/canal_whatsapp.md",
+  "tests/integracion/test_fase4.py",
+  "tests/integracion/test_fase7.py",
+  "tests/integracion/test_terminal_movil_despliegue.py",
+  "tests/canal_whatsapp/test_t440_falla_cerrada.py",
+]
+crea = ["tests/canal_whatsapp/test_t440_falla_cerrada.py"]
+consume = []
+arbitro = "tests/canal_whatsapp/test_t440_falla_cerrada.py; arnés Exit Code 0"
+[limites]
+"features/canal_whatsapp/envio_internal.py" = "Solo _ejecutar_con_reintentos."
+"features/canal_whatsapp/medios_internal.py" = "Solo la rama sin cliente y el log MEDIO_DESCARGADO de descargar_medio."
+"docs/modulos/canal_whatsapp.md" = "Solo la sección nueva de esta ficha."
+"tests/integracion/test_fase4.py" = "Solo inyectar el cliente de Meta simulado."
+"tests/integracion/test_fase7.py" = "Solo inyectar el cliente de Meta simulado."
+"tests/integracion/test_terminal_movil_despliegue.py" = "Solo inyectar el cliente de Meta simulado."
+```
+Entregables: nada marcado `sent` sin envío; registros sin identificadores en claro.
+
+### T-451 — Panel operativo: el tablero muestra el nombre del vendedor
+`¤panel-operativo`
+```toml
+id = "T-451"
+ola = 24
+fase = 9
+estado = "pendiente"
+sala = "panel_operativo"
+rol = "¤¤backend-developer"
+requisitos = ["RF-PAN-04", "RF-SEC-05"]
+depende_de = ["T-450", "T-449"]
+bloqueada_por = []
+propiedad = [
+  "features/panel_operativo/panel_operativo_service.py",
+  "features/panel_operativo/ui/p05_tablero.ts",
+  "tests/panel_operativo/dobles.py",
+  "tests/panel_operativo/test_nombres_en_tablero.py",
+]
+crea = ["tests/panel_operativo/test_nombres_en_tablero.py"]
+consume = ["arm_jarvis_service"]
+arbitro = "tests/panel_operativo/test_nombres_en_tablero.py; arnés Exit Code 0"
+[limites]
+"features/panel_operativo/panel_operativo_service.py" = "Solo tablero_comisiones y sus auxiliares privados."
+"features/panel_operativo/ui/p05_tablero.ts" = "Solo el aviso de nombres no disponibles."
+"tests/panel_operativo/dobles.py" = "Solo añade nombres_vendedores a DobleArmJarvisService."
+```
+Entregables: nombre para líder o administrador; sin nombre, el código rotulado.
+
+### T-454 — Panel operativo: el alta de un vendedor lo registra en el ARM
+`¤panel-operativo`
+```toml
+id = "T-454"
+ola = 25
+fase = 9
+estado = "pendiente"
+sala = "panel_operativo"
+rol = "¤¤backend-developer"
+requisitos = ["RF-ARM-01", "RF-PAN-09"]
+depende_de = ["T-449", "T-450", "T-451", "T-462"]
+bloqueada_por = []
+propiedad = [
+  "features/panel_operativo/panel_operativo_service.py",
+  "features/panel_operativo/bff_internal.py",
+  "tests/panel_operativo/dobles.py",
+  "tests/panel_operativo/test_t454_alta_vendedor.py",
+]
+crea = ["tests/panel_operativo/test_t454_alta_vendedor.py"]
+consume = ["arm_jarvis_service", "seguridad_service"]
+arbitro = "tests/panel_operativo/test_t454_alta_vendedor.py; arnés Exit Code 0"
+[limites]
+"features/panel_operativo/panel_operativo_service.py" = "Solo editar_usuario."
+"features/panel_operativo/bff_internal.py" = "Solo administrar_usuario_endpoint."
+"tests/panel_operativo/dobles.py" = "Solo añade registrar_vendedor y nombres_vendedores al doble del ARM identificar e identificador_de_numero al de seguridad si faltan."
+```
+Entregables: alta y baja de vendedor completas; sin ellas el tablero no tiene nombres.
+
+### T-455 — Observabilidad: transporte real de alertas por registro
+`¤observabilidad`
+```toml
+id = "T-455"
+ola = 25
+fase = 9
+estado = "pendiente"
+sala = "observabilidad"
+rol = "¤¤devops-engineer"
+requisitos = ["RF-OBS-04"]
+depende_de = ["T-447"]
+bloqueada_por = []
+propiedad = [
+  "features/observabilidad/observabilidad_service.py",
+  "tests/observabilidad/test_t455_transporte_alertas.py",
+]
+crea = ["tests/observabilidad/test_t455_transporte_alertas.py"]
+consume = []
+arbitro = "tests/observabilidad/test_t455_transporte_alertas.py; arnés Exit Code 0"
+[limites]
+"features/observabilidad/observabilidad_service.py" = "Solo la función pública crear_transporte_alertas y su entrada en __all__."
+```
+Entregables: `crear_transporte_alertas`.
+
+### T-441 — Infraestructura: los manifiestos declaran todas las variables
+`¤infra-hibrida`
+```toml
+id = "T-441"
+ola = 26
+fase = 9
+estado = "pendiente"
+sala = "infraestructura"
+rol = "¤¤devops-engineer"
+requisitos = ["RNF-10", "RNF-14"]
+depende_de = ["T-412", "T-427", "T-462"]
+bloqueada_por = []
+propiedad = [
+  "infra/gcp/cloudrun.yaml",
+  "infra/gcp/cloudbuild.yaml",
+  ".env.example",
+  "compose.production.yaml",
+  "tests/test_manifiestos_variables.py",
+]
+crea = ["tests/test_manifiestos_variables.py"]
+consume = []
+arbitro = "tests/test_manifiestos_variables.py; arnés Exit Code 0"
+[limites]
+"infra/gcp/cloudrun.yaml" = "Solo entradas nuevas en env."
+"infra/gcp/cloudbuild.yaml" = "Solo las banderas --update-env-vars y --update-secrets y substitutions."
+".env.example" = "Solo el renombrado de VAPID_SUBJECT a VAPID_CLAIMS_SUB y la entrada ID_USUARIO_KEY sin valor."
+"compose.production.yaml" = "Solo las claves services.app.environment, services.worker.environment y services.mcp-tools.environment, que esta ficha crea."
+```
+Entregables: manifiestos completos y prueba que los cruza con el código.
+
+### T-442 — Pasillo central: producción no arranca con PMS o CRM de prueba
+`¤pasillo-central`
+```toml
+id = "T-442"
+ola = 26
+fase = 9
+estado = "pendiente"
+sala = "pasillo_central"
+rol = "¤¤solutions-architect"
+requisitos = ["RF-PMS-02", "RF-CRM-02", "RNF-10"]
+depende_de = ["T-430", "T-456", "T-462"]
+bloqueada_por = []
+propiedad = [
+  "app_core/contenedor.py",
+  "docs/modulos/app_core.md",
+  "tests/app_core/test_o1_entorno_cuota.py",
+  "tests/app_core/test_inferencia_obligatoria_en_produccion.py",
+  "tests/app_core/test_produccion_sin_dobles.py",
+]
+crea = ["tests/app_core/test_produccion_sin_dobles.py"]
+consume = ["pms_conector_service", "crm_conector_service", "canal_whatsapp_service"]
+arbitro = "tests/app_core/test_produccion_sin_dobles.py; arnés Exit Code 0"
+[limites]
+"app_core/contenedor.py" = "Solo _AdaptadorPMS, el secreto de eventos del CRM, la comprobación nueva y _AdaptadorCanalParaArm.enviar_plantilla."
+"docs/modulos/app_core.md" = "Solo la sección del arranque productivo."
+"tests/app_core/test_o1_entorno_cuota.py" = "Solo añadir al entorno de los casos de éxito PMS_PROVEEDOR, CRM_PROVEEDOR, CRM_EVENTS_SECRET, CRM_URL, CRM_TOKEN, CRM_INBOUND_WEBHOOK_URL e ID_USUARIO_KEY."
+"tests/app_core/test_inferencia_obligatoria_en_produccion.py" = "Solo añadir al entorno de los casos de éxito PMS_PROVEEDOR, CRM_PROVEEDOR, CRM_EVENTS_SECRET, CRM_URL, CRM_TOKEN, CRM_INBOUND_WEBHOOK_URL e ID_USUARIO_KEY."
+```
+Entregables: arranque productivo sin dobles.
+
+### T-444 — Panel operativo: Web Push cifrado y sin claves VAPID por defecto
+`¤panel-operativo`
+```toml
+id = "T-444"
+ola = 26
+fase = 9
+estado = "pendiente"
+sala = "panel_operativo"
+rol = "¤¤backend-developer"
+requisitos = ["RF-PAN-11", "RF-PAN-12"]
+depende_de = ["T-439"]
+bloqueada_por = []
+propiedad = [
+  "features/panel_operativo/webpush_internal.py",
+  "features/panel_operativo/panel_operativo_service.py",
+  "features/panel_operativo/estaticos/app.js",
+  "tests/panel_operativo/test_webpush.py",
+  "tests/panel_operativo/test_avisos.py",
+  "tests/integracion/test_terminal_movil_despliegue.py",
+]
+crea = ["features/panel_operativo/webpush_internal.py", "tests/panel_operativo/test_webpush.py"]
+consume = []
+arbitro = "tests/panel_operativo/test_webpush.py; arnés Exit Code 0"
+[limites]
+"features/panel_operativo/panel_operativo_service.py" = "Solo las claves VAPID del constructor, _enviar_push_http, obtener_vapid_public_key y el método nuevo webpush_configurado."
+"features/panel_operativo/estaticos/app.js" = "Solo activarAvisosWebPush."
+"tests/panel_operativo/test_avisos.py" = "Solo la fixture, para dar claves de prueba generadas al vuelo."
+"tests/integracion/test_terminal_movil_despliegue.py" = "Solo dar claves de prueba generadas al vuelo a las pruebas que piden la clave pública."
+```
+Entregables: RFC 8291 y 8292; sin claves, avisos apagados.
+
+### T-452 — Infraestructura: alertas de Cloud Run en lugar del sondeo por minuto
+`¤infra-hibrida`
+```toml
+id = "T-452"
+ola = 26
+fase = 9
+estado = "pendiente"
+sala = "infraestructura"
+rol = "¤¤devops-engineer"
+requisitos = ["RF-OBS-04", "RNF-05"]
+depende_de = ["T-447"]
+bloqueada_por = []
+propiedad = [
+  ".github/workflows/health_probe.yml",
+  "infra/gcp/alertas.md",
+  "tests/test_alertas_infra.py",
+]
+crea = ["infra/gcp/alertas.md", "tests/test_alertas_infra.py"]
+consume = []
+arbitro = "tests/test_alertas_infra.py; arnés Exit Code 0"
+```
+Entregables: se quita el cron y se escribe el brief de alertas.
+
+### T-443 — Pasillo central: tareas programadas en Cloud Run, sin cierre automático
+`¤pasillo-central`
+```toml
+id = "T-443"
+ola = 27
+fase = 9
+estado = "pendiente"
+sala = "pasillo_central"
+rol = "¤¤devops-engineer"
+requisitos = ["RF-AG-08", "RF-CRM-04", "RF-PRIV-03", "RF-OBS-04"]
+depende_de = ["T-441", "T-442", "T-455"]
+bloqueada_por = []
+propiedad = [
+  "app_core/tareas_router.py",
+  "app_core/main.py",
+  "app_core/worker.py",
+  "app_core/contenedor.py",
+  "app_core/config_app.yaml",
+  "infra/gcp/scheduler.yaml",
+  "infra/gcp/cloudrun.yaml",
+  "infra/gcp/cloudbuild.yaml",
+  "compose.production.yaml",
+  "docs/modulos/app_core.md",
+  "tests/app_core/test_tareas_http.py",
+]
+crea = ["app_core/tareas_router.py", "infra/gcp/scheduler.yaml", "tests/app_core/test_tareas_http.py"]
+consume = ["agente_service", "crm_conector_service", "seguridad_service", "observabilidad_service"]
+arbitro = "tests/app_core/test_tareas_http.py; arnés Exit Code 0"
+[limites]
+"app_core/main.py" = "Solo montar el router."
+"app_core/worker.py" = "Solo la fecha por omisión de checkin_del_dia, las funciones nuevas de las tareas y la retirada de cierre_periodo_comisiones."
+"app_core/contenedor.py" = "Solo la construcción de ObservabilidadService, para pasarle transporte_alertas."
+"app_core/config_app.yaml" = "Solo la entrada de la tarea de cierre."
+"infra/gcp/cloudrun.yaml" = "Solo TAREAS_AUDIENCIA y TAREAS_CUENTA_SERVICIO."
+"infra/gcp/cloudbuild.yaml" = "Solo TAREAS_AUDIENCIA y TAREAS_CUENTA_SERVICIO."
+"compose.production.yaml" = "Solo añadir TAREAS_AUDIENCIA y TAREAS_CUENTA_SERVICIO a las listas environment de services.app, services.worker y services.mcp-tools que creó T-441."
+"docs/modulos/app_core.md" = "Solo la sección de las tareas programadas."
+```
+Entregables: tareas por HTTP autenticado, aviso de período listo y alertas cableadas.
+
+### T-457 — Panel operativo: «CRM no conectado»
+`¤panel-operativo`
+```toml
+id = "T-457"
+ola = 27
+fase = 9
+estado = "pendiente"
+sala = "panel_operativo"
+rol = "¤¤frontend-developer"
+requisitos = ["RF-PAN-09", "RF-CRM-04"]
+depende_de = ["T-456", "T-444", "T-451", "T-702"]
+bloqueada_por = []
+propiedad = [
+  "features/panel_operativo/panel_operativo_service.py",
+  "features/panel_operativo/tipos.py",
+  "features/panel_operativo/estaticos/app.js",
+  "tests/panel_operativo/dobles.py",
+  "tests/panel_operativo/test_t457_crm_no_conectado.py",
+  "tests/panel_operativo/test_bff_ventas.py",
+]
+crea = ["tests/panel_operativo/test_t457_crm_no_conectado.py"]
+consume = ["crm_conector_service"]
+arbitro = "tests/panel_operativo/test_t457_crm_no_conectado.py; arnés Exit Code 0"
+[limites]
+"features/panel_operativo/panel_operativo_service.py" = "Solo estado_sistema y reintentar_publicacion_crm."
+"features/panel_operativo/tipos.py" = "Solo el campo crm_conectado de EstadoSistema."
+"features/panel_operativo/estaticos/app.js" = "Solo el aviso en la vista de salud."
+"tests/panel_operativo/dobles.py" = "Solo añade conectado y reintentar_publicacion al doble del CRM."
+"tests/panel_operativo/test_bff_ventas.py" = "Solo test_reintentar_publicacion_crm."
+```
+Entregables: la salud del sistema declara que no hay CRM.
+
+### T-459 — Observabilidad: métricas sin muestra explícitas
+`¤observabilidad`
+```toml
+id = "T-459"
+ola = 27
+fase = 9
+estado = "pendiente"
+sala = "observabilidad"
+rol = "¤¤devops-engineer"
+requisitos = ["RF-OBS-02", "RF-PAN-09"]
+depende_de = ["T-455"]
+bloqueada_por = []
+propiedad = [
+  "features/observabilidad/metricas_internal.py",
+  "features/observabilidad/observabilidad_service.py",
+  "features/observabilidad/tipos.py",
+  "tests/observabilidad/test_t459_metricas_medidas.py",
+]
+crea = ["tests/observabilidad/test_t459_metricas_medidas.py"]
+consume = []
+arbitro = "tests/observabilidad/test_t459_metricas_medidas.py; arnés Exit Code 0"
+[limites]
+"features/observabilidad/metricas_internal.py" = "Solo la función nueva que decide qué métricas tienen muestra."
+"features/observabilidad/observabilidad_service.py" = "Solo el método nuevo metricas_medidas y, en alertas_activas, el registro de indicadores sin muestra."
+"features/observabilidad/tipos.py" = "Solo Metrica.valor, que admite None."
+```
+Entregables: `metricas_medidas`.
+
+### T-460 — CRM: sin URL no se finge el envío
+`¤crm-conector`
+```toml
+id = "T-460"
+ola = 27
+fase = 9
+estado = "pendiente"
+sala = "crm_conector"
+rol = "¤¤integration-engineer"
+requisitos = ["RF-CRM-04"]
+depende_de = ["T-456"]
+bloqueada_por = []
+propiedad = [
+  "features/crm_conector/http_internal.py",
+  "features/crm_conector/tipos.py",
+  "features/crm_conector/cola_internal.py",
+  "tests/integracion/test_fase6.py",
+  "tests/crm_conector/test_t460_sin_url.py",
+]
+crea = ["tests/crm_conector/test_t460_sin_url.py"]
+consume = []
+arbitro = "tests/crm_conector/test_t460_sin_url.py; arnés Exit Code 0"
+[limites]
+"features/crm_conector/http_internal.py" = "Solo _transporte_defecto."
+"features/crm_conector/tipos.py" = "Solo la excepción nueva CRMSinConfigurar."
+"features/crm_conector/cola_internal.py" = "Solo el manejo de CRMSinConfigurar en reintentar_publicacion_manual."
+"tests/integracion/test_fase6.py" = "Solo inyectar el transporte en los tres casos que publican."
+```
+Entregables: el transporte sin URL falla y la venta queda en la cola.
+
+### T-448 — Pasillo central: arranque del panel en producción
+`¤pasillo-central`
+```toml
+id = "T-448"
+ola = 28
+fase = 9
+estado = "pendiente"
+sala = "pasillo_central"
+rol = "¤¤solutions-architect"
+requisitos = ["RF-PAN-01", "RF-PAN-11", "RNF-10"]
+depende_de = ["T-439", "T-430", "T-442", "T-444"]
+bloqueada_por = []
+propiedad = [
+  "app_core/contenedor.py",
+  "docs/modulos/app_core.md",
+  "tests/app_core/test_o1_entorno_cuota.py",
+  "tests/app_core/test_inferencia_obligatoria_en_produccion.py",
+  "tests/app_core/test_produccion_sin_dobles.py",
+  "tests/app_core/test_sal_panel_en_produccion.py",
+]
+crea = ["tests/app_core/test_sal_panel_en_produccion.py"]
+consume = ["panel_operativo_service", "anfitriones_service"]
+arbitro = "tests/app_core/test_sal_panel_en_produccion.py; arnés Exit Code 0"
+[limites]
+"app_core/contenedor.py" = "Solo las dos comprobaciones nuevas tras construir el panel y el argumento anfitriones de PanelOperativoService."
+"docs/modulos/app_core.md" = "Solo la sección del arranque productivo."
+"tests/app_core/test_o1_entorno_cuota.py" = "Solo añadir las claves VAPID, generadas al vuelo, al entorno de los casos de éxito."
+"tests/app_core/test_inferencia_obligatoria_en_produccion.py" = "Solo añadir las claves VAPID, generadas al vuelo, al entorno de los casos de éxito."
+"tests/app_core/test_produccion_sin_dobles.py" = "Solo añadir las claves VAPID, generadas al vuelo, al entorno de los casos de éxito."
+```
+Entregables: secreto de sesión y claves VAPID obligatorios; anfitriones inyectados.
+
+### T-445 — Conocimiento: embeddings reales
+`¤conocimiento-rag`
+```toml
+id = "T-445"
+ola = 28
+fase = 9
+estado = "pendiente"
+sala = "conocimiento"
+rol = "¤¤machine-learning-engineer"
+requisitos = ["RF-RAG-03"]
+depende_de = []
+bloqueada_por = ["ADR-0024"]
+propiedad = [
+  "features/conocimiento/embeddings_internal.py",
+  "features/conocimiento/conocimiento_service.py",
+  "scripts/seed_knowledge.py",
+  "tests/conocimiento/test_embeddings_reales.py",
+]
+crea = ["tests/conocimiento/test_embeddings_reales.py"]
+consume = []
+arbitro = "tests/conocimiento/test_embeddings_reales.py; arnés Exit Code 0"
+```
+Entregables: bloqueada hasta que el propietario decida el ADR-0024; sin especificación todavía.
+
+### T-446 — Canal WhatsApp: almacén persistente de medios y su purga
+`¤canal-whatsapp`
+```toml
+id = "T-446"
+ola = 28
+fase = 9
+estado = "pendiente"
+sala = "canal_whatsapp"
+rol = "¤¤integration-engineer"
+requisitos = ["RF-GW-05", "RNF-15", "RF-PRIV-03"]
+depende_de = []
+bloqueada_por = ["ADR-0025"]
+propiedad = [
+  "features/canal_whatsapp/medios_internal.py",
+  "features/canal_whatsapp/persistencia_internal.py",
+  "features/canal_whatsapp/canal_whatsapp_service.py",
+  "features/canal_whatsapp/config_canal_whatsapp.yaml",
+  "tests/canal_whatsapp/test_almacen_medios.py",
+]
+crea = ["tests/canal_whatsapp/test_almacen_medios.py"]
+consume = []
+arbitro = "tests/canal_whatsapp/test_almacen_medios.py; arnés Exit Code 0"
+```
+Entregables: purga de `canal.medios` y del almacén; bloqueada hasta el ADR-0025; sin especificación todavía.
+
+### T-458 — Panel operativo: salud y reindexación sin cifras fijas
+`¤panel-operativo`
+```toml
+id = "T-458"
+ola = 28
+fase = 9
+estado = "pendiente"
+sala = "panel_operativo"
+rol = "¤¤frontend-developer"
+requisitos = ["RF-PAN-09"]
+depende_de = ["T-449", "T-457", "T-459"]
+bloqueada_por = []
+propiedad = [
+  "features/panel_operativo/panel_operativo_service.py",
+  "features/panel_operativo/tipos.py",
+  "features/panel_operativo/estaticos/app.js",
+  "tests/panel_operativo/dobles.py",
+  "tests/panel_operativo/test_bff_admin.py",
+  "tests/panel_operativo/test_t458_salud_real.py",
+]
+crea = ["tests/panel_operativo/test_t458_salud_real.py"]
+consume = ["observabilidad_service", "conocimiento_service"]
+arbitro = "tests/panel_operativo/test_t458_salud_real.py; arnés Exit Code 0"
+[limites]
+"features/panel_operativo/panel_operativo_service.py" = "Solo estado_sistema y reindexar."
+"features/panel_operativo/tipos.py" = "Solo los tipos de EstadoSistema que admiten None."
+"features/panel_operativo/estaticos/app.js" = "Solo la vista de salud y el resultado de reindexar."
+"tests/panel_operativo/dobles.py" = "Solo añade los métodos que consumen estado_sistema y reindexar."
+"tests/panel_operativo/test_bff_admin.py" = "Solo test_salud_sistema_y_reindexar_conocimiento."
+```
+Entregables: toda cifra sale de los datos o es «Sin datos».
+
+### T-467 — Seguridad: teléfonos internacionales y ecuatorianos con separadores
+`¤seguridad-canal`
+```toml
+id = "T-467"
+ola = 29
+fase = 9
+estado = "pendiente"
+sala = "seguridad"
+rol = "¤¤security-engineer"
+requisitos = ["RF-SEC-05", "RF-PRIV-01"]
+depende_de = ["T-428"]
+bloqueada_por = []
+propiedad = [
+  "features/seguridad/pii_internal.py",
+  "tests/seguridad/test_t467_telefonos_internacionales.py",
+]
+crea = ["tests/seguridad/test_t467_telefonos_internacionales.py"]
+consume = []
+arbitro = "tests/seguridad/test_t467_telefonos_internacionales.py; arnés Exit Code 0"
+[limites]
+"features/seguridad/pii_internal.py" = "Solo RX_TELEFONO."
+```
+Entregables: los números extranjeros y los ecuatorianos con separadores no llegan en claro al modelo.
+
+### T-463 — Seguridad: token del remitente con clave secreta
+`¤seguridad-canal`
+```toml
+id = "T-463"
+ola = 29
+fase = 9
+estado = "pendiente"
+sala = "seguridad"
+rol = "¤¤security-engineer"
+requisitos = ["RF-SEC-05"]
+depende_de = ["T-462"]
+bloqueada_por = []
+propiedad = [
+  "features/seguridad/identidad_internal.py",
+  "features/seguridad/identificadores_internal.py",
+  "features/seguridad/seguridad_service.py",
+  "tests/seguridad/test_t463_token_con_clave.py",
+]
+crea = ["tests/seguridad/test_t463_token_con_clave.py"]
+consume = []
+arbitro = "tests/seguridad/test_t463_token_con_clave.py; arnés Exit Code 0"
+[limites]
+"features/seguridad/identidad_internal.py" = "Solo el cálculo de remitente_token y el recálculo de seguridad.huespedes."
+"features/seguridad/identificadores_internal.py" = "Solo la derivación y el recálculo del token."
+"features/seguridad/seguridad_service.py" = "Solo la inyección de la clave en la identidad y recalcular_token."
+```
+Entregables: token HMAC y recálculo de lo guardado.
+
+### T-461 — Panel operativo: identificadores de usuario sin la terminación del teléfono
+`¤panel-operativo`
+```toml
+id = "T-461"
+ola = 29
+fase = 9
+estado = "pendiente"
+sala = "panel_operativo"
+rol = "¤¤backend-developer"
+requisitos = ["RF-PAN-09", "RF-SEC-05"]
+depende_de = ["T-454", "T-458", "T-462"]
+bloqueada_por = []
+propiedad = [
+  "features/panel_operativo/panel_operativo_service.py",
+  "tests/panel_operativo/dobles.py",
+  "tests/panel_operativo/test_t461_identificador_usuario.py",
+]
+crea = ["tests/panel_operativo/test_t461_identificador_usuario.py"]
+consume = ["seguridad_service"]
+arbitro = "tests/panel_operativo/test_t461_identificador_usuario.py; arnés Exit Code 0"
+[limites]
+"features/panel_operativo/panel_operativo_service.py" = "Solo la asignación del identificador en editar_usuario."
+"tests/panel_operativo/dobles.py" = "Solo añade identificador_de_numero al doble de seguridad si falta."
+```
+Entregables: usuarios con igual terminación quedan separados.
+
+### T-466 — ARM Jarvis: reconoce al vendedor tras el cambio de token
+`¤arm-jarvis`
+```toml
+id = "T-466"
+ola = 30
+fase = 9
+estado = "pendiente"
+sala = "arm_jarvis"
+rol = "¤¤backend-developer"
+requisitos = ["RF-ARM-01", "RF-SEC-05"]
+depende_de = ["T-463"]
+bloqueada_por = []
+propiedad = [
+  "features/arm_jarvis/arm_jarvis_service.py",
+  "features/arm_jarvis/persistencia_internal.py",
+  "tests/arm_jarvis/test_t466_tokens_vendedores.py",
+]
+crea = ["tests/arm_jarvis/test_t466_tokens_vendedores.py"]
+consume = ["seguridad_service"]
+arbitro = "tests/arm_jarvis/test_t466_tokens_vendedores.py; arnés Exit Code 0"
+[limites]
+"features/arm_jarvis/arm_jarvis_service.py" = "Solo el recálculo al construir."
+"features/arm_jarvis/persistencia_internal.py" = "Solo la actualización de telefono_token."
+```
+Entregables: recálculo de telefono_token al construir.
+
+### T-464 — Panel operativo: token del anfitrión sin respaldo por terminación
+`¤panel-operativo`
+```toml
+id = "T-464"
+ola = 30
+fase = 9
+estado = "pendiente"
+sala = "panel_operativo"
+rol = "¤¤backend-developer"
+requisitos = ["RF-ANF-01", "RF-SEC-05"]
+depende_de = ["T-461", "T-467"]
+bloqueada_por = []
+propiedad = [
+  "features/panel_operativo/panel_operativo_service.py",
+  "tests/panel_operativo/dobles.py",
+  "tests/panel_operativo/test_t464_token_anfitrion.py",
+]
+crea = ["tests/panel_operativo/test_t464_token_anfitrion.py"]
+consume = ["seguridad_service"]
+arbitro = "tests/panel_operativo/test_t464_token_anfitrion.py; arnés Exit Code 0"
+[limites]
+"features/panel_operativo/panel_operativo_service.py" = "Solo la obtención de telefono_token en registrar_anfitrion."
+"tests/panel_operativo/dobles.py" = "Solo tokenizar del doble de seguridad."
+```
+Entregables: alta de anfitrión que falla cerrada.
 
 ---
 
