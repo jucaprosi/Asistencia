@@ -79,8 +79,8 @@
 | **Ola 25** | `T-429` (`arm_jarvis`) · `T-430` (pasillo) · `T-454` (`panel_operativo`) · `T-455` (`observabilidad`) | Seguridad en el ARM; arranque productivo; alta de vendedores; transporte de alertas |
 | **Ola 26** | `T-441` (`infraestructura`) · `T-442` (pasillo) · `T-444` (`panel_operativo`) · `T-452` (`infraestructura`) | Manifiestos completos; producción sin dobles; Web Push; alertas sin sondeo por minuto |
 | **Ola 27** | `T-443` (pasillo) · `T-457` (`panel_operativo`) · `T-459` (`observabilidad`) · `T-460` (`crm_conector`) | Tareas programadas; «CRM no conectado»; métricas con muestra; CRM sin envíos fingidos |
-| **Ola 28** | `T-448` (pasillo) · `T-445` (`conocimiento`, bloqueada) · `T-446` (`canal_whatsapp`, bloqueada) · `T-458` (`panel_operativo`) | Arranque del panel en producción; salud sin cifras fijas; embeddings y almacén por decidir |
-| **Ola 29** | `T-461` (`panel_operativo`) · `T-463` (`seguridad`) · `T-467` (`seguridad`) | Identificadores de usuario sin la terminación; token del remitente con clave; teléfonos internacionales |
+| **Ola 28** | `T-448` (pasillo) · `T-445` (`conocimiento`, bloqueada) · `T-446` (`canal_whatsapp`) · `T-458` (`panel_operativo`) | Arranque del panel en producción; salud sin cifras fijas; embeddings por decidir; medios en Cloud Storage |
+| **Ola 29** | `T-461` (`panel_operativo`) · `T-463` (`seguridad`) · `T-467` (`seguridad`) · `T-469` (pasillo) | Identificadores de usuario sin la terminación; token del remitente con clave; teléfonos internacionales; retención de medios |
 | **Ola 30** | `T-464` (`panel_operativo`) · `T-466` (`arm_jarvis`) | Token del anfitrión; el ARM reconoce al vendedor tras el cambio |
 
 Estados: `pendiente` → `boceto` → `sellada` · `bloqueada`.
@@ -2770,7 +2770,7 @@ arbitro = "tests/conocimiento/test_embeddings_reales.py; arnés Exit Code 0"
 ```
 Entregables: bloqueada hasta que el propietario decida el ADR-0024; sin especificación todavía.
 
-### T-446 — Canal WhatsApp: almacén persistente de medios y su purga
+### T-446 — Canal WhatsApp: medios en Cloud Storage y purga según ADR-0025
 `¤canal-whatsapp`
 ```toml
 id = "T-446"
@@ -2780,20 +2780,28 @@ estado = "pendiente"
 sala = "canal_whatsapp"
 rol = "¤¤integration-engineer"
 requisitos = ["RF-GW-05", "RNF-15", "RF-PRIV-03"]
-depende_de = []
-bloqueada_por = ["ADR-0025"]
+depende_de = ["T-426", "T-440"]
+bloqueada_por = []
 propiedad = [
+  "features/canal_whatsapp/almacen_gcs_internal.py",
   "features/canal_whatsapp/medios_internal.py",
   "features/canal_whatsapp/persistencia_internal.py",
   "features/canal_whatsapp/canal_whatsapp_service.py",
   "features/canal_whatsapp/config_canal_whatsapp.yaml",
+  "docs/modulos/canal_whatsapp.md",
   "tests/canal_whatsapp/test_almacen_medios.py",
 ]
-crea = ["tests/canal_whatsapp/test_almacen_medios.py"]
+crea = ["features/canal_whatsapp/almacen_gcs_internal.py", "tests/canal_whatsapp/test_almacen_medios.py"]
 consume = []
 arbitro = "tests/canal_whatsapp/test_almacen_medios.py; arnés Exit Code 0"
+[limites]
+"features/canal_whatsapp/medios_internal.py" = "Solo el almacén y el expira_en y la ubicación de lo guardado."
+"features/canal_whatsapp/persistencia_internal.py" = "Solo la consulta de medios con su remitente."
+"features/canal_whatsapp/canal_whatsapp_service.py" = "Solo la elección del almacén, purgar_medios y borrar_medios_de."
+"features/canal_whatsapp/config_canal_whatsapp.yaml" = "Solo medios.bucket."
+"docs/modulos/canal_whatsapp.md" = "Solo la sección nueva de esta ficha."
 ```
-Entregables: purga de `canal.medios` y del almacén; bloqueada hasta el ADR-0025; sin especificación todavía.
+Entregables: los medios sobreviven a una instancia nueva, vencen según ADR-0025 y se borran a pedido.
 
 ### T-458 — Panel operativo: salud y reindexación sin cifras fijas
 `¤panel-operativo`
@@ -2850,6 +2858,35 @@ arbitro = "tests/seguridad/test_t467_telefonos_internacionales.py; arnés Exit C
 "features/seguridad/pii_internal.py" = "Solo RX_TELEFONO."
 ```
 Entregables: los números extranjeros y los ecuatorianos con separadores no llegan en claro al modelo.
+
+### T-469 — Pasillo central: la retención programada alcanza a los medios
+`¤pasillo-central` `¤canal-whatsapp`
+```toml
+id = "T-469"
+ola = 29
+fase = 9
+estado = "pendiente"
+sala = "pasillo_central"
+rol = "¤¤devops-engineer"
+requisitos = ["RF-PRIV-03", "RF-PRIV-04"]
+depende_de = ["T-443", "T-446"]
+bloqueada_por = []
+propiedad = [
+  "app_core/worker.py",
+  "app_core/contenedor.py",
+  "docs/modulos/app_core.md",
+  "infra/gcp/medios_lifecycle.json",
+  "tests/app_core/test_purga_medios.py",
+]
+crea = ["infra/gcp/medios_lifecycle.json", "tests/app_core/test_purga_medios.py"]
+consume = ["canal_whatsapp_service", "seguridad_service"]
+arbitro = "tests/app_core/test_purga_medios.py; arnés Exit Code 0"
+[limites]
+"app_core/worker.py" = "Solo purgar_retencion y la función nueva borrar_medios_titular."
+"app_core/contenedor.py" = "Solo la comprobación del bucket en el arranque productivo."
+"docs/modulos/app_core.md" = "Solo la sección de la retención de medios."
+```
+Entregables: la tarea de retención purga canal.medios, borrado a pedido y regla de ciclo de vida de los audios.
 
 ### T-463 — Seguridad: token del remitente con clave secreta
 `¤seguridad-canal`
