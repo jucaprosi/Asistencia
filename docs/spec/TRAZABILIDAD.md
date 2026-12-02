@@ -9,7 +9,7 @@ Archivo generado por `scripts/generar_trazabilidad.py`. No se edita a mano.
 | RF-GW-02 | T-101 | plataforma.feature: Envío con reintentos y estados |
 | RF-GW-03 | T-101 | checkin.feature: Fuera de la ventana de 24 horas<br>plataforma.feature: Texto libre fuera de ventana |
 | RF-GW-04 | T-101 | plataforma.feature: Plantilla con variables incorrectas o sin aprobar |
-| RF-GW-05 | T-101, T-425, T-426, T-427 | plataforma.feature: Medio recibido |
+| RF-GW-05 | T-101, T-425, T-426, T-432, T-427 | plataforma.feature: Medio recibido |
 | RF-GW-06 | T-503, T-510, T-509 | plataforma.feature: Canales separados |
 | RF-GW-07 | T-101 | ingesta_mensajes.feature: Un mensaje válido queda persistido antes de responder a Meta<br>ingesta_mensajes.feature: Un reintento de Meta no duplica el mensaje<br>ingesta_mensajes.feature: Una caída del proceso no pierde el mensaje |
 | RF-GW-08 | T-101 | ingesta_mensajes.feature: Los mensajes seguidos de un remitente se atienden como un solo turno |
@@ -57,7 +57,7 @@ Archivo generado por `scripts/generar_trazabilidad.py`. No se edita a mano.
 | RF-COM-04 | T-501 | comisiones.feature: Anular una venta no toca a las demás<br>ventas.feature: Anular una venta publicada |
 | RF-SEC-01 | T-102, T-509 | seguridad.feature: Un número nuevo puede preguntar como huésped potencial<br>seguridad.feature: Un número bloqueado se ignora<br>seguridad.feature: Pasar a huésped activo |
 | RF-SEC-02 | T-102 | seguridad.feature: Pasar a huésped activo<br>seguridad.feature: El modelo pide una herramienta prohibida |
-| RF-SEC-03 | T-102 | seguridad.feature: Límite por remitente |
+| RF-SEC-03 | T-102, T-433 | seguridad.feature: Límite por remitente |
 | RF-SEC-04 | T-102, T-401 | seguridad.feature: Intento de inyección |
 | RF-SEC-05 | T-102, T-408, T-416, T-407, T-413, T-415, T-507, T-422, T-423, T-428, T-429, T-431, T-419 | privacidad.feature: Nada de PII hacia el modelo |
 | RF-SEC-06 | T-102 | plataforma.feature: Audit log inalterable |
