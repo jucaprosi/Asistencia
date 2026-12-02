@@ -3,7 +3,7 @@
 
 > **Qué es este archivo.** La lista canónica de tareas ejecutables del proyecto, optimizada bajo **ADPA** y **Spec-Driven Development (SDD)** en **tandas paralelas de 4 tareas con 0 archivos en común** y ordenada en dos etapas estrictas:
 > 1. **Etapa I (Olas 1 a 8 — Diseño Documental, Contratos y Desarrollo Clean-Room en Salas):** 32 tareas de sala agrupadas en **8 tandas exactas de 4 tareas en paralelo**. Cada tarea actualiza primero el diseño de su módulo (`docs/modulos/<sala>.md`), implementa esquemas, contratos, lógica privada (`*_internal.py`) y compuerta (`*_service.py`), y se verifica en local con dobles propios (`tests/<sala>/dobles.py` y `Fake*`) sin depender de plataformas de nube.
-> 2. **Etapa II (Olas 9 a 12 — Orquestación en Pasillo Central, Comprobación con Plataformas de Nube y Despliegue en Producción):** Una vez selladas las salas en local, se ejecuta el ensamblaje modular en `app_core` (Ola 9) seguido de las tandas de comprobación en vivo contra plataformas de nube (Meta WhatsApp Cloud API, Anthropic Claude API, PostgreSQL/pgvector con RLS y corpus real, proveedor CRM en nube, pruebas de carga, servidor de producción y Web Push HTTPS/VAPID en Olas 10 a 12).
+> 2. **Etapa II (Olas 9 a 12 — Orquestación en Pasillo Central, Comprobación con Plataformas de Nube y Despliegue en Producción):** Una vez selladas las salas en local, se ejecuta el ensamblaje modular en `app_core` (Ola 9) seguido de las tandas de comprobación en vivo contra plataformas de nube (Meta WhatsApp Cloud API, Gemini en Vertex AI, PostgreSQL/pgvector con RLS y corpus real, proveedor CRM en nube, pruebas de carga, Cloud Run y Cloud SQL y Web Push HTTPS/VAPID en Olas 10 a 12).
 >
 > **Árbitro de este archivo:** `tests/test_tareas_sin_colision.py` lee los bloques `toml` de cada tarea y falla si una tanda supera las 4 tareas en paralelo, si dos tareas de la misma ola comparten cualquier ruta (cero colisiones absolutas), si una dependencia no pertenece a una ola anterior (`ola(dep) < ola(tarea)`), o si una tarea de sala invade rutas del coordinador.
 
@@ -61,17 +61,17 @@
 | Tanda (Ola) | Tareas en paralelo (rutas exclusivas, 0 archivos en común) | Plataformas / Hitos verificados |
 | :--- | :--- | :--- |
 | **Ola 9** | `T-110` (`webhook_router`) · `T-210` (`compose` + RAG arnés) · `T-310` (`worker` + `panel_crm_router`) · `T-510` (`contenedor` + `.env.example`) | Ensamblaje modular completo en `pasillo_central` (`app_core`) |
-| **Ola 10** | `T-111` (Meta WhatsApp Cloud API) · `T-211` (Claude + RAG Corpus Real) · `T-311` (PostgreSQL RLS + Multi-propiedad) · `T-410` (Carga 200 msg/min + `agent-net`) | TASK-001, TASK-002, TASK-003, TASK-004 y carga beta |
-| **Ola 11** | `T-411` (Salida de Beta) · `T-511` (Meta Canal Vendedores + Plantillas) · `T-610` (Servidor Producción + Backups `S-08`) · `T-810` (Proxy HTTPS + Claves VAPID) | TASK-005, TASK-006, servidor propio y despliegue móvil |
-| **Ola 12** | `T-611` (Proveedor CRM Cloud Real + Cierre Producción) · `T-701` (Inbox Huéspedes condicional `ADR-0010`) | TASK-007 y TASK-008 |
+| **Ola 10** | `T-111` (Meta WhatsApp Cloud API) · `T-211` (Gemini en Vertex AI + RAG Corpus Real) · `T-311` (PostgreSQL RLS + Multi-propiedad) · `T-410` (Carga 200 msg/min + `agent-net`) | TASK-001, TASK-002, TASK-003, TASK-004 y carga beta |
+| **Ola 11** | `T-610` (Respaldos y restauración en Cloud SQL) · `T-810` (HTTPS de Cloud Run + claves VAPID) | TASK-005, TASK-006, producción en Google Cloud y terminal móvil |
+| **Ola 12** | `T-611` (Proveedor CRM Cloud Real + Cierre Producción) · `T-701` (Inbox de huéspedes en el panel, `ADR-0010`) | TASK-007 y TASK-008 |
 | **Ola 13** | `T-901` (C1, pasillo) · `T-439` (`panel_operativo`) · `T-453` (`comisiones`) · `T-462` (`seguridad`) | Fail-fast del montaje; sal de sesión; comisiones autoriza de verdad; identificador con clave |
-| **Ola 14** | `T-902` (C2 — Profundizar pruebas de contrato dobles vs compuertas) · `T-437` (C4, `panel_operativo`) | Contratos tipados y mutantes muertos; períodos del panel desde el reloj |
+| **Ola 14** | `T-902` (C2 — Profundizar pruebas de contrato dobles vs compuertas) · `T-437` (C4, `panel_operativo`) · `T-467` (`seguridad`) · `T-470` (`pms_conector`) | Contratos tipados y mutantes muertos; períodos del panel desde el reloj; teléfonos internacionales; remitente en la reserva |
 | **Ola 15** | `T-903` (C3 — Árbitro real de escritura conforme y casos sintéticos) · `T-434` (C4, `arm_jarvis`) · `T-435` (C4, `herramientas_glamping`) · `T-436` (C4, `pms_conector`) | Escritura conforme; reloj inyectable y pruebas sin fecha fija |
 | **Ola 16** (A) | `T-408` (H-1, `herramientas_glamping`) · `T-409` (I-1, `inferencia`) · `T-416` (`observabilidad`) · `T-417` (`agente`, `estado_asistente`) | Anotaciones `x-pii`, espera ante 429 y estado del asistente |
 | **Ola 17** (B) | `T-412` (P-1, pasillo) · `T-407` (A11 con A2, `agente`) · `T-413` (S-2, `seguridad`) · `T-414` (O-1, `observabilidad`) | Entorno de producción, salidas de herramientas tokenizadas y suite PII real |
 | **Ola 18** (C) | `T-415` (A8-bis, `agente`) · `T-507` (TL-2, `arm_jarvis`) · `G-2` (árbitro de especificaciones) · `S-3` (`seguridad`, secretos sin clave publicada) | Argumentos inválidos al modelo, ARM con inferencia y secretos con clave efímera |
 | **Ola 19** | `T-508` (TL-2, pasillo: `app_core` inyecta `inferencia` en el ARM) · `T-420` (`agente`, pausa dinámica) · `T-418` (`web_huespedes`, contraste de `--aviso`) · `T-419` (`herramientas_glamping`, `incidencia_id` acotado) | Ensamblaje del ARM con inferencia, pausa dinámica del asistente, contraste AA e `incidencia_id` sin forma de teléfono |
-| **Ola 20** | `T-702` (`panel_operativo`, estado del asistente) · `T-421` (`agente`, derivación a una persona) · `T-422` (`seguridad`, aviso LOPDP) | Estado del asistente en el panel, con la pausa dinámica; aviso LOPDP y derivación |
+| **Ola 20** | `T-702` (`panel_operativo`, estado del asistente) · `T-421` (`agente`, derivación a una persona) · `T-422` (`seguridad`, aviso LOPDP) · `T-472` (`herramientas_glamping`) | Estado del asistente en el panel, con la pausa dinámica; aviso LOPDP y derivación; reserva enlazada al remitente |
 | **Ola 21** | `T-509` (pasillo) · `T-423` (`seguridad`) · `T-438` (`panel_operativo`) · `T-456` (`crm_conector`) | Lazo del huésped; rotación de la bóveda; tablero sin montos inventados; modo sin CRM |
 | **Ola 22** | `T-425` (`inferencia`) · `T-426` (`canal_whatsapp`) · `T-428` (`seguridad`) · `T-450` (`arm_jarvis`) | Transcripción; audio efímero; PII de nombres; nombres de vendedor |
 | **Ola 23** | `T-432` (`canal_whatsapp`) · `T-433` (`seguridad`) · `T-447` (`observabilidad`) · `T-449` (`panel_operativo`) | Cliente de Meta; filtro de transcripción; notificación de alertas; panel sin datos sembrados |
@@ -80,8 +80,9 @@
 | **Ola 26** | `T-441` (`infraestructura`) · `T-442` (pasillo) · `T-444` (`panel_operativo`) · `T-452` (`infraestructura`) | Manifiestos completos; producción sin dobles; Web Push; alertas sin sondeo por minuto |
 | **Ola 27** | `T-443` (pasillo) · `T-457` (`panel_operativo`) · `T-459` (`observabilidad`) · `T-460` (`crm_conector`) | Tareas programadas; «CRM no conectado»; métricas con muestra; CRM sin envíos fingidos |
 | **Ola 28** | `T-448` (pasillo) · `T-445` (`conocimiento`, bloqueada) · `T-446` (`canal_whatsapp`) · `T-458` (`panel_operativo`) | Arranque del panel en producción; salud sin cifras fijas; embeddings por decidir; medios en Cloud Storage |
-| **Ola 29** | `T-461` (`panel_operativo`) · `T-463` (`seguridad`) · `T-467` (`seguridad`) · `T-469` (pasillo) | Identificadores de usuario sin la terminación; token del remitente con clave; teléfonos internacionales; retención de medios |
-| **Ola 30** | `T-464` (`panel_operativo`) · `T-466` (`arm_jarvis`) | Token del anfitrión; el ARM reconoce al vendedor tras el cambio |
+| **Ola 29** | `T-461` (`panel_operativo`) · `T-463` (`seguridad`) · `T-469` (pasillo) | Identificadores de usuario sin la terminación; token del remitente con clave; retención de medios |
+| **Ola 30** | `T-464` (`panel_operativo`) · `T-466` (`arm_jarvis`) · `T-473` (pasillo, bloqueada) · `T-474` (`seguridad`) | Token del anfitrión; el ARM reconoce al vendedor tras el cambio; plazos de medios; identificadores sin escritura |
+| **Ola 31** | `T-475` (`panel_operativo`) | Borrado a pedido del titular |
 
 Estados: `pendiente` → `boceto` → `sellada` · `bloqueada`.
 
@@ -806,7 +807,7 @@ comando_arbitro = "pytest tests/integracion/test_fase1.py"
 ```
 Entregables: prueba de integración de extremo a extremo en `tests/integracion/test_fase1.py`; conversación real con el número de pruebas de Meta Cloud API y P95 de la semana anotado; `tests/test_interfaz_purificada.py` sobre plantillas y mensajes; comprobación empírica de `S-01` (lectura del canal de vendedores con la API oficial de Meta) y `S-09` (transcripción de audio) documentadas en `TASK-001-mvp-whatsapp.md`. **Estado:** Pendiente de integración real contra número y API de Meta WhatsApp Cloud en vivo (validada previamente con doble simulado). **Hecho cuando** TASK-001 pasa a `sellada`.
 
-### T-211 — Comprobación Cloud Fases 2–3 (Claude API + Corpus Real RAG + PMS): reserva preliminar E2E y medición RNF-02
+### T-211 — Comprobación Cloud Fases 2–3 (Gemini en Vertex AI + Corpus Real RAG + PMS): reserva preliminar E2E y medición RNF-02
 `¤bbap-glamping`
 ```toml
 id = "T-211"
@@ -825,7 +826,7 @@ entorno_arbitro = "doble_fake_pms_y_modelo_test"
 fecha_arbitro = "2026-11-03"
 comando_arbitro = "pytest tests/integracion/test_fase3.py"
 ```
-Entregables: prueba E2E en `tests/integracion/test_fase3.py`, indexación del corpus comercial real (`S-03`) sobre el almacén vectorial elegido (`ADR-0012`) y medición de latencia P95 `RNF-02` con el modelo en vivo. **Estado:** Pendiente de integración real contra API de Gemini/Claude en producción y PMS en vivo (validada previamente con FakePMS y corpus de prueba). **Hecho cuando** TASK-002 y TASK-003 pasan a `sellada`.
+Entregables: prueba E2E en `tests/integracion/test_fase3.py`, indexación del corpus comercial real (`S-03`) sobre el almacén vectorial elegido (`ADR-0012`) y medición de latencia P95 `RNF-02` con el modelo en vivo. **Estado:** Pendiente de integración real contra Gemini en Vertex AI (ADR-0021) en producción y PMS en vivo (validada previamente con FakePMS y corpus de prueba). **Hecho cuando** TASK-002 y TASK-003 pasan a `sellada`.
 
 ### T-311 — Comprobación Cloud Fase 4 (PostgreSQL RLS + Multi-Propiedad): check-in autónomo y handoff con dos propiedades
 `¤bbap-glamping`
@@ -860,14 +861,14 @@ rol = "¤¤devops-engineer"
 requisitos = ["RNF-05", "RNF-06", "RNF-10", "INV_RED_AISLADA"]
 depende_de = ["T-401", "T-402", "T-403", "T-404", "T-405", "T-310"]
 bloqueada_por = []
-propiedad = ["tests/integracion/carga/__init__.py", "tests/integracion/carga/test_aislamiento_red.py", "tests/integracion/carga/test_carga_concurrente.py", "tests/integracion/carga/test_sondeo_salud.py", ".github/workflows/ci.yml", ".github/workflows/health_probe.yml", "scripts/verificar_secretos.py"]
+propiedad = ["tests/integracion/carga/__init__.py", "tests/integracion/carga/test_aislamiento_red.py", "tests/integracion/carga/test_carga_concurrente.py", "tests/integracion/carga/test_sondeo_salud.py", ".github/workflows/ci.yml", "scripts/verificar_secretos.py"]
 consume = ["todas las compuertas"]
 arbitro = "prueba de carga (50 conversaciones, 200 msg/min) con RNF-01 dentro de umbral; prueba de conexión negativa desde agent-net; sondeo de salud; arnés Exit Code 0"
 entorno_arbitro = "carga_sintetica_local"
 fecha_arbitro = "2026-11-03"
 comando_arbitro = "pytest tests/integracion/carga/"
 ```
-Entregables: suite de carga en `tests/integracion/carga/`, pipeline en `.github/workflows/` con prueba de conexión negativa desde `agent-net`, sondeo externo de `/health` y alertas conectadas al canal del administrador. **Estado:** Pendiente de prueba de carga sobre infraestructura final en Cloud Run / Cloud SQL (validada en simulación local).
+Entregables: suite de carga en `tests/integracion/carga/`, medida contra Cloud Run y Cloud SQL; pipeline en `.github/workflows/ci.yml`; la prueba de conexión negativa desde `agent-net` queda como guarda local de compose; alertas conectadas al canal del administrador. **Estado:** Pendiente de la prueba de carga contra Cloud Run y Cloud SQL (validada en simulación local). El sondeo programado de `/health` pasa a `T-452`.
 
 ---
 
@@ -915,7 +916,7 @@ comando_arbitro = "pytest tests/integracion/test_fase6.py"
 ```
 Entregables: prueba E2E de venta en `tests/integracion/test_fase6.py`, verificación con la plantilla `comision_validada` aprobada en Meta Cloud API y medición de `OP-08` documentada en `TASK-006-arm-jarvis.md`. **Estado:** Pendiente de verificación con canal de vendedores de Meta y plantilla aprobada en vivo (validada previamente con simulador). **Hecho cuando** TASK-006 pasa a `sellada`.
 
-### T-610 — Despliegue en Servidor de Producción: `compose.production.yaml`, aislamiento del flujo contable y backups cifrados
+### T-610 — Producción en Google Cloud: respaldos de Cloud SQL, restauración y aislamiento contable
 `¤infra-hibrida`
 ```toml
 id = "T-610"
@@ -929,14 +930,14 @@ depende_de = ["T-601", "T-602", "T-603", "T-604", "T-410"]
 bloqueada_por = ["S-08"]
 propiedad = ["compose.production.yaml", "infra/backups/README.md", "infra/backups/backup.sh", "infra/backups/restaurar.sh", "tests/integracion/test_aislamiento_produccion.py"]
 consume = ["todas las compuertas"]
-arbitro = "stack levantado en el servidor propio con compose.production.yaml; tests/integracion/test_aislamiento_produccion.py verifica conexión negativa hacia servicios contables; restauración de backup documentada; arnés Exit Code 0"
+arbitro = "respaldo automático de Cloud SQL activo y una restauración documentada en infra/backups/README.md; tests/integracion/test_aislamiento_produccion.py; arnés Exit Code 0"
 entorno_arbitro = "compose_local"
 fecha_arbitro = "2026-11-03"
 comando_arbitro = "pytest tests/integracion/test_aislamiento_produccion.py"
 ```
-Entregables: configuración productiva en `compose.production.yaml`, scripts de backup cifrado y restauración en `infra/backups/` (`backup.sh`, `restaurar.sh`, `README.md`), y prueba de aislamiento de red contable en `tests/integracion/test_aislamiento_produccion.py`. **Estado:** Pendiente de despliegue en servidor productivo en Google Cloud Platform (ADR-0019); validada en compose local.
+Entregables: respaldo automático de Cloud SQL, restauración documentada en `infra/backups/README.md` y prueba de aislamiento de la red contable en `tests/integracion/test_aislamiento_produccion.py`. **Estado:** Pendiente de despliegue productivo en Google Cloud (ADR-0019, ADR-0021); validada en compose local.
 
-### T-810 — Despliegue Cloud/HTTPS de la Terminal Móvil: proxy TLS, cabeceras `no-store` y claves VAPID Web Push
+### T-810 — HTTPS de Cloud Run para la terminal móvil: cabeceras no-store y claves VAPID en Secret Manager
 `¤infra-hibrida`
 ```toml
 id = "T-810"
@@ -955,11 +956,11 @@ entorno_arbitro = "proxy_test_local"
 fecha_arbitro = "2026-11-03"
 comando_arbitro = "pytest tests/integracion/test_terminal_movil_despliegue.py"
 ```
-Entregables: configuración del proxy inverso en `infra/proxy/` (`Caddyfile`, `nginx.conf`, `README.md`, `vapid.env.example`) para servir manifiesto y service worker por HTTPS conservando `Cache-Control: no-store`, variables VAPID declaradas sin secretos en el repositorio y prueba en `tests/integracion/test_terminal_movil_despliegue.py`. **Estado:** Pendiente de verificación bajo dominio HTTPS y Web Push VAPID en producción (validada con servidor de pruebas local).
+Entregables: Cloud Run termina TLS y no se despliega proxy propio; se conserva `Cache-Control: no-store`; las claves VAPID viven en Secret Manager (las declara `T-441`); el envío cifrado lo entrega `T-444`; prueba en `tests/integracion/test_terminal_movil_despliegue.py`. **Estado:** Pendiente de verificación bajo el dominio HTTPS de producción (validada con servidor de pruebas local).
 
 ---
 
-## Ola 12 — Tanda 12 Cierre de Producción CRM en Nube y Extensión Condicional
+## Ola 12 — Tanda 12 Cierre de Producción CRM en Nube e Inbox de Huéspedes
 
 ### T-611 — Comprobación Cloud Fase 7 (Proveedor CRM Real): publicación firmada en vivo, primer cierre de período e hito de producción
 `¤bbap-glamping`
@@ -982,7 +983,7 @@ comando_arbitro = "pytest tests/integracion/test_fase7.py"
 ```
 Entregables: prueba E2E de producción en `tests/integracion/test_fase7.py` contra el proveedor CRM elegido (`ADR-0008`/`S-05`) y cierre de `TASK-007-integracion-crm.md`. **Estado:** Pendiente de integración real contra SaaS de CRM en vivo (validada contra FakeCRM). **Hecho cuando** TASK-007 pasa a `sellada` y el propietario aprueba el hito de producción.
 
-### T-701 — Panel operativo (condicional ADR-0010): inbox completo de conversaciones de huéspedes
+### T-701 — Panel operativo (ADR-0010): inbox completo de conversaciones de huéspedes
 `¤panel-operativo`
 ```toml
 id = "T-701"
@@ -998,7 +999,6 @@ propiedad = [
   "features/panel_operativo/bff_internal.py",
   "features/panel_operativo/panel_operativo_service.py",
   "features/panel_operativo/tipos.py",
-  "features/panel_operativo/config_panel_operativo.yaml",
   "features/panel_operativo/ui/p13_inbox_huespedes.ts",
   "features/panel_operativo/estaticos/app.js",
   "features/panel_operativo/estaticos/styles.css",
@@ -1023,10 +1023,9 @@ comando_arbitro = "pytest tests/e2e/test_inbox_huespedes.py"
 "features/panel_operativo/estaticos/styles.css" = "Solo añade clases con el prefijo .inbox-. No cambia tokens ni clases que ya existen, y el valor claro de --aviso pasa a #8A5300."
 "features/panel_operativo/ui/tests/bffSimulado.ts" = "Solo añade respuestas simuladas de los endpoints del inbox. No cambia las que ya existen."
 "tests/panel_operativo/dobles.py" = "Solo añade dobles para el inbox. No cambia los dobles que ya existen."
-"features/panel_operativo/config_panel_operativo.yaml" = "Solo la clave del disparador de volumen del ADR-0010. No toca otras claves."
 "docs/modulos/panel_operativo.md" = "Solo la sección de P-13."
 ```
-Entregables: vista de inbox completo de conversaciones de huéspedes si se activa el disparador de volumen definido en `ADR-0010`. **Estado:** Pendiente de validación e2e con navegador real (Playwright) y tráfico real de WhatsApp (validada con TestClient).
+Entregables: vista de inbox completo de conversaciones de huéspedes (`ADR-0010`, opción 2). **Estado:** Pendiente de validación e2e con navegador real (Playwright) y tráfico real de WhatsApp (validada con TestClient).
 
 ---
 
@@ -1144,7 +1143,7 @@ Entregables: cierre, anulación, ajuste y regla autorizados de verdad. Bloquea c
 
 ---
 
-## Ola 14 — Tanda 14 Corrección C2 Contratos de Compuertas
+## Ola 14 — Tanda 14 Corrección C2, teléfonos internacionales y remitente en la reserva
 
 ### T-902 — Contratos profundos: verificación exhaustiva de valores y errores entre dobles y compuertas reales derivados de FIRMAS_COMPUERTAS.json
 `¤pasillo-central`
@@ -1189,6 +1188,58 @@ consume = ["panel_operativo_service", "comisiones_service"]
 arbitro = "tests/panel_operativo/test_reloj.py; arnés Exit Code 0"
 ```
 Entregables: parámetro `reloj`, período por defecto, serie de meses, confirmación exacta del cierre y fecha de Ecuador por omisión. Revisa UX/UI G.I. [128401].
+
+### T-467 — Seguridad: teléfonos internacionales y ecuatorianos con separadores
+`¤seguridad-canal`
+```toml
+id = "T-467"
+ola = 14
+fase = 9
+estado = "pendiente"
+sala = "seguridad"
+rol = "¤¤security-engineer"
+requisitos = ["RF-SEC-05", "RF-PRIV-01"]
+depende_de = []
+bloqueada_por = []
+propiedad = [
+  "features/seguridad/pii_internal.py",
+  "tests/seguridad/test_t467_telefonos_internacionales.py",
+]
+crea = ["tests/seguridad/test_t467_telefonos_internacionales.py"]
+consume = []
+arbitro = "tests/seguridad/test_t467_telefonos_internacionales.py; arnés Exit Code 0"
+[limites]
+"features/seguridad/pii_internal.py" = "Solo RX_TELEFONO."
+```
+Entregables: los números extranjeros y los ecuatorianos con separadores no llegan en claro al modelo.
+
+### T-470 — PMS: la reserva guarda el remitente y publica su check-out
+`¤pms-conector`
+```toml
+id = "T-470"
+ola = 14
+fase = 9
+estado = "pendiente"
+sala = "pms_conector"
+rol = "¤¤backend-developer"
+requisitos = ["RF-PRIV-03"]
+depende_de = []
+bloqueada_por = []
+propiedad = [
+  "features/pms_conector/pms_conector_service.py",
+  "features/pms_conector/persistencia_internal.py",
+  "docs/modulos/pms_conector.md",
+  "tests/pms_conector/test_t470_checkout_por_remitente.py",
+]
+crea = ["tests/pms_conector/test_t470_checkout_por_remitente.py"]
+consume = []
+arbitro = "tests/pms_conector/test_t470_checkout_por_remitente.py; arnés Exit Code 0"
+[limites]
+"features/pms_conector/pms_conector_service.py" = "Solo el argumento remitente_token, su guardado y fecha_checkout_de."
+"features/pms_conector/persistencia_internal.py" = "Solo la columna remitente_token."
+"docs/modulos/pms_conector.md" = "Solo la sección nueva de esta ficha."
+```
+Entregables: enlace local entre la reserva y el remitente, y la fecha de check-out por remitente.
 
 ---
 
@@ -1309,7 +1360,7 @@ Entregables: parámetro `reloj`, siembra y años desde él; pruebas de calendari
 id = "T-408"
 ola = 16
 fase = 5
-estado = "pendiente"
+estado = "sellada"
 sala = "herramientas_glamping"
 rol = "¤¤backend-developer"
 requisitos = ["RF-SEC-05", "RF-AG-04", "INV_PII_FUERA_DEL_MODELO"]
@@ -1345,7 +1396,7 @@ Entregables (decisión A1): la sala dueña del dato declara en el esquema de `sa
 id = "T-409"
 ola = 16
 fase = 5
-estado = "pendiente"
+estado = "sellada"
 sala = "inferencia"
 rol = "¤¤machine-learning-engineer"
 requisitos = ["RF-AG-05"]
@@ -1369,7 +1420,7 @@ Entregables (decisión A4): el reintento único ante 429 se mantiene (Decisión 
 id = "T-416"
 ola = 16
 fase = 5
-estado = "pendiente"
+estado = "sellada"
 sala = "observabilidad"
 rol = "¤¤devops-engineer"
 requisitos = ["RF-OBS-03", "RF-SEC-05"]
@@ -1392,7 +1443,7 @@ Entregables: `features/observabilidad/observabilidad_service.py` (evaluación de
 id = "T-417"
 ola = 16
 fase = 5
-estado = "pendiente"
+estado = "sellada"
 sala = "agente"
 rol = "¤¤backend-developer"
 requisitos = ["RF-AG-05"]
@@ -1416,7 +1467,7 @@ Entregables: la compuerta añade `AgenteService.estado_asistente()`, que devuelv
 id = "T-412"
 ola = 17
 fase = 5
-estado = "pendiente"
+estado = "sellada"
 sala = "pasillo_central"
 rol = "¤¤solutions-architect"
 requisitos = ["RNF-16", "RNF-18"]
@@ -1501,7 +1552,7 @@ Entregables: `SeguridadService.evaluar_pii` deja de devolver constantes y mide s
 id = "T-414"
 ola = 17
 fase = 5
-estado = "pendiente"
+estado = "sellada"
 sala = "observabilidad"
 rol = "¤¤devops-engineer"
 requisitos = ["RF-OBS-02", "RNF-16"]
@@ -1692,6 +1743,60 @@ arbitro = "tests/agente/test_pausa_dinamica.py; tests/agente/test_estado_asisten
 ```
 Entregables: el motivo de cada degradación viaja en `Respuesta.motivo_degradacion`. Si el modelo falla por cuota agotada, proveedor caído o tiempo agotado, `estado_asistente()` informa una pausa con ese código, hasta que el modelo vuelve a responder. Los textos al huésped no cambian.
 
+### T-418 — Web pública: el valor claro de `--aviso` pasa a `#8A5300` (contraste AA)
+`¤web-huespedes`
+```toml
+id = "T-418"
+ola = 19
+fase = 5
+estado = "pendiente"
+sala = "web_huespedes"
+rol = "¤¤frontend-developer"
+requisitos = ["RF-WEB-01"]
+depende_de = ["T-405"]
+bloqueada_por = []
+propiedad = ["features/web_huespedes/templates/base.html", "tests/web_huespedes/test_token_aviso.py"]
+crea = ["tests/web_huespedes/test_token_aviso.py"]
+consume = []
+arbitro = "tests/web_huespedes/test_token_aviso.py; arnés Exit Code 0"
+
+[limites]
+"features/web_huespedes/templates/base.html" = "Solo el valor claro de --aviso pasa a #8A5300."
+```
+Entregables: en `features/web_huespedes/templates/base.html`, el token `--aviso` del tema claro pasa de `#B26A00` a `#8A5300`, el mismo valor de `docs/FRONTEND.md` §6. El tema oscuro no cambia. La prueba nueva `tests/web_huespedes/test_token_aviso.py` comprueba que el valor claro de `--aviso` en `base.html` es igual al de `docs/FRONTEND.md:287` y que su contraste con el fondo claro de `base.html` es de al menos 4,5:1; la mutación es volver a `#B26A00`.
+
+### T-419 — Herramientas: `incidencia_id` acotado y exento de PII (sin forma de teléfono)
+`¤herramientas-glamping`
+```toml
+id = "T-419"
+ola = 19
+fase = 5
+estado = "pendiente"
+sala = "herramientas_glamping"
+rol = "¤¤backend-developer"
+requisitos = ["RF-SEC-05", "INV_PII_FUERA_DEL_MODELO"]
+depende_de = ["T-408"]
+bloqueada_por = []
+propiedad = [
+  "features/herramientas_glamping/esquemas/reportar_incidencia.json",
+  "features/herramientas_glamping/herramientas_internal.py",
+  "tests/herramientas_glamping/test_t419_incidencia_id.py",
+  "tests/herramientas_glamping/test_x_pii_esquemas.py",
+  "docs/modulos/herramientas_glamping.md",
+]
+crea = ["tests/herramientas_glamping/test_t419_incidencia_id.py"]
+consume = ["seguridad_service (detector de PII)"]
+arbitro = "tests/herramientas_glamping/test_t419_incidencia_id.py; tests/herramientas_glamping/test_x_pii_esquemas.py; arnés Exit Code 0"
+
+[limites]
+"features/herramientas_glamping/esquemas/reportar_incidencia.json" = "Solo el pattern de incidencia_id pasa a ^I-[0-9]{4}-[0-9]{4,5}$ y se le agrega x-pii-exento."
+"features/herramientas_glamping/herramientas_internal.py" = "Solo el id de respaldo (línea 487) pasa de 4 hexadecimales a 4 dígitos decimales."
+"tests/herramientas_glamping/test_x_pii_esquemas.py" = "Solo añade a la tabla R1 la entrada (\"reportar_incidencia\", \"incidencia_id\"): {\"x-pii-exento\": True}."
+```
+Entregables: `incidencia_id` queda acotado a `^I-[0-9]{4}-[0-9]{4,5}$` y declarado `x-pii-exento`, para que nunca tenga forma de teléfono. Se descarta `{4,8}`: el Arquitecto midió que con sufijos de 6 a 8 dígitos cerca del 90 % se detecta como TELEFONO. El id de respaldo de `herramientas_internal.py` usa 4 dígitos decimales en lugar de 4 hexadecimales, para cumplir el pattern. `docs/modulos/herramientas_glamping.md` documenta el pattern y la exención. `tests/herramientas_glamping/test_x_pii_esquemas.py` lo creó T-408 y ya está en `main`; su caso `test_r1_anotaciones_obligatorias` exige que las rutas anotadas sean exactamente las de la tabla `R1`, así que la propiedad lo incorpora, solo para añadir a `R1` la entrada de `incidencia_id` (decisión del CTO, 2026-11-25). Su A10 admite la exención de incidencia_id solo si el pattern rechaza sufijos de 6 dígitos o más, y T-419 la cumple sin tocarla. `test_t419_incidencia_id.py` prueba el pattern acotado, la exención declarada, las cero fugas del detector sobre ids válidos y el id de respaldo en dígitos.
+
+## Ola 20 — Estado del asistente, derivación a una persona y aviso LOPDP
+
 ### T-702 — Panel operativo: estado del asistente en el inicio (P-02), los handoffs (P-08) y la salud del sistema (P-11)
 `¤panel-operativo`
 ```toml
@@ -1808,6 +1913,34 @@ arbitro = "tests/seguridad/test_aviso_primer_mensaje.py; tests/seguridad/test_co
 ```
 Entregables: `SeguridadService.aviso_primer_mensaje(pais)` devuelve el aviso aprobado de la Enmienda 3 con versión 2.0 y hash, y falla cerrado sin país o sin enlace https. El aviso se registra cuando se envía (`registrar_aviso_enviado`), no al filtrar. Fuera de alcance: las columnas de hash, canal y respuesta del huésped, que solo necesita la variante con consentimiento, todavía [DECISIÓN PENDIENTE].
 
+### T-472 — Herramientas: la reserva preliminar queda enlazada al remitente huésped
+`¤herramientas-mcp`
+```toml
+id = "T-472"
+ola = 20
+fase = 9
+estado = "pendiente"
+sala = "herramientas_glamping"
+rol = "¤¤backend-developer"
+requisitos = ["RF-PRIV-03"]
+depende_de = ["T-470", "T-419"]
+bloqueada_por = []
+propiedad = [
+  "features/herramientas_glamping/herramientas_internal.py",
+  "tests/herramientas_glamping/test_contratos.py",
+  "tests/herramientas_glamping/test_t472_remitente_en_reserva.py",
+]
+crea = ["tests/herramientas_glamping/test_t472_remitente_en_reserva.py"]
+consume = ["pms_conector_service"]
+arbitro = "tests/herramientas_glamping/test_t472_remitente_en_reserva.py; arnés Exit Code 0"
+[limites]
+"features/herramientas_glamping/herramientas_internal.py" = "Solo el despacho y la ejecución de crear_reserva_preliminar."
+"tests/herramientas_glamping/test_contratos.py" = "Solo el argumento opcional nuevo del doble del PMS."
+```
+Entregables: la reserva que crea el asistente para un huésped lleva su remitente.
+
+## Ola 21 — Lazo del huésped, rotación de la bóveda, tablero real y modo sin CRM
+
 ### T-509 — Pasillo central: el lazo del huésped (filtro de entrada, aviso LOPDP y respuesta enviada)
 `¤pasillo-central` `¤seguridad-canal` `¤canal-whatsapp`
 ```toml
@@ -1886,6 +2019,65 @@ arbitro = "tests/seguridad/test_t423_rotacion_pii_vault_key.py; tests/seguridad;
 ```
 Entregables: La bóveda se cifra siempre con `PII_VAULT_KEY` y se descifra con esa o, si no abre, con `PII_VAULT_KEY_ANTERIOR`. `SeguridadService.reencriptar_boveda` y `estado_rotacion_boveda` y el script `scripts/rotar_pii_vault_key.py` vuelven a cifrar lo guardado con la clave anterior, por lotes y sin repetir trabajo, y avisan con código de salida cuándo se puede retirar la clave anterior. `docs/operacion/ROTACION_PII_VAULT_KEY.md` explica el procedimiento en cinco pasos. La falla cerrada de T-412 se mantiene. Los pasos en Google Cloud los ejecuta el propietario por medio de Antigravity.
 
+### T-438 — Panel operativo: el tablero de comisiones muestra solo datos reales
+`¤panel-operativo`
+```toml
+id = "T-438"
+ola = 21
+fase = 9
+estado = "pendiente"
+sala = "panel_operativo"
+rol = "¤¤frontend-developer"
+requisitos = ["RF-PAN-04", "RF-ARM-08"]
+depende_de = ["T-437"]
+bloqueada_por = []
+propiedad = [
+  "features/panel_operativo/panel_operativo_service.py",
+  "features/panel_operativo/ui/p05_tablero.ts",
+  "tests/panel_operativo/dobles.py",
+  "tests/panel_operativo/test_tablero_datos_reales.py",
+]
+crea = ["tests/panel_operativo/test_tablero_datos_reales.py"]
+consume = ["comisiones_service", "arm_jarvis_service"]
+arbitro = "tests/panel_operativo/test_tablero_datos_reales.py; arnés Exit Code 0"
+[limites]
+"features/panel_operativo/panel_operativo_service.py" = "Solo tablero_comisiones y sus auxiliares privados."
+"features/panel_operativo/ui/p05_tablero.ts" = "Solo los tipos, los rótulos y las celdas que pueden quedar sin dato."
+"tests/panel_operativo/dobles.py" = "Solo añade tablero a DobleArmJarvisService."
+```
+Entregables: sin montos inventados; «Sin datos», error de lectura y rótulos por código.
+
+### T-456 — CRM: modo explícito sin proveedor
+`¤crm-conector`
+```toml
+id = "T-456"
+ola = 21
+fase = 9
+estado = "pendiente"
+sala = "crm_conector"
+rol = "¤¤integration-engineer"
+requisitos = ["RF-CRM-02", "RF-CRM-04"]
+depende_de = []
+bloqueada_por = []
+propiedad = [
+  "features/crm_conector/ninguno_internal.py",
+  "features/crm_conector/crm_conector_service.py",
+  "features/crm_conector/cola_internal.py",
+  "features/crm_conector/config_crm_conector.yaml",
+  "tests/crm_conector/test_t456_sin_crm.py",
+]
+crea = ["features/crm_conector/ninguno_internal.py", "tests/crm_conector/test_t456_sin_crm.py"]
+consume = []
+arbitro = "tests/crm_conector/test_t456_sin_crm.py; arnés Exit Code 0"
+[limites]
+"features/crm_conector/crm_conector_service.py" = "Solo la rama ninguno, conectado, publicar_venta, publicar_anulacion, procesar_cola y reintentar_publicacion."
+"features/crm_conector/cola_internal.py" = "Solo la comprobación de la ventana en procesar_cola_reintentos."
+"features/crm_conector/config_crm_conector.yaml" = "Solo el comentario de proveedores."
+```
+Entregables: `CRM_PROVEEDOR=ninguno` persiste sin reintentar y no finge éxito.
+
+## Ola 22 — Transcripción, audio efímero, PII de nombres y nombres de vendedor
+
 ### T-425 — Inferencia: `InferenciaService.transcribir`, el audio del huésped se transcribe con Gemini en Vertex y se descarta
 `¤inferencia`
 ```toml
@@ -1948,6 +2140,63 @@ arbitro = "tests/canal_whatsapp/test_audio_efimero.py; tests/canal_whatsapp; tes
 ```
 Entregables: `CanalWhatsappService.con_audio` entrega los bytes y el tipo MIME de un audio a una función y elimina siempre el medio, del almacén y de `canal.medios`, también cuando algo falla.
 
+### T-428 — Seguridad: el detector de PII redacta correos con tilde y nombres propios sin introductor
+`¤seguridad-canal`
+```toml
+id = "T-428"
+ola = 22
+fase = 5
+estado = "pendiente"
+sala = "seguridad"
+rol = "¤¤security-engineer"
+requisitos = ["RF-SEC-05"]
+depende_de = ["T-412", "T-413", "S-3", "T-423", "T-467"]
+bloqueada_por = []
+propiedad = [
+  "features/seguridad/pii_internal.py",
+  "features/seguridad/nombres_propios.yaml",
+  "evals/pii_nombres.jsonl",
+  "docs/modulos/seguridad.md",
+  "tests/seguridad/test_pii_nombres_correos.py",
+]
+crea = ["features/seguridad/nombres_propios.yaml", "evals/pii_nombres.jsonl", "tests/seguridad/test_pii_nombres_correos.py"]
+consume = []
+arbitro = "tests/seguridad/test_pii_nombres_correos.py; tests/seguridad; arnés Exit Code 0"
+
+[limites]
+"features/seguridad/pii_internal.py" = "Solo RX_CORREO, RX_NOMBRE, la detección de nombres, la carga del archivo de nombres y el bucle de tokenizar que sustituye los candidatos en el texto (solo para los de tipo nombre, R12)."
+"docs/modulos/seguridad.md" = "Solo la sección de la detección de nombres."
+```
+Entregables: El detector de PII redacta correos con tilde y nombres propios sin introductor (introductores de parentesco, tratamientos y un diccionario de nombres sin ambiguos), sin tokenizar palabras comunes ni lugares; falla cerrado si falta `nombres_propios.yaml`. Se mide con `evals/pii_nombres.jsonl`.
+
+### T-450 — ARM Jarvis: publica los nombres de vendedor a roles autorizados
+`¤arm-jarvis`
+```toml
+id = "T-450"
+ola = 22
+fase = 9
+estado = "pendiente"
+sala = "arm_jarvis"
+rol = "¤¤backend-developer"
+requisitos = ["RF-ARM-08", "RF-SEC-05"]
+depende_de = ["T-438"]
+bloqueada_por = []
+propiedad = [
+  "features/arm_jarvis/arm_jarvis_service.py",
+  "features/arm_jarvis/tipos.py",
+  "tests/arm_jarvis/test_nombres_vendedores.py",
+]
+crea = ["tests/arm_jarvis/test_nombres_vendedores.py"]
+consume = ["arm_jarvis_service"]
+arbitro = "tests/arm_jarvis/test_nombres_vendedores.py; arnés Exit Code 0"
+[limites]
+"features/arm_jarvis/arm_jarvis_service.py" = "Solo el método nuevo nombres_vendedores y su exportación del error."
+"features/arm_jarvis/tipos.py" = "Solo la excepción ConsultaNoAutorizada."
+```
+Entregables: `nombres_vendedores`. Bloquea pagar comisiones desde el tablero.
+
+## Ola 23 — Cliente de Meta, filtro de transcripción, alertas y panel sin datos sembrados
+
 ### T-432 — Canal WhatsApp: el cliente real de la Cloud API de Meta
 `¤canal-whatsapp`
 ```toml
@@ -2002,301 +2251,6 @@ arbitro = "tests/seguridad/test_t433_filtrar_transcripcion.py; tests/seguridad; 
 "docs/modulos/seguridad.md" = "Solo la sección del filtro de la transcripción y la línea del método en la compuerta."
 ```
 Entregables: `SeguridadService.filtrar_transcripcion(admitido, texto)` filtra la transcripción de un mensaje ya admitido (bloqueo, inyección y tokenización con el titular) sin volver a contar el límite de tasa, sin consentimiento ni marcas, con admisiones de un solo uso por instancia que caducan (120 s, 1000 como máximo); solo la llama `app_core/lazo_huesped.py`.
-
-### T-427 — Pasillo central: el lazo del huésped transcribe el audio (apagado por omisión)
-`¤pasillo-central` `¤inferencia` `¤canal-whatsapp`
-```toml
-id = "T-427"
-ola = 24
-fase = 5
-estado = "pendiente"
-sala = "pasillo_central"
-rol = "¤¤integration-engineer"
-requisitos = ["RF-GW-05 (medios: recibe audio)", "RF-PRIV-01"]
-depende_de = ["T-509", "T-425", "T-426", "T-432", "T-433"]
-bloqueada_por = ["respuesta del abogado sobre la voz (la Enmienda 4 del ADR-0021 ya está aceptada)"]
-propiedad = [
-  "app_core/lazo_huesped.py",
-  "app_core/contenedor.py",
-  ".env.example",
-  "infra/gcp/cloudrun.yaml",
-  "docs/modulos/app_core.md",
-  "tests/app_core/test_lazo_audio.py",
-]
-crea = ["tests/app_core/test_lazo_audio.py"]
-consume = ["canal_whatsapp_service", "inferencia_service", "seguridad_service", "agente_service"]
-arbitro = "tests/app_core/test_lazo_audio.py; tests/app_core; tests/canal_whatsapp; arnés Exit Code 0"
-
-[limites]
-"app_core/lazo_huesped.py" = "Solo el camino del audio (R1 a R7, R12 y R13) y el parámetro audio_activo."
-"app_core/contenedor.py" = "Solo la línea que construye LazoHuesped, para pasarle audio_activo, y la construcción de CanalWhatsappService, para pasarle cliente_http=crear_cliente_meta(...)."
-".env.example" = "Solo la línea AUDIO_TRANSCRIPCION."
-"infra/gcp/cloudrun.yaml" = "Solo la variable AUDIO_TRANSCRIPCION en env, sin secretKeyRef."
-"docs/modulos/app_core.md" = "Solo la sección del audio en el lazo del huésped."
-```
-Entregables: `LazoHuesped` transcribe el audio del huésped después del aviso, filtra y tokeniza la transcripción y la atiende como un mensaje normal. Ningún paso guarda el audio. Un audio con texto también se transcribe y el agente recibe el texto y la transcripción. Si la transcripción falla, el huésped recibe la petición de explicarse (T-509), o solo se atiende su texto si lo trae. Cada audio cuenta una vez en el límite de tasa y, si el límite lo corta, recibe como mucho una petición de explicación por minuto. Nace apagado con `AUDIO_TRANSCRIPCION=0`. El `bloqueada_por` es informativo: lo que sigue bloqueado es el tráfico real con audio.
-
-### T-428 — Seguridad: el detector de PII redacta correos con tilde y nombres propios sin introductor
-`¤seguridad-canal`
-```toml
-id = "T-428"
-ola = 22
-fase = 5
-estado = "pendiente"
-sala = "seguridad"
-rol = "¤¤security-engineer"
-requisitos = ["RF-SEC-05"]
-depende_de = ["T-412", "T-413", "S-3", "T-423"]
-bloqueada_por = []
-propiedad = [
-  "features/seguridad/pii_internal.py",
-  "features/seguridad/nombres_propios.yaml",
-  "evals/pii_nombres.jsonl",
-  "docs/modulos/seguridad.md",
-  "tests/seguridad/test_pii_nombres_correos.py",
-]
-crea = ["features/seguridad/nombres_propios.yaml", "evals/pii_nombres.jsonl", "tests/seguridad/test_pii_nombres_correos.py"]
-consume = []
-arbitro = "tests/seguridad/test_pii_nombres_correos.py; tests/seguridad; arnés Exit Code 0"
-
-[limites]
-"features/seguridad/pii_internal.py" = "Solo RX_CORREO, RX_NOMBRE, la detección de nombres, la carga del archivo de nombres y el bucle de tokenizar que sustituye los candidatos en el texto (solo para los de tipo nombre, R12)."
-"docs/modulos/seguridad.md" = "Solo la sección de la detección de nombres."
-```
-Entregables: El detector de PII redacta correos con tilde y nombres propios sin introductor (introductores de parentesco, tratamientos y un diccionario de nombres sin ambiguos), sin tokenizar palabras comunes ni lugares; falla cerrado si falta `nombres_propios.yaml`. Se mide con `evals/pii_nombres.jsonl`.
-
-### T-429 — ARM «Jarvis»: `seguridad` obligatoria en `ArmJarvisService` y retiro del doble por defecto
-`¤arm-jarvis`
-```toml
-id = "T-429"
-ola = 25
-fase = 5
-estado = "pendiente"
-sala = "arm_jarvis"
-rol = "¤¤integration-engineer"
-requisitos = ["RF-SEC-05"]
-depende_de = ["T-407", "T-507", "T-431"]
-bloqueada_por = []
-propiedad = [
-  "features/arm_jarvis/arm_jarvis_service.py",
-  "tests/agente/test_sin_doble_seguridad_en_servicios.py",
-  "tests/arm_jarvis/test_ventas_multiples.py",
-  "tests/arm_jarvis/test_asistente_lider.py",
-  "tests/arm_jarvis/test_notificacion.py",
-  "tests/arm_jarvis/test_tablero.py",
-  "tests/arm_jarvis/test_comision.py",
-  "tests/arm_jarvis/test_ingesta.py",
-  "tests/arm_jarvis/test_consulta_comision.py",
-  "tests/arm_jarvis/test_estados.py",
-  "tests/arm_jarvis/test_ticket.py",
-  "tests/test_contratos_compuertas_vs_dobles.py",
-  "docs/modulos/arm_jarvis.md",
-  "tests/arm_jarvis/test_seguridad_obligatoria.py",
-]
-crea = ["tests/arm_jarvis/test_seguridad_obligatoria.py"]
-consume = ["seguridad_service"]
-arbitro = "tests/arm_jarvis/test_seguridad_obligatoria.py; tests/arm_jarvis; tests/observabilidad; tests/agente/test_sin_doble_seguridad_en_servicios.py; arnés Exit Code 0"
-
-[limites]
-"features/arm_jarvis/arm_jarvis_service.py" = "Solo el constructor (seguridad obligatoria) y el import de DobleSeguridad."
-"tests/agente/test_sin_doble_seguridad_en_servicios.py" = "Solo retirar EXCEPCIONES."
-"tests/test_contratos_compuertas_vs_dobles.py" = "Solo pasar seguridad= en cada construcción."
-"docs/modulos/arm_jarvis.md" = "Solo la línea de la compuerta."
-```
-Entregables: `ArmJarvisService` exige `seguridad` y retira el doble por defecto; se retira la excepción nominal de T-407. Los nueve archivos de `tests/arm_jarvis/` de la propiedad solo pasan `seguridad=` en cada construcción. De otra sala toca solo pruebas con su límite (`tests/agente/test_sin_doble_seguridad_en_servicios.py` y `tests/test_contratos_compuertas_vs_dobles.py`). El código de `observabilidad` y `scripts/run_evals.py` lo cambia T-431 antes, en la ola 24.
-
-### T-431 — Observabilidad: las evaluaciones de ventas pasan una seguridad real al ARM
-`¤arm-jarvis`
-```toml
-id = "T-431"
-ola = 24
-fase = 5
-estado = "pendiente"
-sala = "observabilidad"
-rol = "¤¤integration-engineer"
-requisitos = ["RF-SEC-05"]
-depende_de = ["T-416"]
-bloqueada_por = []
-propiedad = [
-  "features/observabilidad/observabilidad_service.py",
-  "scripts/run_evals.py",
-  "tests/observabilidad/test_ventas_con_seguridad.py",
-]
-crea = ["tests/observabilidad/test_ventas_con_seguridad.py"]
-consume = ["seguridad_service"]
-arbitro = "tests/observabilidad/test_ventas_con_seguridad.py; tests/observabilidad; tests/arm_jarvis; arnés Exit Code 0"
-
-[limites]
-"features/observabilidad/observabilidad_service.py" = "Solo la construcción de la suite ventas."
-"scripts/run_evals.py" = "Solo la construcción de la suite ventas."
-```
-Entregables: Las dos evaluaciones de ventas (`ObservabilidadService.evaluar` y `scripts/run_evals.py`) construyen `ArmJarvisService` con una `seguridad` real, antes de que T-429 la haga obligatoria. Cada ficha toca solo su sala.
-
-### T-430 — Pasillo central: el arranque productivo exige PostgreSQL y Vertex configurado
-`¤pasillo-central`
-```toml
-id = "T-430"
-ola = 25
-fase = 5
-estado = "pendiente"
-sala = "pasillo_central"
-rol = "¤¤solutions-architect"
-requisitos = ["RNF-18"]
-depende_de = ["T-412", "T-427"]
-bloqueada_por = []
-propiedad = [
-  "app_core/contenedor.py",
-  "docs/modulos/app_core.md",
-  "tests/app_core/test_o1_entorno_cuota.py",
-  "tests/app_core/test_r4_cuota_produccion.py",
-  "tests/app_core/test_inferencia_obligatoria_en_produccion.py",
-]
-crea = ["tests/app_core/test_inferencia_obligatoria_en_produccion.py"]
-consume = ["inferencia_service"]
-arbitro = "tests/app_core/test_inferencia_obligatoria_en_produccion.py; tests/app_core/test_o1_entorno_cuota.py; tests/app_core/test_r4_cuota_produccion.py; arnés Exit Code 0"
-
-[limites]
-"app_core/contenedor.py" = "Solo las dos comprobaciones nuevas (PostgreSQL, justo después de la de la bóveda; inferencia, justo después de construir InferenciaService)."
-"docs/modulos/app_core.md" = "Solo la sección del arranque productivo."
-"tests/app_core/test_o1_entorno_cuota.py" = "Solo los cuerpos de test_r1_cloud_run_sin_postgres_niega_sea_cual_sea_app_env, test_r1_app_env_desconocido_sin_postgres_niega y test_r3_con_clave_configurada_arranca, sus ayudantes y la línea del docstring sobre R2."
-"tests/app_core/test_r4_cuota_produccion.py" = "Solo los cuerpos de test_r4_produccion_sin_database_url_no_tiene_tope y test_r4_produccion_con_sqlite_no_tiene_tope y su docstring."
-```
-Entregables: El arranque productivo falla cerrado con un mensaje fijo si no hay PostgreSQL, si la inferencia está mal configurada (proyecto, región, clave de API o SDK) o si la bóveda no tiene clave.
-
-### T-418 — Web pública: el valor claro de `--aviso` pasa a `#8A5300` (contraste AA)
-`¤web-huespedes`
-```toml
-id = "T-418"
-ola = 19
-fase = 5
-estado = "pendiente"
-sala = "web_huespedes"
-rol = "¤¤frontend-developer"
-requisitos = ["RF-WEB-01"]
-depende_de = ["T-405"]
-bloqueada_por = []
-propiedad = ["features/web_huespedes/templates/base.html", "tests/web_huespedes/test_token_aviso.py"]
-crea = ["tests/web_huespedes/test_token_aviso.py"]
-consume = []
-arbitro = "tests/web_huespedes/test_token_aviso.py; arnés Exit Code 0"
-
-[limites]
-"features/web_huespedes/templates/base.html" = "Solo el valor claro de --aviso pasa a #8A5300."
-```
-Entregables: en `features/web_huespedes/templates/base.html`, el token `--aviso` del tema claro pasa de `#B26A00` a `#8A5300`, el mismo valor de `docs/FRONTEND.md` §6. El tema oscuro no cambia. La prueba nueva `tests/web_huespedes/test_token_aviso.py` comprueba que el valor claro de `--aviso` en `base.html` es igual al de `docs/FRONTEND.md:287` y que su contraste con el fondo claro de `base.html` es de al menos 4,5:1; la mutación es volver a `#B26A00`.
-
-### T-419 — Herramientas: `incidencia_id` acotado y exento de PII (sin forma de teléfono)
-`¤herramientas-glamping`
-```toml
-id = "T-419"
-ola = 19
-fase = 5
-estado = "pendiente"
-sala = "herramientas_glamping"
-rol = "¤¤backend-developer"
-requisitos = ["RF-SEC-05", "INV_PII_FUERA_DEL_MODELO"]
-depende_de = ["T-408"]
-bloqueada_por = []
-propiedad = [
-  "features/herramientas_glamping/esquemas/reportar_incidencia.json",
-  "features/herramientas_glamping/herramientas_internal.py",
-  "tests/herramientas_glamping/test_t419_incidencia_id.py",
-  "tests/herramientas_glamping/test_x_pii_esquemas.py",
-  "docs/modulos/herramientas_glamping.md",
-]
-crea = ["tests/herramientas_glamping/test_t419_incidencia_id.py"]
-consume = ["seguridad_service (detector de PII)"]
-arbitro = "tests/herramientas_glamping/test_t419_incidencia_id.py; tests/herramientas_glamping/test_x_pii_esquemas.py; arnés Exit Code 0"
-
-[limites]
-"features/herramientas_glamping/esquemas/reportar_incidencia.json" = "Solo el pattern de incidencia_id pasa a ^I-[0-9]{4}-[0-9]{4,5}$ y se le agrega x-pii-exento."
-"features/herramientas_glamping/herramientas_internal.py" = "Solo el id de respaldo (línea 487) pasa de 4 hexadecimales a 4 dígitos decimales."
-"tests/herramientas_glamping/test_x_pii_esquemas.py" = "Solo añade a la tabla R1 la entrada (\"reportar_incidencia\", \"incidencia_id\"): {\"x-pii-exento\": True}."
-```
-Entregables: `incidencia_id` queda acotado a `^I-[0-9]{4}-[0-9]{4,5}$` y declarado `x-pii-exento`, para que nunca tenga forma de teléfono. Se descarta `{4,8}`: el Arquitecto midió que con sufijos de 6 a 8 dígitos cerca del 90 % se detecta como TELEFONO. El id de respaldo de `herramientas_internal.py` usa 4 dígitos decimales en lugar de 4 hexadecimales, para cumplir el pattern. `docs/modulos/herramientas_glamping.md` documenta el pattern y la exención. `tests/herramientas_glamping/test_x_pii_esquemas.py` lo creó T-408 y ya está en `main`; su caso `test_r1_anotaciones_obligatorias` exige que las rutas anotadas sean exactamente las de la tabla `R1`, así que la propiedad lo incorpora, solo para añadir a `R1` la entrada de `incidencia_id` (decisión del CTO, 2026-11-25). Su A10 admite la exención de incidencia_id solo si el pattern rechaza sufijos de 6 dígitos o más, y T-419 la cumple sin tocarla. `test_t419_incidencia_id.py` prueba el pattern acotado, la exención declarada, las cero fugas del detector sobre ids válidos y el id de respaldo en dígitos.
-
-### T-438 — Panel operativo: el tablero de comisiones muestra solo datos reales
-`¤panel-operativo`
-```toml
-id = "T-438"
-ola = 21
-fase = 9
-estado = "pendiente"
-sala = "panel_operativo"
-rol = "¤¤frontend-developer"
-requisitos = ["RF-PAN-04", "RF-ARM-08"]
-depende_de = ["T-437"]
-bloqueada_por = []
-propiedad = [
-  "features/panel_operativo/panel_operativo_service.py",
-  "features/panel_operativo/ui/p05_tablero.ts",
-  "tests/panel_operativo/dobles.py",
-  "tests/panel_operativo/test_tablero_datos_reales.py",
-]
-crea = ["tests/panel_operativo/test_tablero_datos_reales.py"]
-consume = ["comisiones_service", "arm_jarvis_service"]
-arbitro = "tests/panel_operativo/test_tablero_datos_reales.py; arnés Exit Code 0"
-[limites]
-"features/panel_operativo/panel_operativo_service.py" = "Solo tablero_comisiones y sus auxiliares privados."
-"features/panel_operativo/ui/p05_tablero.ts" = "Solo los tipos, los rótulos y las celdas que pueden quedar sin dato."
-"tests/panel_operativo/dobles.py" = "Solo añade tablero a DobleArmJarvisService."
-```
-Entregables: sin montos inventados; «Sin datos», error de lectura y rótulos por código.
-
-### T-456 — CRM: modo explícito sin proveedor
-`¤crm-conector`
-```toml
-id = "T-456"
-ola = 21
-fase = 9
-estado = "pendiente"
-sala = "crm_conector"
-rol = "¤¤integration-engineer"
-requisitos = ["RF-CRM-02", "RF-CRM-04"]
-depende_de = []
-bloqueada_por = []
-propiedad = [
-  "features/crm_conector/ninguno_internal.py",
-  "features/crm_conector/crm_conector_service.py",
-  "features/crm_conector/cola_internal.py",
-  "features/crm_conector/config_crm_conector.yaml",
-  "tests/crm_conector/test_t456_sin_crm.py",
-]
-crea = ["features/crm_conector/ninguno_internal.py", "tests/crm_conector/test_t456_sin_crm.py"]
-consume = []
-arbitro = "tests/crm_conector/test_t456_sin_crm.py; arnés Exit Code 0"
-[limites]
-"features/crm_conector/crm_conector_service.py" = "Solo la rama ninguno, conectado, publicar_venta, publicar_anulacion, procesar_cola y reintentar_publicacion."
-"features/crm_conector/cola_internal.py" = "Solo la comprobación de la ventana en procesar_cola_reintentos."
-"features/crm_conector/config_crm_conector.yaml" = "Solo el comentario de proveedores."
-```
-Entregables: `CRM_PROVEEDOR=ninguno` persiste sin reintentar y no finge éxito.
-
-### T-450 — ARM Jarvis: publica los nombres de vendedor a roles autorizados
-`¤arm-jarvis`
-```toml
-id = "T-450"
-ola = 22
-fase = 9
-estado = "pendiente"
-sala = "arm_jarvis"
-rol = "¤¤backend-developer"
-requisitos = ["RF-ARM-08", "RF-SEC-05"]
-depende_de = ["T-438"]
-bloqueada_por = []
-propiedad = [
-  "features/arm_jarvis/arm_jarvis_service.py",
-  "features/arm_jarvis/tipos.py",
-  "tests/arm_jarvis/test_nombres_vendedores.py",
-]
-crea = ["tests/arm_jarvis/test_nombres_vendedores.py"]
-consume = ["arm_jarvis_service"]
-arbitro = "tests/arm_jarvis/test_nombres_vendedores.py; arnés Exit Code 0"
-[limites]
-"features/arm_jarvis/arm_jarvis_service.py" = "Solo el método nuevo nombres_vendedores y su exportación del error."
-"features/arm_jarvis/tipos.py" = "Solo la excepción ConsultaNoAutorizada."
-```
-Entregables: `nombres_vendedores`. Bloquea pagar comisiones desde el tablero.
 
 ### T-447 — Observabilidad: las alertas se notifican
 `¤observabilidad`
@@ -2355,6 +2309,68 @@ arbitro = "tests/panel_operativo/test_sin_datos_sembrados.py; arnés Exit Code 0
 "tests/panel_operativo/test_reloj.py" = "Solo test_r5_semillas."
 ```
 Entregables: ningún número ni dato que no salga de los datos.
+
+## Ola 24 — Audio en el lazo, evaluaciones de ventas, envío con falla cerrada y nombres en el tablero
+
+### T-427 — Pasillo central: el lazo del huésped transcribe el audio (apagado por omisión)
+`¤pasillo-central` `¤inferencia` `¤canal-whatsapp`
+```toml
+id = "T-427"
+ola = 24
+fase = 5
+estado = "pendiente"
+sala = "pasillo_central"
+rol = "¤¤integration-engineer"
+requisitos = ["RF-GW-05 (medios: recibe audio)", "RF-PRIV-01"]
+depende_de = ["T-509", "T-425", "T-426", "T-432", "T-433"]
+bloqueada_por = ["respuesta del abogado sobre la voz (la Enmienda 4 del ADR-0021 ya está aceptada)"]
+propiedad = [
+  "app_core/lazo_huesped.py",
+  "app_core/contenedor.py",
+  ".env.example",
+  "infra/gcp/cloudrun.yaml",
+  "docs/modulos/app_core.md",
+  "tests/app_core/test_lazo_audio.py",
+]
+crea = ["tests/app_core/test_lazo_audio.py"]
+consume = ["canal_whatsapp_service", "inferencia_service", "seguridad_service", "agente_service"]
+arbitro = "tests/app_core/test_lazo_audio.py; tests/app_core; tests/canal_whatsapp; arnés Exit Code 0"
+
+[limites]
+"app_core/lazo_huesped.py" = "Solo el camino del audio (R1 a R7, R12 y R13) y el parámetro audio_activo."
+"app_core/contenedor.py" = "Solo la línea que construye LazoHuesped, para pasarle audio_activo, y la construcción de CanalWhatsappService, para pasarle cliente_http=crear_cliente_meta(...)."
+".env.example" = "Solo la línea AUDIO_TRANSCRIPCION."
+"infra/gcp/cloudrun.yaml" = "Solo la variable AUDIO_TRANSCRIPCION en env, sin secretKeyRef."
+"docs/modulos/app_core.md" = "Solo la sección del audio en el lazo del huésped."
+```
+Entregables: `LazoHuesped` transcribe el audio del huésped después del aviso, filtra y tokeniza la transcripción y la atiende como un mensaje normal. Ningún paso guarda el audio. Un audio con texto también se transcribe y el agente recibe el texto y la transcripción. Si la transcripción falla, el huésped recibe la petición de explicarse (T-509), o solo se atiende su texto si lo trae. Cada audio cuenta una vez en el límite de tasa y, si el límite lo corta, recibe como mucho una petición de explicación por minuto. Nace apagado con `AUDIO_TRANSCRIPCION=0`. El `bloqueada_por` es informativo: lo que sigue bloqueado es el tráfico real con audio.
+
+### T-431 — Observabilidad: las evaluaciones de ventas pasan una seguridad real al ARM
+`¤arm-jarvis`
+```toml
+id = "T-431"
+ola = 24
+fase = 5
+estado = "pendiente"
+sala = "observabilidad"
+rol = "¤¤integration-engineer"
+requisitos = ["RF-SEC-05"]
+depende_de = ["T-416"]
+bloqueada_por = []
+propiedad = [
+  "features/observabilidad/observabilidad_service.py",
+  "scripts/run_evals.py",
+  "tests/observabilidad/test_ventas_con_seguridad.py",
+]
+crea = ["tests/observabilidad/test_ventas_con_seguridad.py"]
+consume = ["seguridad_service"]
+arbitro = "tests/observabilidad/test_ventas_con_seguridad.py; tests/observabilidad; tests/arm_jarvis; arnés Exit Code 0"
+
+[limites]
+"features/observabilidad/observabilidad_service.py" = "Solo la construcción de la suite ventas."
+"scripts/run_evals.py" = "Solo la construcción de la suite ventas."
+```
+Entregables: Las dos evaluaciones de ventas (`ObservabilidadService.evaluar` y `scripts/run_evals.py`) construyen `ArmJarvisService` con una `seguridad` real, antes de que T-429 la haga obligatoria. Cada ficha toca solo su sala.
 
 ### T-440 — Canal WhatsApp: sin cliente de Meta, el envío falla cerrado
 `¤canal-whatsapp`
@@ -2418,6 +2434,81 @@ arbitro = "tests/panel_operativo/test_nombres_en_tablero.py; arnés Exit Code 0"
 ```
 Entregables: nombre para líder o administrador; sin nombre, el código rotulado.
 
+## Ola 25 — Seguridad en el ARM, arranque productivo, alta de vendedores y transporte de alertas
+
+### T-429 — ARM «Jarvis»: `seguridad` obligatoria en `ArmJarvisService` y retiro del doble por defecto
+`¤arm-jarvis`
+```toml
+id = "T-429"
+ola = 25
+fase = 5
+estado = "pendiente"
+sala = "arm_jarvis"
+rol = "¤¤integration-engineer"
+requisitos = ["RF-SEC-05"]
+depende_de = ["T-407", "T-507", "T-431"]
+bloqueada_por = []
+propiedad = [
+  "features/arm_jarvis/arm_jarvis_service.py",
+  "tests/agente/test_sin_doble_seguridad_en_servicios.py",
+  "tests/arm_jarvis/test_ventas_multiples.py",
+  "tests/arm_jarvis/test_asistente_lider.py",
+  "tests/arm_jarvis/test_notificacion.py",
+  "tests/arm_jarvis/test_tablero.py",
+  "tests/arm_jarvis/test_comision.py",
+  "tests/arm_jarvis/test_ingesta.py",
+  "tests/arm_jarvis/test_consulta_comision.py",
+  "tests/arm_jarvis/test_estados.py",
+  "tests/arm_jarvis/test_ticket.py",
+  "tests/test_contratos_compuertas_vs_dobles.py",
+  "docs/modulos/arm_jarvis.md",
+  "tests/arm_jarvis/test_seguridad_obligatoria.py",
+]
+crea = ["tests/arm_jarvis/test_seguridad_obligatoria.py"]
+consume = ["seguridad_service"]
+arbitro = "tests/arm_jarvis/test_seguridad_obligatoria.py; tests/arm_jarvis; tests/observabilidad; tests/agente/test_sin_doble_seguridad_en_servicios.py; arnés Exit Code 0"
+
+[limites]
+"features/arm_jarvis/arm_jarvis_service.py" = "Solo el constructor (seguridad obligatoria) y el import de DobleSeguridad."
+"tests/agente/test_sin_doble_seguridad_en_servicios.py" = "Solo retirar EXCEPCIONES."
+"tests/test_contratos_compuertas_vs_dobles.py" = "Solo pasar seguridad= en cada construcción."
+"docs/modulos/arm_jarvis.md" = "Solo la línea de la compuerta."
+```
+Entregables: `ArmJarvisService` exige `seguridad` y retira el doble por defecto; se retira la excepción nominal de T-407. Los nueve archivos de `tests/arm_jarvis/` de la propiedad solo pasan `seguridad=` en cada construcción. De otra sala toca solo pruebas con su límite (`tests/agente/test_sin_doble_seguridad_en_servicios.py` y `tests/test_contratos_compuertas_vs_dobles.py`). El código de `observabilidad` y `scripts/run_evals.py` lo cambia T-431 antes, en la ola 24.
+
+### T-430 — Pasillo central: el arranque productivo exige PostgreSQL y Vertex configurado
+`¤pasillo-central`
+```toml
+id = "T-430"
+ola = 25
+fase = 5
+estado = "pendiente"
+sala = "pasillo_central"
+rol = "¤¤solutions-architect"
+requisitos = ["RNF-18"]
+depende_de = ["T-412", "T-427"]
+bloqueada_por = []
+propiedad = [
+  "app_core/contenedor.py",
+  "docs/modulos/app_core.md",
+  "docs/modulos/observabilidad.md",
+  "tests/app_core/test_o1_entorno_cuota.py",
+  "tests/app_core/test_r4_cuota_produccion.py",
+  "tests/app_core/test_inferencia_obligatoria_en_produccion.py",
+]
+crea = ["tests/app_core/test_inferencia_obligatoria_en_produccion.py"]
+consume = ["inferencia_service"]
+arbitro = "tests/app_core/test_inferencia_obligatoria_en_produccion.py; tests/app_core/test_o1_entorno_cuota.py; tests/app_core/test_r4_cuota_produccion.py; arnés Exit Code 0"
+
+[limites]
+"app_core/contenedor.py" = "Solo las dos comprobaciones nuevas (PostgreSQL, justo después de la de la bóveda; inferencia, justo después de construir InferenciaService)."
+"docs/modulos/app_core.md" = "Solo la sección del arranque productivo."
+"docs/modulos/observabilidad.md" = "Solo el punto del runbook de la cuota sobre APP_ENV=produccion sin PostgreSQL."
+"tests/app_core/test_o1_entorno_cuota.py" = "Solo los cuerpos de test_r1_cloud_run_sin_postgres_niega_sea_cual_sea_app_env, test_r1_app_env_desconocido_sin_postgres_niega y test_r3_con_clave_configurada_arranca, sus ayudantes y la línea del docstring sobre R2."
+"tests/app_core/test_r4_cuota_produccion.py" = "Solo los cuerpos de test_r4_produccion_sin_database_url_no_tiene_tope y test_r4_produccion_con_sqlite_no_tiene_tope y su docstring."
+```
+Entregables: El arranque productivo falla cerrado con un mensaje fijo si no hay PostgreSQL, si la inferencia está mal configurada (proyecto, región, clave de API o SDK) o si la bóveda no tiene clave.
+
 ### T-454 — Panel operativo: el alta de un vendedor lo registra en el ARM
 `¤panel-operativo`
 ```toml
@@ -2469,6 +2560,8 @@ arbitro = "tests/observabilidad/test_t455_transporte_alertas.py; arnés Exit Cod
 "features/observabilidad/observabilidad_service.py" = "Solo la función pública crear_transporte_alertas y su entrada en __all__."
 ```
 Entregables: `crear_transporte_alertas`.
+
+## Ola 26 — Manifiestos completos, producción sin dobles, Web Push y alertas sin sondeo por minuto
 
 ### T-441 — Infraestructura: los manifiestos declaran todas las variables
 `¤infra-hibrida`
@@ -2583,6 +2676,8 @@ consume = []
 arbitro = "tests/test_alertas_infra.py; arnés Exit Code 0"
 ```
 Entregables: se quita el cron y se escribe el brief de alertas.
+
+## Ola 27 — Tareas programadas, CRM no conectado, métricas con muestra y CRM sin envíos fingidos
 
 ### T-443 — Pasillo central: tareas programadas en Cloud Run, sin cierre automático
 `¤pasillo-central`
@@ -2714,6 +2809,8 @@ arbitro = "tests/crm_conector/test_t460_sin_url.py; arnés Exit Code 0"
 ```
 Entregables: el transporte sin URL falla y la venta queda en la cola.
 
+## Ola 28 — Arranque del panel, salud sin cifras fijas, embeddings y almacén de medios
+
 ### T-448 — Pasillo central: arranque del panel en producción
 `¤pasillo-central`
 ```toml
@@ -2835,29 +2932,7 @@ arbitro = "tests/panel_operativo/test_t458_salud_real.py; arnés Exit Code 0"
 ```
 Entregables: toda cifra sale de los datos o es «Sin datos».
 
-### T-467 — Seguridad: teléfonos internacionales y ecuatorianos con separadores
-`¤seguridad-canal`
-```toml
-id = "T-467"
-ola = 29
-fase = 9
-estado = "pendiente"
-sala = "seguridad"
-rol = "¤¤security-engineer"
-requisitos = ["RF-SEC-05", "RF-PRIV-01"]
-depende_de = ["T-428"]
-bloqueada_por = []
-propiedad = [
-  "features/seguridad/pii_internal.py",
-  "tests/seguridad/test_t467_telefonos_internacionales.py",
-]
-crea = ["tests/seguridad/test_t467_telefonos_internacionales.py"]
-consume = []
-arbitro = "tests/seguridad/test_t467_telefonos_internacionales.py; arnés Exit Code 0"
-[limites]
-"features/seguridad/pii_internal.py" = "Solo RX_TELEFONO."
-```
-Entregables: los números extranjeros y los ecuatorianos con separadores no llegan en claro al modelo.
+## Ola 29 — Identificadores, token del remitente y retención de medios
 
 ### T-469 — Pasillo central: la retención programada alcanza a los medios
 `¤pasillo-central` `¤canal-whatsapp`
@@ -2869,7 +2944,7 @@ estado = "pendiente"
 sala = "pasillo_central"
 rol = "¤¤devops-engineer"
 requisitos = ["RF-PRIV-03", "RF-PRIV-04"]
-depende_de = ["T-443", "T-446"]
+depende_de = ["T-430", "T-442", "T-443", "T-446", "T-448"]
 bloqueada_por = []
 propiedad = [
   "app_core/worker.py",
@@ -2877,16 +2952,26 @@ propiedad = [
   "docs/modulos/app_core.md",
   "infra/gcp/medios_lifecycle.json",
   "tests/app_core/test_purga_medios.py",
+  "tests/app_core/test_o1_entorno_cuota.py",
+  "tests/app_core/test_r4_cuota_produccion.py",
+  "tests/app_core/test_inferencia_obligatoria_en_produccion.py",
+  "tests/app_core/test_produccion_sin_dobles.py",
+  "tests/app_core/test_sal_panel_en_produccion.py",
 ]
 crea = ["infra/gcp/medios_lifecycle.json", "tests/app_core/test_purga_medios.py"]
 consume = ["canal_whatsapp_service", "seguridad_service"]
 arbitro = "tests/app_core/test_purga_medios.py; arnés Exit Code 0"
 [limites]
-"app_core/worker.py" = "Solo purgar_retencion y la función nueva borrar_medios_titular."
+"app_core/worker.py" = "Solo purgar_retencion."
 "app_core/contenedor.py" = "Solo la comprobación del bucket en el arranque productivo."
 "docs/modulos/app_core.md" = "Solo la sección de la retención de medios."
+"tests/app_core/test_o1_entorno_cuota.py" = "Solo añadir S3_BUCKET al entorno de los casos de éxito."
+"tests/app_core/test_r4_cuota_produccion.py" = "Solo añadir S3_BUCKET al entorno de los casos de éxito."
+"tests/app_core/test_inferencia_obligatoria_en_produccion.py" = "Solo añadir S3_BUCKET al entorno de los casos de éxito."
+"tests/app_core/test_produccion_sin_dobles.py" = "Solo añadir S3_BUCKET al entorno de los casos de éxito."
+"tests/app_core/test_sal_panel_en_produccion.py" = "Solo añadir S3_BUCKET al entorno de los casos de éxito."
 ```
-Entregables: la tarea de retención purga canal.medios, borrado a pedido y regla de ciclo de vida de los audios.
+Entregables: la tarea de retención purga canal.medios y se declara la regla de ciclo de vida de los audios.
 
 ### T-463 — Seguridad: token del remitente con clave secreta
 `¤seguridad-canal`
@@ -2942,6 +3027,8 @@ arbitro = "tests/panel_operativo/test_t461_identificador_usuario.py; arnés Exit
 ```
 Entregables: usuarios con igual terminación quedan separados.
 
+## Ola 30 — Token del anfitrión y reconocimiento del vendedor
+
 ### T-466 — ARM Jarvis: reconoce al vendedor tras el cambio de token
 `¤arm-jarvis`
 ```toml
@@ -2993,6 +3080,94 @@ arbitro = "tests/panel_operativo/test_t464_token_anfitrion.py; arnés Exit Code 
 "tests/panel_operativo/dobles.py" = "Solo tokenizar del doble de seguridad."
 ```
 Entregables: alta de anfitrión que falla cerrada.
+
+### T-474 — Seguridad: identificadores de un teléfono sin escribir nada
+`¤seguridad-canal`
+```toml
+id = "T-474"
+ola = 30
+fase = 9
+estado = "pendiente"
+sala = "seguridad"
+rol = "¤¤security-engineer"
+requisitos = ["RF-PRIV-04", "RF-PRIV-05"]
+depende_de = ["T-463"]
+bloqueada_por = []
+propiedad = [
+  "features/seguridad/seguridad_service.py",
+  "features/seguridad/identidad_internal.py",
+  "tests/seguridad/test_t474_identificadores.py",
+]
+crea = ["tests/seguridad/test_t474_identificadores.py"]
+consume = []
+arbitro = "tests/seguridad/test_t474_identificadores.py; arnés Exit Code 0"
+[limites]
+"features/seguridad/seguridad_service.py" = "Solo el método identificadores_de."
+"features/seguridad/identidad_internal.py" = "Solo extraer el cálculo que usa identificar."
+```
+Entregables: consulta sin efectos de remitente_token y numero_hash.
+
+### T-473 — Pasillo central: la purga aplica los plazos de 30 días
+`¤pasillo-central` `¤canal-whatsapp`
+```toml
+id = "T-473"
+ola = 30
+fase = 9
+estado = "pendiente"
+sala = "pasillo_central"
+rol = "¤¤devops-engineer"
+requisitos = ["RF-PRIV-03"]
+depende_de = ["T-469", "T-470", "T-472"]
+bloqueada_por = ["decisión del propietario: qué plazo tienen los medios de huéspedes cuya reserva no creó el asistente"]
+propiedad = [
+  "app_core/worker.py",
+  "docs/modulos/app_core.md",
+  "tests/app_core/test_purga_medios.py",
+  "tests/app_core/test_t473_plazos_medios.py",
+]
+crea = ["tests/app_core/test_t473_plazos_medios.py"]
+consume = ["canal_whatsapp_service", "pms_conector_service"]
+arbitro = "tests/app_core/test_t473_plazos_medios.py; arnés Exit Code 0"
+[limites]
+"app_core/worker.py" = "Solo el argumento checkout_de en purgar_retencion."
+"docs/modulos/app_core.md" = "Solo la sección de la retención de medios."
+"tests/app_core/test_purga_medios.py" = "Solo las afirmaciones sobre checkout_de y sobre la limitación documentada."
+```
+Entregables: la purga programada consulta el check-out de cada remitente.
+
+## Ola 31 — Borrado a pedido del titular desde el panel
+
+### T-475 — Panel operativo: borrado a pedido del titular
+`¤panel-operativo` `¤seguridad-canal`
+```toml
+id = "T-475"
+ola = 31
+fase = 9
+estado = "pendiente"
+sala = "panel_operativo"
+rol = "¤¤frontend-developer"
+requisitos = ["RF-PRIV-04", "RF-PRIV-05", "RF-PAN-09"]
+depende_de = ["T-446", "T-474"]
+bloqueada_por = []
+propiedad = [
+  "features/panel_operativo/panel_operativo_service.py",
+  "features/panel_operativo/bff_internal.py",
+  "features/panel_operativo/estaticos/app.js",
+  "tests/panel_operativo/dobles.py",
+  "docs/modulos/panel_operativo.md",
+  "tests/panel_operativo/test_t475_borrado_titular.py",
+]
+crea = ["tests/panel_operativo/test_t475_borrado_titular.py"]
+consume = ["seguridad_service", "canal_whatsapp_service"]
+arbitro = "tests/panel_operativo/test_t475_borrado_titular.py; arnés Exit Code 0"
+[limites]
+"features/panel_operativo/panel_operativo_service.py" = "Solo atender_borrado_titular y borrados_pendientes."
+"features/panel_operativo/bff_internal.py" = "Solo las dos rutas de privacidad/borrados."
+"features/panel_operativo/estaticos/app.js" = "Solo la sección de borrado de datos del administrador."
+"tests/panel_operativo/dobles.py" = "Solo métodos nuevos en los dobles de seguridad y de canal."
+"docs/modulos/panel_operativo.md" = "Solo la sección nueva de esta ficha."
+```
+Entregables: el administrador borra a pedido, con el plazo de 15 días a la vista. Requisito antes de producción.
 
 ---
 

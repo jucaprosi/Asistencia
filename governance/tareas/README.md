@@ -40,7 +40,7 @@ arbitro = "ejecutar_arnes_glamping.bat (Exit Code 0) + tests/evals listados"
 | [TASK-005](TASK-005-seguridad-observabilidad.md) | 5 | Seguridad completa, evaluaciones, alertas, carga, aislamiento; administración y salud en el panel | `seguridad`, `observabilidad`, `agente`, `panel_operativo` (P-11 parcial) | pendiente | — |
 | [TASK-006](TASK-006-arm-jarvis.md) | 6 | ARM «Jarvis» y comisiones; ventas por validar y Jarvis en el panel | `arm_jarvis`, `comisiones`, `canal_whatsapp`, `panel_operativo` (P-03, P-04, P-07) | pendiente | S-01, ADR-0009 |
 | [TASK-007](TASK-007-integracion-crm.md) | 7 | Conector CRM, Inbound Webhook, tablero y cierre en el panel, producción | `crm_conector`, `arm_jarvis`, `comisiones`, `panel_operativo` (P-05, P-06, P-11 completo) | pendiente | ADR-0008, ADR-0011 |
-| [TASK-008](TASK-008-panel-handoff.md) | 8 | Inbox completo de huéspedes en el panel (condicional) | `panel_operativo` | bloqueada | ADR-0010 |
+| [TASK-008](TASK-008-panel-handoff.md) | 8 | Inbox completo de huéspedes en el panel | `panel_operativo` | sellada (implementación inicial; falta T-701) | — |
 
 Las pantallas del panel por fase están en [`../../docs/FRONTEND.md` §12](../../docs/FRONTEND.md#12-entrega-por-fases); cada tarea de las fases 4–7 incluye las suyas como entregable con sus pruebas e2e.
 

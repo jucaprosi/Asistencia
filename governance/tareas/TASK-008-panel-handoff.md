@@ -12,11 +12,11 @@ propiedad = ["features/panel_operativo/**", "tests/panel_operativo/**", "tests/e
 arbitro = "ejecutar_arnes_glamping.bat (Exit Code 0); conversaciones de huéspedes consultables y atendibles sin el inbox del proveedor (e2e)"
 ```
 
-# TASK-008 — Inbox completo de huéspedes en el panel (condicional)
+# TASK-008 — Inbox completo de huéspedes en el panel
 `¤panel-operativo`
 
 ## Objetivo
-Si el análisis de costo a 12 meses y el volumen medido en las fases 4–7 (ADR-0010) favorecen prescindir del inbox del proveedor de CRM, ampliar la sección Conversaciones del panel operativo: hoy cubre handoffs e incidencias por zona (TASK-004); esta tarea añade el historial completo de conversaciones de huéspedes, búsqueda por propiedad, reserva y fecha, etiquetas y notas internas.
+ADR-0010 (opción 2) decidió el inbox propio. Ampliar la sección Conversaciones del panel operativo: hoy cubre handoffs e incidencias por zona (TASK-004); esta tarea añade el historial completo de conversaciones de huéspedes, búsqueda por propiedad, reserva y fecha, etiquetas y notas internas.
 
 ## Requisitos cubiertos
 Extensión de RF-PAN-07 (conversaciones fuera de handoff); US-09 y US-10 siguen en verde; `crm_conector.asignar_conversacion` deja de depender del proveedor (`inbox.usar_proveedor: false`).
