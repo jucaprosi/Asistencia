@@ -74,9 +74,9 @@
 | **Ola 20** | `T-702` (`panel_operativo`, estado del asistente) · `T-421` (`agente`, derivación a una persona) · `T-422` (`seguridad`, aviso LOPDP) | Estado del asistente en el panel, con la pausa dinámica; aviso LOPDP y derivación |
 | **Ola 21** | `T-509` (pasillo: lazo del huésped con aviso) · `T-423` (`seguridad`, rotación de `PII_VAULT_KEY`) | Filtro de entrada, aviso y respuesta enviada al huésped; rotación de la clave de la bóveda |
 | **Ola 22** | `T-425` (`inferencia`, transcripción de audio) · `T-426` (`canal_whatsapp`, audio efímero) · `T-428` (`seguridad`, PII de nombres y correos) | Transcripción de audio, audio que se elimina siempre y detección de nombres propios y correos con tilde |
-| **Ola 23** | `T-427` (`pasillo_central`, el lazo transcribe el audio) | Audio del huésped, apagado por omisión |
-| **Ola 24** | `T-430` (`pasillo_central`, arranque productivo exige Vertex) · `T-431` (`observabilidad`, las evaluaciones de ventas pasan seguridad) | Arranque productivo sin Vertex incompleto y evaluaciones de ventas con seguridad real |
-| **Ola 25** | `T-429` (`arm_jarvis`, seguridad obligatoria en el ARM) | Seguridad obligatoria en el ARM, sin doble por defecto |
+| **Ola 23** | `T-432` (`canal_whatsapp`, cliente real de Meta) · `T-433` (`seguridad`, filtro de la transcripción) | El canal habla con la Cloud API real y la transcripción se filtra sin contar dos veces |
+| **Ola 24** | `T-427` (`pasillo_central`, el lazo transcribe el audio y cablea el cliente de Meta) · `T-431` (`observabilidad`, las evaluaciones de ventas pasan seguridad) | Audio del huésped, apagado por omisión, y evaluaciones de ventas con seguridad real |
+| **Ola 25** | `T-429` (`arm_jarvis`, seguridad obligatoria en el ARM) · `T-430` (`pasillo_central`, arranque productivo exige PostgreSQL y Vertex) | Seguridad obligatoria en el ARM y arranque productivo con PostgreSQL y Vertex |
 
 Estados: `pendiente` → `boceto` → `sellada` · `bloqueada`.
 
@@ -1854,22 +1854,76 @@ arbitro = "tests/canal_whatsapp/test_audio_efimero.py; tests/canal_whatsapp; tes
 ```
 Entregables: `CanalWhatsappService.con_audio` entrega los bytes y el tipo MIME de un audio a una función y elimina siempre el medio, del almacén y de `canal.medios`, también cuando algo falla.
 
+### T-432 — Canal WhatsApp: el cliente real de la Cloud API de Meta
+`¤canal-whatsapp`
+```toml
+id = "T-432"
+ola = 23
+fase = 5
+estado = "pendiente"
+sala = "canal_whatsapp"
+rol = "¤¤integration-engineer"
+requisitos = ["RF-GW-05"]
+depende_de = ["T-101", "T-426"]
+bloqueada_por = []
+propiedad = [
+  "features/canal_whatsapp/cliente_meta_internal.py",
+  "features/canal_whatsapp/canal_whatsapp_service.py",
+  "docs/modulos/canal_whatsapp.md",
+  "tests/canal_whatsapp/test_cliente_meta.py",
+]
+crea = ["features/canal_whatsapp/cliente_meta_internal.py", "tests/canal_whatsapp/test_cliente_meta.py"]
+consume = []
+arbitro = "tests/canal_whatsapp/test_cliente_meta.py; tests/canal_whatsapp; tests/test_firmas_compuertas.py; tests/test_estructura_adpa.py; arnés Exit Code 0"
+
+[limites]
+"features/canal_whatsapp/canal_whatsapp_service.py" = "Solo la función pública crear_cliente_meta y su entrada en __all__."
+"docs/modulos/canal_whatsapp.md" = "Solo la sección del cliente de Meta."
+```
+Entregables: La sala `canal_whatsapp` trae el cliente real de la Cloud API de Meta (`enviar`, `obtener_url_medio`, `descargar_bytes`), con un solo intento por llamada, plazo, URL de descarga acotada a los dominios de Meta, sin redirecciones, tamaño máximo y sin el token en repr, mensajes ni logs. `crear_cliente_meta` devuelve `None` si faltan `META_ACCESS_TOKEN` o `META_PHONE_NUMBER_ID`.
+
+### T-433 — Seguridad: `filtrar_transcripcion`, cada audio cuenta una sola vez en el límite de tasa
+`¤seguridad-canal`
+```toml
+id = "T-433"
+ola = 23
+fase = 5
+estado = "pendiente"
+sala = "seguridad"
+rol = "¤¤security-engineer"
+requisitos = ["RF-SEC-03"]
+depende_de = ["T-422", "T-423", "T-428"]
+bloqueada_por = []
+propiedad = [
+  "features/seguridad/seguridad_service.py",
+  "docs/modulos/seguridad.md",
+  "tests/seguridad/test_t433_filtrar_transcripcion.py",
+]
+crea = ["tests/seguridad/test_t433_filtrar_transcripcion.py"]
+consume = []
+arbitro = "tests/seguridad/test_t433_filtrar_transcripcion.py; tests/seguridad; tests/test_firmas_compuertas.py; arnés Exit Code 0"
+
+[limites]
+"features/seguridad/seguridad_service.py" = "Solo el método filtrar_transcripcion, las constantes y el import del registro de admisiones, la línea de __init__ que lo crea y, en filtrar_entrada, solo registrar la admisión justo antes de devolver el MensajeLimpio."
+"docs/modulos/seguridad.md" = "Solo la sección del filtro de la transcripción y la línea del método en la compuerta."
+```
+Entregables: `SeguridadService.filtrar_transcripcion(admitido, texto)` filtra la transcripción de un mensaje ya admitido (bloqueo, inyección y tokenización con el titular) sin volver a contar el límite de tasa, sin consentimiento ni marcas, con admisiones de un solo uso por instancia que caducan (120 s, 1000 como máximo); solo la llama `app_core/lazo_huesped.py`.
+
 ### T-427 — Pasillo central: el lazo del huésped transcribe el audio (apagado por omisión)
 `¤pasillo-central` `¤inferencia` `¤canal-whatsapp`
 ```toml
 id = "T-427"
-ola = 23
+ola = 24
 fase = 5
 estado = "pendiente"
 sala = "pasillo_central"
 rol = "¤¤integration-engineer"
 requisitos = ["RF-GW-05 (medios: recibe audio)", "RF-PRIV-01"]
-depende_de = ["T-509", "T-425", "T-426"]
+depende_de = ["T-509", "T-425", "T-426", "T-432", "T-433"]
 bloqueada_por = ["respuesta del abogado sobre la voz (la Enmienda 4 del ADR-0021 ya está aceptada)"]
 propiedad = [
   "app_core/lazo_huesped.py",
   "app_core/contenedor.py",
-  "tests/app_core/test_lazo_huesped.py",
   ".env.example",
   "infra/gcp/cloudrun.yaml",
   "docs/modulos/app_core.md",
@@ -1880,14 +1934,13 @@ consume = ["canal_whatsapp_service", "inferencia_service", "seguridad_service", 
 arbitro = "tests/app_core/test_lazo_audio.py; tests/app_core; tests/canal_whatsapp; arnés Exit Code 0"
 
 [limites]
-"app_core/lazo_huesped.py" = "Solo el camino del audio (R1 a R7) y el parámetro audio_activo."
-"app_core/contenedor.py" = "Solo la línea que construye LazoHuesped, para pasarle audio_activo."
-"tests/app_core/test_lazo_huesped.py" = "Solo el tipo AUDIO en las filas de A13 y A16."
+"app_core/lazo_huesped.py" = "Solo el camino del audio (R1 a R7 y R12) y el parámetro audio_activo."
+"app_core/contenedor.py" = "Solo la línea que construye LazoHuesped, para pasarle audio_activo, y la construcción de CanalWhatsappService, para pasarle cliente_http=crear_cliente_meta(...)."
 ".env.example" = "Solo la línea AUDIO_TRANSCRIPCION."
 "infra/gcp/cloudrun.yaml" = "Solo la variable AUDIO_TRANSCRIPCION en env, sin secretKeyRef."
 "docs/modulos/app_core.md" = "Solo la sección del audio en el lazo del huésped."
 ```
-Entregables: `LazoHuesped` transcribe el audio del huésped después del aviso, filtra y tokeniza la transcripción y la atiende como un mensaje normal. Ningún paso guarda el audio. Un audio con texto también se transcribe y el agente recibe el texto y la transcripción. Si la transcripción falla, el huésped recibe la petición de explicarse (T-509), o solo se atiende su texto si lo trae. Nace apagado con `AUDIO_TRANSCRIPCION=0`. El `bloqueada_por` es informativo: lo que sigue bloqueado es el tráfico real con audio.
+Entregables: `LazoHuesped` transcribe el audio del huésped después del aviso, filtra y tokeniza la transcripción y la atiende como un mensaje normal. Ningún paso guarda el audio. Un audio con texto también se transcribe y el agente recibe el texto y la transcripción. Si la transcripción falla, el huésped recibe la petición de explicarse (T-509), o solo se atiende su texto si lo trae. Cada audio cuenta una vez en el límite de tasa y, si el límite lo corta, recibe como mucho una petición de explicación por minuto. Nace apagado con `AUDIO_TRANSCRIPCION=0`. El `bloqueada_por` es informativo: lo que sigue bloqueado es el tráfico real con audio.
 
 ### T-428 — Seguridad: el detector de PII redacta correos con tilde y nombres propios sin introductor
 `¤seguridad-canal`
@@ -1899,7 +1952,7 @@ estado = "pendiente"
 sala = "seguridad"
 rol = "¤¤security-engineer"
 requisitos = ["RF-SEC-05"]
-depende_de = ["T-412", "T-413"]
+depende_de = ["T-412", "T-413", "S-3", "T-423"]
 bloqueada_por = []
 propiedad = [
   "features/seguridad/pii_internal.py",
@@ -1985,11 +2038,11 @@ arbitro = "tests/observabilidad/test_ventas_con_seguridad.py; tests/observabilid
 ```
 Entregables: Las dos evaluaciones de ventas (`ObservabilidadService.evaluar` y `scripts/run_evals.py`) construyen `ArmJarvisService` con una `seguridad` real, antes de que T-429 la haga obligatoria. Cada ficha toca solo su sala.
 
-### T-430 — Pasillo central: el arranque productivo exige Vertex configurado
+### T-430 — Pasillo central: el arranque productivo exige PostgreSQL y Vertex configurado
 `¤pasillo-central`
 ```toml
 id = "T-430"
-ola = 24
+ola = 25
 fase = 5
 estado = "pendiente"
 sala = "pasillo_central"
@@ -2000,6 +2053,8 @@ bloqueada_por = []
 propiedad = [
   "app_core/contenedor.py",
   "docs/modulos/app_core.md",
+  "tests/app_core/test_o1_entorno_cuota.py",
+  "tests/app_core/test_r4_cuota_produccion.py",
   "tests/app_core/test_inferencia_obligatoria_en_produccion.py",
 ]
 crea = ["tests/app_core/test_inferencia_obligatoria_en_produccion.py"]
@@ -2007,10 +2062,12 @@ consume = ["inferencia_service"]
 arbitro = "tests/app_core/test_inferencia_obligatoria_en_produccion.py; tests/app_core/test_o1_entorno_cuota.py; tests/app_core/test_r4_cuota_produccion.py; arnés Exit Code 0"
 
 [limites]
-"app_core/contenedor.py" = "Solo la comprobación nueva, justo después de construir InferenciaService."
+"app_core/contenedor.py" = "Solo las dos comprobaciones nuevas (PostgreSQL, justo después de la de la bóveda; inferencia, justo después de construir InferenciaService)."
 "docs/modulos/app_core.md" = "Solo la sección del arranque productivo."
+"tests/app_core/test_o1_entorno_cuota.py" = "Solo los cuerpos de test_r1_cloud_run_sin_postgres_niega_sea_cual_sea_app_env, test_r1_app_env_desconocido_sin_postgres_niega y test_r3_con_clave_configurada_arranca, sus ayudantes y la línea del docstring sobre R2."
+"tests/app_core/test_r4_cuota_produccion.py" = "Solo los cuerpos de test_r4_produccion_sin_database_url_no_tiene_tope y test_r4_produccion_con_sqlite_no_tiene_tope y su docstring."
 ```
-Entregables: El arranque productivo (`K_SERVICE` o entorno fuera de beta y prueba) falla cerrado con un mensaje fijo si faltan `GOOGLE_CLOUD_PROJECT` o una `VERTEX_LOCATION` permitida, si hay una clave de API en el entorno o si falta el SDK `google-genai`. El arranque sin tope diario sigue permitido (T-412 R2).
+Entregables: El arranque productivo falla cerrado con un mensaje fijo si no hay PostgreSQL, si la inferencia está mal configurada (proyecto, región, clave de API o SDK) o si la bóveda no tiene clave.
 
 ### T-418 — Web pública: el valor claro de `--aviso` pasa a `#8A5300` (contraste AA)
 `¤web-huespedes`
