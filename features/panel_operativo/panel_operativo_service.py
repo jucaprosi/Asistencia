@@ -294,6 +294,10 @@ class PanelOperativoService:
     def validar_sesion(self, cookie_token: str) -> Sesion:
         return self._gestor_sesiones.validar_sesion(cookie_token)
 
+    def sesion_con_sal_efimera(self) -> bool:
+        """Indica si los códigos de acceso se resumen con una sal efímera por falta de secreto."""
+        return self._gestor_sesiones.sal_efimera
+
     def cerrar_sesion(self, sesion: Sesion, cookie_token: str | None = None) -> None:
         """RF-PAN-11 (c): Cerrar sesión revoca el dispositivo."""
         ahora = datetime.now(timezone.utc)

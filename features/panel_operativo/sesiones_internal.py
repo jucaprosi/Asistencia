@@ -5,12 +5,16 @@
 from __future__ import annotations
 
 import hashlib
+import hmac
 import secrets
 from datetime import datetime, timedelta, timezone
 from typing import Any, Mapping
 
 from features.panel_operativo.persistencia_internal import PersistenciaPanel
 from features.panel_operativo.tipos import Sesion
+
+# Clave de respaldo cuando no hay secreto configurado: aleatoria y única por proceso.
+_SAL_EFIMERA = secrets.token_bytes(32)
 
 
 # ¤panel-operativo
@@ -43,7 +47,9 @@ class GestorSesiones:
 
         sesion_cfg = config.get("sesion", {})
         self._duracion_h = int(sesion_cfg.get("duracion_h", 12))
-        self._secreto = str(sesion_cfg.get("secreto", "panel_default_secret_salt_2026"))
+        secreto = str(sesion_cfg.get("secreto") or "")
+        self._sal_efimera = not secreto.strip()
+        self._clave_codigo = _SAL_EFIMERA if self._sal_efimera else secreto.encode("utf-8")
 
         acceso_cfg = config.get("acceso", {})
         self._longitud_codigo = int(acceso_cfg.get("longitud_codigo", 6))
@@ -51,8 +57,13 @@ class GestorSesiones:
         self._intentos_max = int(acceso_cfg.get("intentos_max", 5))
         self._roles_permitidos = tuple(config.get("roles_permitidos", ["lider", "gestor", "administrador"]))
 
+    @property
+    def sal_efimera(self) -> bool:
+        """Verdadero si no hay secreto configurado y se usa la sal aleatoria del proceso."""
+        return self._sal_efimera
+
     def _hash_codigo(self, codigo: str) -> str:
-        return hashlib.sha256(f"{codigo}:{self._secreto}".encode("utf-8")).hexdigest()
+        return hmac.new(self._clave_codigo, codigo.encode("utf-8"), hashlib.sha256).hexdigest()
 
     def _hash_token(self, token: str) -> str:
         return hashlib.sha256(token.encode("utf-8")).hexdigest()
@@ -150,7 +161,7 @@ class GestorSesiones:
             raise ErrorSesion("demasiados_intentos", "Código bloqueado por superar el número máximo de intentos.")
 
         codigo_hash_esperado = self._hash_codigo(codigo.strip())
-        if registro_codigo["codigo_hash"] != codigo_hash_esperado:
+        if not hmac.compare_digest(registro_codigo["codigo_hash"], codigo_hash_esperado):
             if intentos_actuales >= self._intentos_max:
                 raise ErrorSesion("demasiados_intentos", "Código bloqueado por superar el número máximo de intentos.")
             raise ErrorSesion("codigo_invalido", "Código incorrecto.")
