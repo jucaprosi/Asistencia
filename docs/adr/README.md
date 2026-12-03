@@ -32,6 +32,7 @@ Cada decisión duradera se registra aquí. Un ADR nace en estado **Propuesto**; 
 | [ADR-0024](ADR-0024-embeddings.md) | Modelo de embeddings del conocimiento | **Aceptado** (2026-12-02): Vertex AI, región us | `¤conocimiento-rag` | T-445 |
 | [ADR-0025](ADR-0025-almacen-medios.md) | Almacén persistente de medios | Aceptado (2026-12-02) | `¤canal-whatsapp` | — |
 | [ADR-0026](ADR-0026-red-y-despliegue-cloud-run.md) | Invariantes de red y de despliegue en Cloud Run | **Aceptado** (2026-12-02): un servicio público, Cloud SQL con IP privada | `¤infra-hibrida` | T-487 |
+| [ADR-0027](ADR-0027-plazos-conservacion.md) | Plazos de conservación de mensajes, contacto y reservas | **Aceptado** (2026-12-03): 12 meses; lo tributario, el plazo de su ley | `¤seguridad-canal` | Publicar la página de privacidad |
 
 ## Plantilla
 
