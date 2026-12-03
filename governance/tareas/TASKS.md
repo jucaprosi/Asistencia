@@ -88,6 +88,10 @@
 | **Ola 34** | `T-481` (`crm_conector`) · `T-486` (`seguridad`) · `T-491` (pasillo) | Datos locales del CRM; detección sin escritura; retención programada |
 | **Ola 35** | `T-483` (`panel_operativo`) · `T-445` (`conocimiento`) · `T-493` (`seguridad`) | Borrado en todas las salas; embeddings y audiencia; numero_hash con clave |
 | **Ola 36** | `T-485` (pasillo) · `T-488` (`infraestructura`) · `T-492` (`infraestructura`) | Embeddings en producción; retirada del compose de producción; rotación de copias |
+| **Ola 37** | `T-499` (`seguridad`) · `T-500` (`infraestructura`) · `T-512` (`crm_conector`) · `T-513` (`seguridad`) | Inventario; respaldo; reintentos del CRM; teléfonos |
+| **Ola 38** | `T-494` (`infraestructura`) · `T-496` (`seguridad`) | Variables de privacidad; datos sensibles |
+| **Ola 39** | `T-495` (`web_huespedes`) · `T-497` (pasillo) · `T-514` (`seguridad`) | Página de privacidad; derivación; testigo de la clave |
+| **Ola 40** | `T-498` (`seguridad`) | Aviso ampliado |
 
 Estados: `pendiente` → `boceto` → `sellada` · `bloqueada`.
 
@@ -3348,7 +3352,7 @@ crea = ["tests/pms_conector/test_t479_anonimizar_titular.py"]
 consume = []
 arbitro = "tests/pms_conector/test_t479_anonimizar_titular.py; arnés Exit Code 0"
 [limites]
-"features/pms_conector/pms_conector_service.py" = "Solo anonimizar_titular, borrados_vencidos y confirmar_borrado_vencido."
+"features/pms_conector/pms_conector_service.py" = "Solo anonimizar_titular, nombres_retenidos, borrados_vencidos y confirmar_borrado_vencido."
 "features/pms_conector/persistencia_internal.py" = "Solo las consultas y cambios de este pedido."
 "docs/modulos/pms_conector.md" = "Solo la sección nueva de esta ficha."
 ```
@@ -3401,6 +3405,7 @@ bloqueada_por = []
 propiedad = [
   "features/seguridad/seguridad_service.py",
   "features/seguridad/titulares_internal.py",
+  "features/seguridad/pii_internal.py",
   "docs/modulos/seguridad.md",
   "tests/seguridad/test_t482_borrado_boveda.py",
 ]
@@ -3410,6 +3415,7 @@ arbitro = "tests/seguridad/test_t482_borrado_boveda.py; arnés Exit Code 0"
 [limites]
 "features/seguridad/seguridad_service.py" = "Solo borrar_datos_de."
 "features/seguridad/titulares_internal.py" = "Solo el borrado de este pedido."
+"features/seguridad/pii_internal.py" = "Solo guardar la fila del teléfono del titular."
 "docs/modulos/seguridad.md" = "Solo la sección nueva de esta ficha."
 ```
 Entregables: no queda ningún valor descifrable del titular ni su ficha de huésped.
@@ -3744,6 +3750,292 @@ arbitro = "tests/test_t492_rotacion_copias.py; arnés Exit Code 0"
 "infra/backups/README.md" = "Solo la rotación y la regla de restauración."
 ```
 Entregables: rotación de 7 días declarada y comprobada.
+
+## Ola 37 — Inventario, respaldo, reintentos y teléfonos
+
+### T-499 — Seguridad: inventario de datos con los encargados vigentes
+`¤privacidad-datos`
+```toml
+id = "T-499"
+ola = 37
+fase = 9
+estado = "pendiente"
+sala = "seguridad"
+rol = "¤¤security-engineer"
+requisitos = ["RF-PRIV-02", "RF-PRIV-06"]
+depende_de = []
+bloqueada_por = []
+propiedad = [
+  "docs/privacidad/INVENTARIO.md",
+  "tests/seguridad/test_inventario_datos.py",
+  "tests/seguridad/test_inventario_vigente.py",
+]
+crea = ["tests/seguridad/test_inventario_vigente.py"]
+consume = []
+arbitro = "tests/seguridad/test_inventario_vigente.py; arnés Exit Code 0"
+[limites]
+"tests/seguridad/test_inventario_datos.py" = "Solo la lista de encargados."
+```
+Entregables: el inventario dice quién trata hoy los datos.
+
+### T-500 — Infraestructura: el respaldo falla cerrado
+`¤infra-hibrida`
+```toml
+id = "T-500"
+ola = 37
+fase = 9
+estado = "pendiente"
+sala = "infraestructura"
+rol = "¤¤devops-engineer"
+requisitos = ["RNF-15"]
+depende_de = ["T-492"]
+bloqueada_por = []
+propiedad = [
+  "infra/backups/backup.sh",
+  "infra/backups/restaurar.sh",
+  "infra/backups/README.md",
+  "tests/test_respaldo_falla_cerrado.py",
+]
+crea = ["tests/test_respaldo_falla_cerrado.py"]
+consume = []
+arbitro = "tests/test_respaldo_falla_cerrado.py; arnés Exit Code 0"
+[limites]
+"infra/backups/backup.sh" = "Solo la clave, el volcado y la limpieza."
+"infra/backups/restaurar.sh" = "Solo la clave, los requisitos de la restauración y la limpieza del descifrado."
+"infra/backups/README.md" = "Solo el uso de la clave, los fallos y el procedimiento de la clave expuesta."
+```
+Entregables: sin clave por defecto ni volcado sintético.
+
+### T-512 — CRM: la ventana de reintentos cuenta desde el primer envío
+`¤crm-conector`
+```toml
+id = "T-512"
+ola = 37
+fase = 9
+estado = "pendiente"
+sala = "crm_conector"
+rol = "¤¤integration-engineer"
+requisitos = ["RF-CRM-04"]
+depende_de = ["T-456", "T-481"]
+bloqueada_por = []
+propiedad = [
+  "features/crm_conector/crm_conector_service.py",
+  "tests/crm_conector/test_primer_intento.py",
+]
+crea = ["tests/crm_conector/test_primer_intento.py"]
+consume = []
+arbitro = "tests/crm_conector/test_primer_intento.py; arnés Exit Code 0"
+[limites]
+"features/crm_conector/crm_conector_service.py" = "Solo el registro del primer intento fallido en publicar_venta y publicar_anulacion."
+```
+Entregables: una fila nunca enviada no caduca en su primer fallo.
+
+### T-513 — Seguridad: teléfonos pendientes y fechas partidas
+`¤seguridad-canal`
+```toml
+id = "T-513"
+ola = 37
+fase = 9
+estado = "pendiente"
+sala = "seguridad"
+rol = "¤¤security-engineer"
+requisitos = ["RF-SEC-05", "RF-PRIV-01"]
+depende_de = ["T-467", "T-428", "T-486"]
+bloqueada_por = []
+propiedad = [
+  "features/seguridad/pii_internal.py",
+  "tests/seguridad/test_telefonos_pendientes.py",
+]
+crea = ["tests/seguridad/test_telefonos_pendientes.py"]
+consume = []
+arbitro = "tests/seguridad/test_telefonos_pendientes.py; arnés Exit Code 0"
+[limites]
+"features/seguridad/pii_internal.py" = "Solo RX_TELEFONO."
+```
+Entregables: las formas medidas por QA no llegan en claro ni parten fechas.
+
+## Ola 38 — Datos sensibles y variables de privacidad
+
+### T-494 — Infraestructura: variables de la página de privacidad
+`¤infra-hibrida`
+```toml
+id = "T-494"
+ola = 38
+fase = 9
+estado = "pendiente"
+sala = "infraestructura"
+rol = "¤¤devops-engineer"
+requisitos = ["RF-PRIV-01"]
+depende_de = ["T-441", "T-487", "T-509"]
+bloqueada_por = []
+propiedad = [
+  ".env.example",
+  "infra/gcp/cloudrun.yaml",
+  "infra/gcp/cloudbuild.yaml",
+  "tests/test_variables_privacidad.py",
+]
+crea = ["tests/test_variables_privacidad.py"]
+consume = []
+arbitro = "tests/test_variables_privacidad.py; arnés Exit Code 0"
+[limites]
+".env.example" = "Solo las siete variables PRIVACIDAD de este pedido."
+"infra/gcp/cloudrun.yaml" = "Solo las siete variables PRIVACIDAD en env."
+"infra/gcp/cloudbuild.yaml" = "Solo las siete variables PRIVACIDAD y sus sustituciones."
+```
+Entregables: los manifiestos declaran las variables de la página, sin datos escritos.
+
+### T-496 — Seguridad: marca de datos sensibles y de salud
+`¤seguridad-canal`
+```toml
+id = "T-496"
+ola = 38
+fase = 9
+estado = "pendiente"
+sala = "seguridad"
+rol = "¤¤security-engineer"
+requisitos = ["RF-PRIV-01", "RF-SEC-05"]
+depende_de = ["T-422", "T-433", "T-486", "T-493"]
+bloqueada_por = []
+propiedad = [
+  "features/seguridad/sensibles_internal.py",
+  "features/seguridad/datos_sensibles.yaml",
+  "features/seguridad/seguridad_service.py",
+  "tests/seguridad/datos_sensibles.jsonl",
+  "docs/modulos/seguridad.md",
+  "tests/seguridad/test_datos_sensibles.py",
+]
+crea = ["tests/seguridad/test_datos_sensibles.py", "features/seguridad/sensibles_internal.py", "features/seguridad/datos_sensibles.yaml", "tests/seguridad/datos_sensibles.jsonl"]
+consume = []
+arbitro = "tests/seguridad/test_datos_sensibles.py; arnés Exit Code 0"
+[limites]
+"features/seguridad/seguridad_service.py" = "Solo añadir la marca en filtrar_entrada y filtrar_transcripcion."
+"docs/modulos/seguridad.md" = "Solo la sección de datos sensibles."
+```
+Entregables: los mensajes sensibles salen marcados sin guardar la categoría.
+
+## Ola 39 — Página de privacidad, derivación y testigo
+
+### T-495 — Web pública: página de privacidad
+`¤web-huespedes`
+```toml
+id = "T-495"
+ola = 39
+fase = 9
+estado = "pendiente"
+sala = "web_huespedes"
+rol = "¤¤frontend-developer"
+requisitos = ["RF-PRIV-01"]
+depende_de = ["T-494", "T-509"]
+bloqueada_por = []
+propiedad = [
+  "features/web_huespedes/rutas.py",
+  "features/web_huespedes/web_huespedes_service.py",
+  "features/web_huespedes/templates/privacidad.html",
+  "features/web_huespedes/config_web_huespedes.yaml",
+  "tests/web_huespedes/test_privacidad.py",
+]
+crea = ["tests/web_huespedes/test_privacidad.py", "features/web_huespedes/templates/privacidad.html"]
+consume = []
+arbitro = "tests/web_huespedes/test_privacidad.py; arnés Exit Code 0"
+[limites]
+"features/web_huespedes/rutas.py" = "Solo la ruta /privacidad."
+"features/web_huespedes/web_huespedes_service.py" = "Solo aviso_publico."
+"features/web_huespedes/config_web_huespedes.yaml" = "Solo la clave privacidad."
+```
+Entregables: el enlace del aviso muestra los contenidos del art. 12.
+
+### T-497 — Pasillo central: derivación ante un dato sensible
+`¤pasillo-central`
+```toml
+id = "T-497"
+ola = 39
+fase = 9
+estado = "pendiente"
+sala = "pasillo_central"
+rol = "¤¤integration-engineer"
+requisitos = ["RF-PRIV-01", "RF-AG-05"]
+depende_de = ["T-496", "T-427", "T-509"]
+bloqueada_por = []
+propiedad = [
+  "app_core/lazo_huesped.py",
+  "docs/modulos/app_core.md",
+  "tests/app_core/test_lazo_sensibles.py",
+]
+crea = ["tests/app_core/test_lazo_sensibles.py"]
+consume = []
+arbitro = "tests/app_core/test_lazo_sensibles.py; arnés Exit Code 0"
+[limites]
+"app_core/lazo_huesped.py" = "Solo el desvío por la marca."
+"docs/modulos/app_core.md" = "Solo la sección del desvío."
+```
+Entregables: un mensaje marcado va a una persona y no al modelo.
+
+### T-514 — Seguridad: testigo de ID_USUARIO_KEY
+`¤seguridad-canal`
+```toml
+id = "T-514"
+ola = 39
+fase = 9
+estado = "pendiente"
+sala = "seguridad"
+rol = "¤¤security-engineer"
+requisitos = ["RF-SEC-05"]
+depende_de = ["T-493", "T-496"]
+bloqueada_por = []
+propiedad = [
+  "features/seguridad/testigo_clave_internal.py",
+  "features/seguridad/seguridad_service.py",
+  "features/seguridad/persistencia_internal.py",
+  "docs/modulos/seguridad.md",
+  "tests/seguridad/test_testigo_clave.py",
+]
+crea = ["tests/seguridad/test_testigo_clave.py", "features/seguridad/testigo_clave_internal.py"]
+consume = []
+arbitro = "tests/seguridad/test_testigo_clave.py; arnés Exit Code 0"
+[limites]
+"features/seguridad/seguridad_service.py" = "Solo la comprobación al arrancar."
+"features/seguridad/persistencia_internal.py" = "Solo la tabla local y las consultas del testigo."
+"docs/modulos/seguridad.md" = "Solo la sección del testigo."
+```
+Entregables: una clave equivocada impide arrancar.
+
+## Ola 40 — Aviso ampliado
+
+### T-498 — Seguridad: el aviso declara datos sensibles y retención del proveedor
+`¤seguridad-canal`
+```toml
+id = "T-498"
+ola = 40
+fase = 9
+estado = "pendiente"
+sala = "seguridad"
+rol = "¤¤security-engineer"
+requisitos = ["RF-PRIV-01"]
+depende_de = ["T-422", "T-476", "T-497"]
+bloqueada_por = []
+propiedad = [
+  "features/seguridad/consentimiento_internal.py",
+  "docs/modulos/seguridad.md",
+  "tests/seguridad/test_consentimiento.py",
+  "tests/integracion/test_fase5.py",
+  "tests/seguridad/test_identidad.py",
+  "tests/seguridad/test_aviso_primer_mensaje.py",
+  "tests/seguridad/test_t476_aviso_audio.py",
+  "tests/seguridad/test_aviso_sensibles.py",
+]
+crea = ["tests/seguridad/test_aviso_sensibles.py"]
+consume = []
+arbitro = "tests/seguridad/test_aviso_sensibles.py; arnés Exit Code 0"
+[limites]
+"features/seguridad/consentimiento_internal.py" = "Solo el texto y la versión del aviso."
+"docs/modulos/seguridad.md" = "Solo la sección del aviso."
+"tests/seguridad/test_consentimiento.py" = "Solo las aserciones sobre la versión del aviso."
+"tests/integracion/test_fase5.py" = "Solo las aserciones sobre la versión del aviso."
+"tests/seguridad/test_identidad.py" = "Solo las aserciones sobre la versión del aviso."
+"tests/seguridad/test_aviso_primer_mensaje.py" = "Solo el literal y la versión del aviso."
+"tests/seguridad/test_t476_aviso_audio.py" = "Solo el literal y la versión del aviso."
+```
+Entregables: aviso versión 2.2 con las frases aprobadas.
 
 ---
 

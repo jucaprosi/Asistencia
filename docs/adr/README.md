@@ -18,7 +18,7 @@ Cada decisión duradera se registra aquí. Un ADR nace en estado **Propuesto**; 
 | [ADR-0009](ADR-0009-registro-comisiones.md) | Sistema de registro de comisiones (propio vs CRM) | **Propuesto** `[DECISIÓN PENDIENTE]` | `¤comisiones` | Tablero (fase 7) |
 | [ADR-0010](ADR-0010-inbox-proveedor.md) | ¿Inbox del proveedor o inbox completo de huéspedes en el panel operativo? (reformulado por ADR-0013) | **Aceptado** (2026-11-03) | `¤panel-operativo` | — (fase 8 / T-701 pendiente) |
 | [ADR-0011](ADR-0011-mcp-comunidad.md) | Verificación de MCP de comunidad antes de usarlos | **Propuesto** `[DECISIÓN PENDIENTE]` | `¤pms-conector` `¤crm-conector` | Implementaciones internas |
-| [ADR-0012](ADR-0012-residencia-datos.md) | Residencia de datos en Ecuador | **Aceptado en lo funcional** (2026-11-23); pendientes legales | `¤infra-hibrida` | Fase 2 (datos reales) |
+| [ADR-0012](ADR-0012-residencia-datos.md) | Residencia de datos en Ecuador | **Aceptado** (2026-12-02, Enmienda 1); tráfico real sujeto a condiciones | `¤infra-hibrida` | Fase 2 (datos reales) |
 | [ADR-0013](ADR-0013-panel-operativo-propio.md) | Panel operativo propio: frontend del equipo (ventas, comisiones, Jarvis, handoff, administración) | Aceptado (2026-10-30) | `¤panel-operativo` | — (habilita RF-PAN en fases 4–7) |
 | [ADR-0014](ADR-0014-decisiones-especificacion-sdd.md) | Decisiones de la especificación 0.2 para Spec-Driven Development | **Propuesto** | `¤spec-glamping` | Congelar la especificación 1.0 |
 | [ADR-0015](ADR-0015-referentes-de-interfaz.md) | Qué se toma de los referentes de interfaz | Aceptado (2026-10-30) | `¤frontend-glamping` | — |
