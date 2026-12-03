@@ -29,9 +29,9 @@
 | `INV_COMISION_PROPIA` | Un vendedor solo recibe datos de su propia comisión. | `¤arm-jarvis` | `¤¦arm-jarvis` | `arm_jarvis` | `tests/arm_jarvis/test_consulta_comision.py`. | Fase 6 |
 | `INV_TICKET_UNICO` | La numeración `V-AAAA-NNNN` e `I-AAAA-NNNN` es secuencial por año, sin huecos ni duplicados bajo concurrencia. | `¤arm-jarvis` `¤operaciones-incidencias` | `¤¦arm-jarvis` | `arm_jarvis`, `operaciones`/`pms_conector` | `tests/arm_jarvis/test_ticket.py` (prueba concurrente). | Fase 6 |
 | `INV_TRAZA_POR_MENSAJE` | El 100 % de los mensajes entrantes generan una traza con *spans* por sala. | `¤observabilidad` | `¤¦observabilidad` | `observabilidad` | `tests/observabilidad/test_trazas.py`. | Fase 1 |
-| `INV_RED_AISLADA` | `agent-net` no alcanza ningún puerto de los servicios contables; el stack beta no alcanza el MCP existente. | `¤infra-hibrida` | `¤¦infra-hibrida` | infraestructura | Prueba de conexión negativa en el arnés de despliegue. | Fase 5 |
+| `INV_RED_AISLADA` | El servicio no tiene ruta de red hacia los servicios contables (ADR-0026). | `¤infra-hibrida` | `¤¦infra-hibrida` | infraestructura | `tests/test_manifiestos_red.py` (T-487), la guarda local de compose y la evidencia de `gcloud` en la comprobación en la nube. | Fase 5 |
 | `INV_SIN_SECRETOS_EN_REPO` | 0 secretos en el repositorio. | `¤infra-hibrida` | `¤¦infra-hibrida` | infraestructura | `scripts/verificar_secretos.py` en el arnés y en la CI. | Fase 0 |
-| `INV_MISMO_COMPOSE` | Beta y producción se levantan con el mismo `compose.yaml`; la diferencia es solo `compose.production.yaml` y `.env`. | `¤infra-hibrida` | `¤¦infra-hibrida` | infraestructura | `docker compose -f compose.yaml -f compose.production.yaml config` en CI. | Fase 0 |
+| `INV_MISMO_COMPOSE` | Beta y producción usan la misma imagen y los mismos manifiestos; compose queda para desarrollo local (ADR-0026). | `¤infra-hibrida` | `¤¦infra-hibrida` | infraestructura | `tests/test_manifiestos_red.py` (T-487). | Fase 0 |
 | `INV_INTERFAZ_PURIFICADA` | Ningún texto de cara a huésped, vendedor o equipo contiene `¤`, `¦`, `¤¬` ni `¤¤`. | `¤canal-whatsapp` `¤arm-jarvis` | `¤¦interfaz` | todas las que emiten texto | `tests/test_interfaz_purificada.py` sobre plantillas, mensajes de prueba y exportaciones. | Fase 1 |
 | `INV_SALA_CONFORME` | Cada `features/<sala>/` tiene `<sala>_service.py` y `config_<sala>.yaml`; `app_core/` solo importa compuertas. | `¤arquitectura-salas` | `¤¦adpa` | pasillo central | `tests/test_estructura_adpa.py` + `adpa_linter`. | Fase 0 |
 | `INV_PANEL_POR_ROL` | El BFF del panel rechaza con 403 toda acción fuera de la allowlist del rol aunque la UI la muestre; un gestor nunca obtiene datos de otra zona. | `¤panel-operativo` `¤seguridad-canal` | `¤¦panel-operativo` | `panel_operativo`, `seguridad` | `tests/panel_operativo/test_bff_*.py` (cada endpoint con cada rol). | Fase 4 |
@@ -86,9 +86,9 @@ Cada invariante activa se expresa como predicado booleano. El mecanismo no es un
 | `INV_COMISION_PROPIA` | `respuesta(q, r) ⇒ vendedor(datos) = vendedor(r)` | `vendedor_id` inyectado por el servidor. |
 | `INV_TICKET_UNICO` | `∀ año : tickets(año) = {1, …, n}` sin repetidos | `UPDATE ... SET ultimo = ultimo + 1 ... RETURNING ultimo` en la misma transacción del `INSERT`; un `ROLLBACK` no deja huecos. Prohibidas las `SEQUENCE`. |
 | `INV_TRAZA_POR_MENSAJE` | `∀ m ∈ entrantes : ∃ traza(m)` | La traza nace al reclamar el evento. |
-| `INV_RED_AISLADA` | `¬alcanza(agent-net, servicios_contables)` | Prueba de conexión negativa. |
+| `INV_RED_AISLADA` | `¬alcanza(servicio, servicios_contables)` | Prueba estática de manifiestos y evidencia de `gcloud`. |
 | `INV_SIN_SECRETOS_EN_REPO` | `∣hallazgos(escaner)∣ = 0` | `scripts/verificar_secretos.py`. |
-| `INV_MISMO_COMPOSE` | `stack(beta) = compose.yaml`; `stack(prod) = compose.yaml + compose.production.yaml` | `docker compose config` en la CI. |
+| `INV_MISMO_COMPOSE` | `imagen(beta) = imagen(prod)` y `manifiesto(beta) = manifiesto(prod)` | Prueba estática de manifiestos. |
 | `INV_INTERFAZ_PURIFICADA` | `∀ t ∈ textos_de_usuario : t ∩ {¤, ¦} = ∅` | Prueba sobre plantillas, mensajes y build. |
 | `INV_SALA_CONFORME` | `∀ s ∈ salas : ∃ compuerta(s) ∧ ∃ config(s)` | `tests/test_estructura_adpa.py`. |
 | `INV_PANEL_POR_ROL` | `ejecutada(accion, sesion) ⇒ accion ∈ allowlist(rol) ∧ zona(dato) ∈ zonas(sesion)` | Autorización en el BFF por endpoint. |

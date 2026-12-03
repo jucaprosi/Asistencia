@@ -79,10 +79,15 @@
 | **Ola 25** | `T-429` (`arm_jarvis`) · `T-430` (pasillo) · `T-454` (`panel_operativo`) · `T-455` (`observabilidad`) | Seguridad en el ARM; arranque productivo; alta de vendedores; transporte de alertas |
 | **Ola 26** | `T-441` (`infraestructura`) · `T-442` (pasillo) · `T-444` (`panel_operativo`) · `T-452` (`infraestructura`) | Manifiestos completos; producción sin dobles; Web Push; alertas sin sondeo por minuto |
 | **Ola 27** | `T-443` (pasillo) · `T-457` (`panel_operativo`) · `T-459` (`observabilidad`) · `T-460` (`crm_conector`) | Tareas programadas; «CRM no conectado»; métricas con muestra; CRM sin envíos fingidos |
-| **Ola 28** | `T-448` (pasillo) · `T-445` (`conocimiento`, bloqueada) · `T-446` (`canal_whatsapp`) · `T-458` (`panel_operativo`) | Arranque del panel en producción; salud sin cifras fijas; embeddings por decidir; medios en Cloud Storage |
+| **Ola 28** | `T-448` (pasillo) · `T-446` (`canal_whatsapp`) · `T-458` (`panel_operativo`) | Arranque del panel en producción; salud sin cifras fijas; medios en Cloud Storage |
 | **Ola 29** | `T-461` (`panel_operativo`) · `T-463` (`seguridad`) · `T-469` (pasillo) | Identificadores de usuario sin la terminación; token del remitente con clave; retención de medios |
-| **Ola 30** | `T-464` (`panel_operativo`) · `T-466` (`arm_jarvis`) · `T-473` (pasillo, bloqueada) · `T-474` (`seguridad`) | Token del anfitrión; el ARM reconoce al vendedor tras el cambio; plazos de medios; identificadores sin escritura |
-| **Ola 31** | `T-475` (`panel_operativo`) | Borrado a pedido del titular |
+| **Ola 30** | `T-464` (`panel_operativo`) · `T-466` (`arm_jarvis`) · `T-473` (pasillo) · `T-474` (`seguridad`) | Token del anfitrión; el ARM reconoce al vendedor tras el cambio; plazos de medios; identificadores sin escritura |
+| **Ola 31** | `T-475` (`panel_operativo`) · `T-487` (`infraestructura`) · `T-489` (`canal_whatsapp`) · `T-490` (`observabilidad`) | Borrado a pedido; red de Cloud Run; retención de eventos y de trazas |
+| **Ola 32** | `T-476` (`seguridad`) · `T-477` (`agente`) · `T-478` (`canal_whatsapp`) · `T-479` (`pms_conector`) | Aviso con la voz; borrado de memoria, canal y reservas |
+| **Ola 33** | `T-480` (`arm_jarvis`) · `T-482` (`seguridad`) · `T-484` (`inferencia`) | Ventas con identidad tributaria; bóveda; embeddings de Vertex |
+| **Ola 34** | `T-481` (`crm_conector`) · `T-486` (`seguridad`) · `T-491` (pasillo) | Datos locales del CRM; detección sin escritura; retención programada |
+| **Ola 35** | `T-483` (`panel_operativo`) · `T-445` (`conocimiento`) · `T-493` (`seguridad`) | Borrado en todas las salas; embeddings y audiencia; numero_hash con clave |
+| **Ola 36** | `T-485` (pasillo) · `T-488` (`infraestructura`) · `T-492` (`infraestructura`) | Embeddings en producción; retirada del compose de producción; rotación de copias |
 
 Estados: `pendiente` → `boceto` → `sellada` · `bloqueada`.
 
@@ -868,7 +873,7 @@ entorno_arbitro = "carga_sintetica_local"
 fecha_arbitro = "2026-11-03"
 comando_arbitro = "pytest tests/integracion/carga/"
 ```
-Entregables: suite de carga en `tests/integracion/carga/`, medida contra Cloud Run y Cloud SQL; pipeline en `.github/workflows/ci.yml`; la prueba de conexión negativa desde `agent-net` queda como guarda local de compose; alertas conectadas al canal del administrador. **Estado:** Pendiente de la prueba de carga contra Cloud Run y Cloud SQL (validada en simulación local). El sondeo programado de `/health` pasa a `T-452`.
+Entregables: suite de carga en `tests/integracion/carga/`, medida contra Cloud Run y Cloud SQL; pipeline en `.github/workflows/ci.yml`; la prueba de conexión negativa desde `agent-net` queda como guarda local de compose; alertas conectadas al canal del administrador. **Estado:** Pendiente de la prueba de carga contra Cloud Run y Cloud SQL (validada en simulación local). El sondeo programado de `/health` pasa a `T-452`. Criterio añadido por ADR-0026: evidencia de `gcloud` de que Cloud SQL no tiene IP pública y de que la conexión a un destino contable falla.
 
 ---
 
@@ -928,14 +933,14 @@ rol = "¤¤devops-engineer"
 requisitos = ["RNF-14", "RNF-15", "INV_RED_AISLADA", "INV_MISMO_COMPOSE", "S-08"]
 depende_de = ["T-601", "T-602", "T-603", "T-604", "T-410"]
 bloqueada_por = ["S-08"]
-propiedad = ["compose.production.yaml", "infra/backups/README.md", "infra/backups/backup.sh", "infra/backups/restaurar.sh", "tests/integracion/test_aislamiento_produccion.py"]
+propiedad = ["infra/backups/README.md", "infra/backups/backup.sh", "infra/backups/restaurar.sh", "tests/integracion/test_aislamiento_produccion.py"]
 consume = ["todas las compuertas"]
 arbitro = "respaldo automático de Cloud SQL activo y una restauración documentada en infra/backups/README.md; tests/integracion/test_aislamiento_produccion.py; arnés Exit Code 0"
 entorno_arbitro = "compose_local"
 fecha_arbitro = "2026-11-03"
 comando_arbitro = "pytest tests/integracion/test_aislamiento_produccion.py"
 ```
-Entregables: respaldo automático de Cloud SQL, restauración documentada en `infra/backups/README.md` y prueba de aislamiento de la red contable en `tests/integracion/test_aislamiento_produccion.py`. **Estado:** Pendiente de despliegue productivo en Google Cloud (ADR-0019, ADR-0021); validada en compose local.
+Entregables: respaldo automático de Cloud SQL, restauración documentada en `infra/backups/README.md` y prueba de aislamiento de la red contable en `tests/integracion/test_aislamiento_produccion.py`. **Estado:** Pendiente de despliegue productivo en Google Cloud (ADR-0019, ADR-0021); validada en compose local. Criterio añadido por ADR-0026: evidencia de `gcloud` de que Cloud SQL no tiene IP pública y de que la conexión a un destino contable falla. Criterio de D4: evidencia de que las copias y los registros de transacciones de Cloud SQL se retienen como máximo 7 días.
 
 ### T-810 — HTTPS de Cloud Run para la terminal móvil: cabeceras no-store y claves VAPID en Secret Manager
 `¤infra-hibrida`
@@ -2089,7 +2094,7 @@ sala = "inferencia"
 rol = "¤¤integration-engineer"
 requisitos = ["RF-GW-05 (medios: recibe audio)", "RF-PRIV-01", "RF-PRIV-02"]
 depende_de = ["T-409"]
-bloqueada_por = ["respuesta del abogado sobre la voz (la Enmienda 4 del ADR-0021 ya está aceptada)"]
+bloqueada_por = []
 propiedad = [
   "features/inferencia/inferencia_service.py",
   "features/inferencia/tipos.py",
@@ -2107,7 +2112,7 @@ arbitro = "tests/inferencia/test_transcripcion_audio.py; tests/inferencia; tests
 "features/inferencia/config_inferencia.yaml" = "Solo la clave audio."
 "docs/modulos/inferencia.md" = "Archivo nuevo, solo la sección de la transcripción."
 ```
-Entregables: `InferenciaService.transcribir` convierte un audio en texto con Gemini en Vertex, con la falla cerrada, la lista blanca, el tope diario, el plazo y el único reintento de `generar`. El audio se procesa y se descarta: ninguna parte de la sala lo conserva. El `bloqueada_por` es informativo: el código se construye y se sella con pruebas; lo que sigue bloqueado es el tráfico real con audio.
+Entregables: `InferenciaService.transcribir` convierte un audio en texto con Gemini en Vertex, con la falla cerrada, la lista blanca, el tope diario, el plazo y el único reintento de `generar`. El audio se procesa y se descarta: ninguna parte de la sala lo conserva. La voz se rige por la LOPDP (ADR-0021, Enmienda 5). El tráfico real con audio se enciende solo con las condiciones de esa enmienda cumplidas.
 
 ### T-426 — Canal WhatsApp: `CanalWhatsappService.con_audio`, el audio se entrega a una función y se elimina siempre
 `¤canal-whatsapp`
@@ -2323,7 +2328,7 @@ sala = "pasillo_central"
 rol = "¤¤integration-engineer"
 requisitos = ["RF-GW-05 (medios: recibe audio)", "RF-PRIV-01"]
 depende_de = ["T-509", "T-425", "T-426", "T-432", "T-433"]
-bloqueada_por = ["respuesta del abogado sobre la voz (la Enmienda 4 del ADR-0021 ya está aceptada)"]
+bloqueada_por = []
 propiedad = [
   "app_core/lazo_huesped.py",
   "app_core/contenedor.py",
@@ -2343,7 +2348,7 @@ arbitro = "tests/app_core/test_lazo_audio.py; tests/app_core; tests/canal_whatsa
 "infra/gcp/cloudrun.yaml" = "Solo la variable AUDIO_TRANSCRIPCION en env, sin secretKeyRef."
 "docs/modulos/app_core.md" = "Solo la sección del audio en el lazo del huésped."
 ```
-Entregables: `LazoHuesped` transcribe el audio del huésped después del aviso, filtra y tokeniza la transcripción y la atiende como un mensaje normal. Ningún paso guarda el audio. Un audio con texto también se transcribe y el agente recibe el texto y la transcripción. Si la transcripción falla, el huésped recibe la petición de explicarse (T-509), o solo se atiende su texto si lo trae. Cada audio cuenta una vez en el límite de tasa y, si el límite lo corta, recibe como mucho una petición de explicación por minuto. Nace apagado con `AUDIO_TRANSCRIPCION=0`. El `bloqueada_por` es informativo: lo que sigue bloqueado es el tráfico real con audio.
+Entregables: `LazoHuesped` transcribe el audio del huésped después del aviso, filtra y tokeniza la transcripción y la atiende como un mensaje normal. Ningún paso guarda el audio. Un audio con texto también se transcribe y el agente recibe el texto y la transcripción. Si la transcripción falla, el huésped recibe la petición de explicarse (T-509), o solo se atiende su texto si lo trae. Cada audio cuenta una vez en el límite de tasa y, si el límite lo corta, recibe como mucho una petición de explicación por minuto. Nace apagado con `AUDIO_TRANSCRIPCION=0`. `AUDIO_TRANSCRIPCION` sigue en `0` hasta cumplir las condiciones de la Enmienda 5 del ADR-0021.
 
 ### T-431 — Observabilidad: las evaluaciones de ventas pasan una seguridad real al ARM
 `¤arm-jarvis`
@@ -2589,7 +2594,7 @@ arbitro = "tests/test_manifiestos_variables.py; arnés Exit Code 0"
 "infra/gcp/cloudrun.yaml" = "Solo entradas nuevas en env."
 "infra/gcp/cloudbuild.yaml" = "Solo las banderas --update-env-vars y --update-secrets y substitutions."
 ".env.example" = "Solo el renombrado de VAPID_SUBJECT a VAPID_CLAIMS_SUB y la entrada ID_USUARIO_KEY sin valor."
-"compose.production.yaml" = "Solo las claves services.app.environment, services.worker.environment y services.mcp-tools.environment, que esta ficha crea."
+"compose.production.yaml" = "Solo el comentario de cabecera que lo marca obsoleto."
 ```
 Entregables: manifiestos completos y prueba que los cruza con el código.
 
@@ -2700,7 +2705,6 @@ propiedad = [
   "infra/gcp/scheduler.yaml",
   "infra/gcp/cloudrun.yaml",
   "infra/gcp/cloudbuild.yaml",
-  "compose.production.yaml",
   "docs/modulos/app_core.md",
   "tests/app_core/test_tareas_http.py",
 ]
@@ -2714,7 +2718,6 @@ arbitro = "tests/app_core/test_tareas_http.py; arnés Exit Code 0"
 "app_core/config_app.yaml" = "Solo la entrada de la tarea de cierre."
 "infra/gcp/cloudrun.yaml" = "Solo TAREAS_AUDIENCIA y TAREAS_CUENTA_SERVICIO."
 "infra/gcp/cloudbuild.yaml" = "Solo TAREAS_AUDIENCIA y TAREAS_CUENTA_SERVICIO."
-"compose.production.yaml" = "Solo añadir TAREAS_AUDIENCIA y TAREAS_CUENTA_SERVICIO a las listas environment de services.app, services.worker y services.mcp-tools que creó T-441."
 "docs/modulos/app_core.md" = "Solo la sección de las tareas programadas."
 ```
 Entregables: tareas por HTTP autenticado, aviso de período listo y alertas cableadas.
@@ -2843,30 +2846,6 @@ arbitro = "tests/app_core/test_sal_panel_en_produccion.py; arnés Exit Code 0"
 ```
 Entregables: secreto de sesión y claves VAPID obligatorios; anfitriones inyectados.
 
-### T-445 — Conocimiento: embeddings reales
-`¤conocimiento-rag`
-```toml
-id = "T-445"
-ola = 28
-fase = 9
-estado = "pendiente"
-sala = "conocimiento"
-rol = "¤¤machine-learning-engineer"
-requisitos = ["RF-RAG-03"]
-depende_de = []
-bloqueada_por = ["ADR-0024"]
-propiedad = [
-  "features/conocimiento/embeddings_internal.py",
-  "features/conocimiento/conocimiento_service.py",
-  "scripts/seed_knowledge.py",
-  "tests/conocimiento/test_embeddings_reales.py",
-]
-crea = ["tests/conocimiento/test_embeddings_reales.py"]
-consume = []
-arbitro = "tests/conocimiento/test_embeddings_reales.py; arnés Exit Code 0"
-```
-Entregables: bloqueada hasta que el propietario decida el ADR-0024; sin especificación todavía.
-
 ### T-446 — Canal WhatsApp: medios en Cloud Storage y purga según ADR-0025
 `¤canal-whatsapp`
 ```toml
@@ -2893,7 +2872,7 @@ consume = []
 arbitro = "tests/canal_whatsapp/test_almacen_medios.py; arnés Exit Code 0"
 [limites]
 "features/canal_whatsapp/medios_internal.py" = "Solo el almacén y el expira_en y la ubicación de lo guardado."
-"features/canal_whatsapp/persistencia_internal.py" = "Solo la consulta de medios con su remitente."
+"features/canal_whatsapp/persistencia_internal.py" = "Solo la consulta de medios con su remitente y la fecha del último mensaje de la conversación."
 "features/canal_whatsapp/canal_whatsapp_service.py" = "Solo la elección del almacén, purgar_medios y borrar_medios_de."
 "features/canal_whatsapp/config_canal_whatsapp.yaml" = "Solo medios.bucket."
 "docs/modulos/canal_whatsapp.md" = "Solo la sección nueva de esta ficha."
@@ -3118,7 +3097,7 @@ sala = "pasillo_central"
 rol = "¤¤devops-engineer"
 requisitos = ["RF-PRIV-03"]
 depende_de = ["T-469", "T-470", "T-472"]
-bloqueada_por = ["decisión del propietario: qué plazo tienen los medios de huéspedes cuya reserva no creó el asistente"]
+bloqueada_por = []
 propiedad = [
   "app_core/worker.py",
   "docs/modulos/app_core.md",
@@ -3168,6 +3147,603 @@ arbitro = "tests/panel_operativo/test_t475_borrado_titular.py; arnés Exit Code 
 "docs/modulos/panel_operativo.md" = "Solo la sección nueva de esta ficha."
 ```
 Entregables: el administrador borra a pedido, con el plazo de 15 días a la vista. Requisito antes de producción.
+
+### T-487 — Infraestructura: ingress, conector de VPC y manifiestos únicos
+`¤infra-hibrida`
+```toml
+id = "T-487"
+ola = 31
+fase = 9
+estado = "pendiente"
+sala = "infraestructura"
+rol = "¤¤devops-engineer"
+requisitos = ["RNF-10", "RNF-14", "INV_RED_AISLADA", "INV_MISMO_COMPOSE"]
+depende_de = ["T-441", "T-443"]
+bloqueada_por = []
+propiedad = [
+  "infra/gcp/cloudrun.yaml",
+  "infra/gcp/cloudbuild.yaml",
+  "infra/gcp/README.md",
+  "tests/test_manifiestos_red.py",
+]
+crea = ["tests/test_manifiestos_red.py"]
+consume = []
+arbitro = "tests/test_manifiestos_red.py; arnés Exit Code 0"
+[limites]
+"infra/gcp/cloudrun.yaml" = "Solo las anotaciones de ingress y de red."
+"infra/gcp/cloudbuild.yaml" = "Solo las banderas de ingress y de red, el Job migrar, la retirada del paso de migración desde Cloud Build y sus sustituciones."
+"infra/gcp/README.md" = "Solo la sección de red."
+```
+Entregables: conector de VPC, ingress y migraciones por el Job migrar, declarados y comprobados.
+
+### T-489 — Canal WhatsApp: los eventos entrantes se borran a los 7 días
+`¤canal-whatsapp`
+```toml
+id = "T-489"
+ola = 31
+fase = 9
+estado = "pendiente"
+sala = "canal_whatsapp"
+rol = "¤¤backend-developer"
+requisitos = ["RF-PRIV-03"]
+depende_de = ["T-446"]
+bloqueada_por = []
+propiedad = [
+  "features/canal_whatsapp/canal_whatsapp_service.py",
+  "features/canal_whatsapp/persistencia_internal.py",
+  "features/canal_whatsapp/config_canal_whatsapp.yaml",
+  "docs/modulos/canal_whatsapp.md",
+  "tests/canal_whatsapp/test_t489_retencion_eventos.py",
+]
+crea = ["tests/canal_whatsapp/test_t489_retencion_eventos.py"]
+consume = []
+arbitro = "tests/canal_whatsapp/test_t489_retencion_eventos.py; arnés Exit Code 0"
+[limites]
+"features/canal_whatsapp/canal_whatsapp_service.py" = "Solo purgar_eventos."
+"features/canal_whatsapp/persistencia_internal.py" = "Solo el borrado de eventos por antigüedad."
+"features/canal_whatsapp/config_canal_whatsapp.yaml" = "Solo retencion.eventos_dias."
+"docs/modulos/canal_whatsapp.md" = "Solo la sección nueva de esta ficha."
+```
+Entregables: purgar_eventos en la compuerta del canal.
+
+### T-490 — Observabilidad: las trazas se borran a los 90 días
+`¤observabilidad`
+```toml
+id = "T-490"
+ola = 31
+fase = 9
+estado = "pendiente"
+sala = "observabilidad"
+rol = "¤¤backend-developer"
+requisitos = ["RF-PRIV-03"]
+depende_de = ["T-459"]
+bloqueada_por = []
+propiedad = [
+  "features/observabilidad/observabilidad_service.py",
+  "features/observabilidad/trazas_internal.py",
+  "docs/modulos/observabilidad.md",
+  "tests/observabilidad/test_t490_retencion_trazas.py",
+]
+crea = ["tests/observabilidad/test_t490_retencion_trazas.py"]
+consume = []
+arbitro = "tests/observabilidad/test_t490_retencion_trazas.py; arnés Exit Code 0"
+[limites]
+"features/observabilidad/observabilidad_service.py" = "Solo purgar_trazas."
+"features/observabilidad/trazas_internal.py" = "Solo el borrado de trazas y tramos por antigüedad."
+"docs/modulos/observabilidad.md" = "Solo la sección nueva de esta ficha."
+```
+Entregables: purgar_trazas en la compuerta de observabilidad.
+
+## Ola 32 — Aviso con la voz y borrado en las salas
+
+### T-476 — Seguridad: el aviso de privacidad informa la transcripción del audio
+`¤seguridad-canal`
+```toml
+id = "T-476"
+ola = 32
+fase = 9
+estado = "pendiente"
+sala = "seguridad"
+rol = "¤¤security-engineer"
+requisitos = ["RF-PRIV-01"]
+depende_de = ["T-422", "T-474"]
+bloqueada_por = []
+propiedad = [
+  "features/seguridad/consentimiento_internal.py",
+  "docs/modulos/seguridad.md",
+  "tests/seguridad/test_consentimiento.py",
+  "tests/integracion/test_fase5.py",
+  "tests/seguridad/test_identidad.py",
+  "tests/seguridad/test_aviso_primer_mensaje.py",
+  "tests/seguridad/test_t476_aviso_audio.py",
+]
+crea = ["tests/seguridad/test_t476_aviso_audio.py"]
+consume = []
+arbitro = "tests/seguridad/test_t476_aviso_audio.py; arnés Exit Code 0"
+[limites]
+"features/seguridad/consentimiento_internal.py" = "Solo el texto y la versión del aviso."
+"docs/modulos/seguridad.md" = "Solo la sección del aviso."
+"tests/seguridad/test_consentimiento.py" = "Solo las aserciones sobre la versión del aviso."
+"tests/integracion/test_fase5.py" = "Solo las aserciones sobre la versión del aviso."
+"tests/seguridad/test_identidad.py" = "Solo las aserciones sobre la versión del aviso."
+"tests/seguridad/test_aviso_primer_mensaje.py" = "Solo el literal y la versión del aviso."
+```
+Entregables: el aviso versión 2.1 dice que el audio se convierte en texto, cuánto se conserva y que la voz no identifica.
+
+### T-477 — Agente: borrar la memoria de conversación de un titular
+`¤agente-conversacional`
+```toml
+id = "T-477"
+ola = 32
+fase = 9
+estado = "pendiente"
+sala = "agente"
+rol = "¤¤backend-developer"
+requisitos = ["RF-PRIV-04"]
+depende_de = ["T-475"]
+bloqueada_por = []
+propiedad = [
+  "features/agente/agente_service.py",
+  "features/agente/memoria_internal.py",
+  "docs/modulos/agente.md",
+  "tests/agente/test_t477_borrado_titular.py",
+]
+crea = ["tests/agente/test_t477_borrado_titular.py"]
+consume = []
+arbitro = "tests/agente/test_t477_borrado_titular.py; arnés Exit Code 0"
+[limites]
+"features/agente/agente_service.py" = "Solo borrar_datos_de."
+"features/agente/memoria_internal.py" = "Solo borrar_de_titular."
+"docs/modulos/agente.md" = "Solo la sección nueva de esta ficha."
+```
+Entregables: se eliminan las conversaciones y los mensajes del remitente.
+
+### T-478 — Canal WhatsApp: borrar metadatos y eventos de un titular
+`¤canal-whatsapp`
+```toml
+id = "T-478"
+ola = 32
+fase = 9
+estado = "pendiente"
+sala = "canal_whatsapp"
+rol = "¤¤backend-developer"
+requisitos = ["RF-PRIV-04"]
+depende_de = ["T-446", "T-475", "T-489"]
+bloqueada_por = []
+propiedad = [
+  "features/canal_whatsapp/canal_whatsapp_service.py",
+  "features/canal_whatsapp/persistencia_internal.py",
+  "docs/modulos/canal_whatsapp.md",
+  "tests/canal_whatsapp/test_t478_borrado_titular.py",
+]
+crea = ["tests/canal_whatsapp/test_t478_borrado_titular.py"]
+consume = ["seguridad_service"]
+arbitro = "tests/canal_whatsapp/test_t478_borrado_titular.py; arnés Exit Code 0"
+[limites]
+"features/canal_whatsapp/canal_whatsapp_service.py" = "Solo borrar_datos_de."
+"features/canal_whatsapp/persistencia_internal.py" = "Solo las consultas y borrados de este pedido."
+"docs/modulos/canal_whatsapp.md" = "Solo la sección nueva de esta ficha."
+```
+Entregables: se eliminan los medios, los metadatos de mensajes y los eventos entrantes del remitente.
+
+### T-479 — PMS: anonimizar las reservas enlazadas a un titular
+`¤pms-conector`
+```toml
+id = "T-479"
+ola = 32
+fase = 9
+estado = "pendiente"
+sala = "pms_conector"
+rol = "¤¤backend-developer"
+requisitos = ["RF-PRIV-04"]
+depende_de = ["T-470", "T-475"]
+bloqueada_por = []
+propiedad = [
+  "features/pms_conector/pms_conector_service.py",
+  "features/pms_conector/persistencia_internal.py",
+  "docs/modulos/pms_conector.md",
+  "tests/pms_conector/test_t479_anonimizar_titular.py",
+]
+crea = ["tests/pms_conector/test_t479_anonimizar_titular.py"]
+consume = []
+arbitro = "tests/pms_conector/test_t479_anonimizar_titular.py; arnés Exit Code 0"
+[limites]
+"features/pms_conector/pms_conector_service.py" = "Solo anonimizar_titular, borrados_vencidos y confirmar_borrado_vencido."
+"features/pms_conector/persistencia_internal.py" = "Solo las consultas y cambios de este pedido."
+"docs/modulos/pms_conector.md" = "Solo la sección nueva de esta ficha."
+```
+Entregables: se anonimizan las reservas terminadas; las vigentes conservan solo nombre y contacto hasta 30 días después del check-out.
+
+## Ola 33 — Borrado: ventas y bóveda
+
+### T-480 — ARM: anonimizar las ventas que nombran a un titular
+`¤arm-jarvis`
+```toml
+id = "T-480"
+ola = 33
+fase = 9
+estado = "pendiente"
+sala = "arm_jarvis"
+rol = "¤¤backend-developer"
+requisitos = ["RF-PRIV-04"]
+depende_de = ["T-466", "T-475"]
+bloqueada_por = []
+propiedad = [
+  "features/arm_jarvis/arm_jarvis_service.py",
+  "features/arm_jarvis/persistencia_internal.py",
+  "features/arm_jarvis/config_arm_jarvis.yaml",
+  "docs/modulos/arm_jarvis.md",
+  "tests/arm_jarvis/test_t480_anonimizar_cliente.py",
+]
+crea = ["tests/arm_jarvis/test_t480_anonimizar_cliente.py"]
+consume = ["seguridad_service"]
+arbitro = "tests/arm_jarvis/test_t480_anonimizar_cliente.py; arnés Exit Code 0"
+[limites]
+"features/arm_jarvis/arm_jarvis_service.py" = "Solo anonimizar_cliente y anonimizar_vencidas."
+"features/arm_jarvis/config_arm_jarvis.yaml" = "Solo la clave tributario."
+"features/arm_jarvis/persistencia_internal.py" = "Solo las consultas y cambios de este pedido."
+"docs/modulos/arm_jarvis.md" = "Solo la sección nueva de esta ficha."
+```
+Entregables: las ventas conservan solo la identidad tributaria mientras dure el plazo; el resto se anonimiza.
+
+### T-482 — Seguridad: borrar la bóveda de las dos claves del titular y su ficha de huésped
+`¤seguridad-canal`
+```toml
+id = "T-482"
+ola = 33
+fase = 9
+estado = "pendiente"
+sala = "seguridad"
+rol = "¤¤security-engineer"
+requisitos = ["RF-PRIV-04"]
+depende_de = ["T-476"]
+bloqueada_por = []
+propiedad = [
+  "features/seguridad/seguridad_service.py",
+  "features/seguridad/titulares_internal.py",
+  "docs/modulos/seguridad.md",
+  "tests/seguridad/test_t482_borrado_boveda.py",
+]
+crea = ["tests/seguridad/test_t482_borrado_boveda.py"]
+consume = []
+arbitro = "tests/seguridad/test_t482_borrado_boveda.py; arnés Exit Code 0"
+[limites]
+"features/seguridad/seguridad_service.py" = "Solo borrar_datos_de."
+"features/seguridad/titulares_internal.py" = "Solo el borrado de este pedido."
+"docs/modulos/seguridad.md" = "Solo la sección nueva de esta ficha."
+```
+Entregables: no queda ningún valor descifrable del titular ni su ficha de huésped.
+
+### T-484 — Inferencia: embeddings de Vertex
+`¤inferencia`
+```toml
+id = "T-484"
+ola = 33
+fase = 9
+estado = "pendiente"
+sala = "inferencia"
+rol = "¤¤integration-engineer"
+requisitos = ["RF-RAG-03", "RF-PRIV-01"]
+depende_de = ["T-425"]
+bloqueada_por = []
+propiedad = [
+  "features/inferencia/inferencia_service.py",
+  "features/inferencia/tipos.py",
+  "features/inferencia/config_inferencia.yaml",
+  "docs/modulos/inferencia.md",
+  "tests/inferencia/test_t484_embeddings.py",
+]
+crea = ["tests/inferencia/test_t484_embeddings.py"]
+consume = []
+arbitro = "tests/inferencia/test_t484_embeddings.py; arnés Exit Code 0"
+[limites]
+"features/inferencia/inferencia_service.py" = "Solo embeber."
+"features/inferencia/tipos.py" = "Solo Vectores."
+"features/inferencia/config_inferencia.yaml" = "Solo la clave embeddings."
+"docs/modulos/inferencia.md" = "Solo la sección de embeddings."
+```
+Entregables: InferenciaService.embeber con falla cerrada y tope diario.
+
+## Ola 34 — Borrado: CRM
+
+### T-481 — CRM: borrar de la base local los datos de un titular
+`¤crm-conector`
+```toml
+id = "T-481"
+ola = 34
+fase = 9
+estado = "pendiente"
+sala = "crm_conector"
+rol = "¤¤backend-developer"
+requisitos = ["RF-PRIV-04"]
+depende_de = ["T-460", "T-480"]
+bloqueada_por = []
+propiedad = [
+  "features/crm_conector/crm_conector_service.py",
+  "features/crm_conector/persistencia_internal.py",
+  "docs/modulos/crm_conector.md",
+  "tests/crm_conector/test_t481_anonimizar_titular.py",
+]
+crea = ["tests/crm_conector/test_t481_anonimizar_titular.py"]
+consume = []
+arbitro = "tests/crm_conector/test_t481_anonimizar_titular.py; arnés Exit Code 0"
+[limites]
+"features/crm_conector/crm_conector_service.py" = "Solo anonimizar_titular."
+"features/crm_conector/persistencia_internal.py" = "Solo las consultas y cambios de este pedido."
+"docs/modulos/crm_conector.md" = "Solo la sección nueva de esta ficha."
+```
+Entregables: derivaciones y publicaciones locales quedan sin datos del titular.
+
+### T-486 — Seguridad: saber si un texto trae datos personales sin escribir nada
+`¤seguridad-canal`
+```toml
+id = "T-486"
+ola = 34
+fase = 9
+estado = "pendiente"
+sala = "seguridad"
+rol = "¤¤security-engineer"
+requisitos = ["RF-PRIV-01"]
+depende_de = ["T-428", "T-467", "T-482"]
+bloqueada_por = []
+propiedad = [
+  "features/seguridad/seguridad_service.py",
+  "features/seguridad/pii_internal.py",
+  "docs/modulos/seguridad.md",
+  "tests/seguridad/test_t486_contiene_pii.py",
+]
+crea = ["tests/seguridad/test_t486_contiene_pii.py"]
+consume = []
+arbitro = "tests/seguridad/test_t486_contiene_pii.py; arnés Exit Code 0"
+[limites]
+"features/seguridad/seguridad_service.py" = "Solo contiene_pii."
+"features/seguridad/pii_internal.py" = "Solo separar la detección sin guardado."
+"docs/modulos/seguridad.md" = "Solo la sección nueva de esta ficha."
+```
+Entregables: contiene_pii, sin efectos.
+
+### T-491 — Pasillo central: la retención programada alcanza eventos y trazas
+`¤pasillo-central`
+```toml
+id = "T-491"
+ola = 34
+fase = 9
+estado = "pendiente"
+sala = "pasillo_central"
+rol = "¤¤devops-engineer"
+requisitos = ["RF-PRIV-03"]
+depende_de = ["T-469", "T-473", "T-479", "T-480", "T-482", "T-489", "T-490"]
+bloqueada_por = []
+propiedad = [
+  "app_core/worker.py",
+  "docs/modulos/app_core.md",
+  "tests/app_core/test_purga_medios.py",
+  "tests/app_core/test_t491_retencion_eventos_trazas.py",
+]
+crea = ["tests/app_core/test_t491_retencion_eventos_trazas.py"]
+consume = ["canal_whatsapp_service", "observabilidad_service", "pms_conector_service", "arm_jarvis_service", "seguridad_service"]
+arbitro = "tests/app_core/test_t491_retencion_eventos_trazas.py; arnés Exit Code 0"
+[limites]
+"app_core/worker.py" = "Solo purgar_retencion."
+"docs/modulos/app_core.md" = "Solo la sección de la retención."
+"tests/app_core/test_purga_medios.py" = "Solo las claves del resultado y los dobles."
+```
+Entregables: la tarea programada aplica eventos, trazas y los borrados diferidos de reservas y ventas.
+
+## Ola 35 — Borrado completo desde el panel
+
+### T-483 — Panel operativo: el pedido de borrado alcanza todas las salas
+`¤panel-operativo`
+```toml
+id = "T-483"
+ola = 35
+fase = 9
+estado = "pendiente"
+sala = "panel_operativo"
+rol = "¤¤backend-developer"
+requisitos = ["RF-PRIV-04", "RF-PRIV-05"]
+depende_de = ["T-475", "T-477", "T-478", "T-479", "T-480", "T-481", "T-482"]
+bloqueada_por = []
+propiedad = [
+  "features/panel_operativo/panel_operativo_service.py",
+  "features/panel_operativo/persistencia_internal.py",
+  "features/panel_operativo/estaticos/app.js",
+  "tests/panel_operativo/dobles.py",
+  "tests/panel_operativo/test_t475_borrado_titular.py",
+  "docs/modulos/panel_operativo.md",
+  "tests/panel_operativo/test_t483_borrado_completo.py",
+]
+crea = ["tests/panel_operativo/test_t483_borrado_completo.py"]
+consume = ["seguridad_service", "canal_whatsapp_service", "agente_service", "pms_conector_service", "arm_jarvis_service", "crm_conector_service"]
+arbitro = "tests/panel_operativo/test_t483_borrado_completo.py; arnés Exit Code 0"
+[limites]
+"features/panel_operativo/panel_operativo_service.py" = "Solo atender_borrado_titular."
+"features/panel_operativo/persistencia_internal.py" = "Solo borrar notas y etiquetas de una conversación."
+"features/panel_operativo/estaticos/app.js" = "Solo los mensajes de la sección de borrado de datos."
+"tests/panel_operativo/dobles.py" = "Solo métodos nuevos en los dobles de las salas."
+"tests/panel_operativo/test_t475_borrado_titular.py" = "Solo las aserciones sobre las salas que se llaman."
+"docs/modulos/panel_operativo.md" = "Solo la sección del borrado de datos."
+```
+Entregables: el borrado a pedido recorre todas las salas, conserva solo lo que D1 y D2 ordenan y lo dice. Requisito antes de producción.
+
+### T-445 — Conocimiento: embeddings de Vertex con corpus por audiencia
+`¤conocimiento-rag`
+```toml
+id = "T-445"
+ola = 35
+fase = 9
+estado = "pendiente"
+sala = "conocimiento"
+rol = "¤¤machine-learning-engineer"
+requisitos = ["RF-RAG-03"]
+depende_de = ["T-484", "T-486"]
+bloqueada_por = []
+propiedad = [
+  "features/conocimiento/embeddings_internal.py",
+  "features/conocimiento/conocimiento_service.py",
+  "features/conocimiento/chunker_internal.py",
+  "features/conocimiento/indexador_internal.py",
+  "features/conocimiento/recuperador_internal.py",
+  "features/conocimiento/persistencia_internal.py",
+  "features/conocimiento/tipos.py",
+  "features/conocimiento/config_conocimiento.yaml",
+  "scripts/seed_knowledge.py",
+  "docs/modulos/conocimiento.md",
+  "tests/conocimiento/test_chunking.py",
+  "tests/conocimiento/test_citacion.py",
+  "tests/conocimiento/test_indexacion.py",
+  "tests/conocimiento/test_recuperacion.py",
+  "tests/integracion/test_fase3.py",
+  "tests/observabilidad/test_t416_enrutador_con_seguridad.py",
+  "tests/conocimiento/test_embeddings_reales.py",
+]
+crea = ["tests/conocimiento/test_embeddings_reales.py"]
+consume = []
+arbitro = "tests/conocimiento/test_embeddings_reales.py; arnés Exit Code 0"
+[limites]
+"features/conocimiento/embeddings_internal.py" = "Solo la elección del embebedor y la dimensión."
+"features/conocimiento/conocimiento_service.py" = "Solo los argumentos embebedor y contiene_pii y la audiencia."
+"features/conocimiento/chunker_internal.py" = "Solo la cabecera audiencia."
+"features/conocimiento/indexador_internal.py" = "Solo el vector, la audiencia y el rechazo de datos personales."
+"features/conocimiento/recuperador_internal.py" = "Solo el uso del vector guardado, la audiencia y la guarda de la consulta."
+"features/conocimiento/persistencia_internal.py" = "Solo la columna audiencia y su filtro."
+"features/conocimiento/tipos.py" = "Solo audiencia y el error de datos personales."
+"features/conocimiento/config_conocimiento.yaml" = "Solo embeddings."
+"scripts/seed_knowledge.py" = "Solo la audiencia de cada documento."
+"docs/modulos/conocimiento.md" = "Solo la sección de embeddings y audiencia."
+"tests/conocimiento/test_chunking.py" = "Solo la audiencia en las cabeceras de prueba."
+"tests/conocimiento/test_citacion.py" = "Solo la audiencia en las cabeceras de prueba."
+"tests/conocimiento/test_indexacion.py" = "Solo la audiencia en las cabeceras de prueba."
+"tests/conocimiento/test_recuperacion.py" = "Solo la audiencia en las cabeceras de prueba."
+"tests/integracion/test_fase3.py" = "Solo la audiencia en las cabeceras de prueba."
+"tests/observabilidad/test_t416_enrutador_con_seguridad.py" = "Solo la audiencia en las cabeceras de prueba."
+```
+Entregables: búsqueda semántica con Vertex, sin datos personales y sin que lo interno llegue a un huésped.
+
+### T-493 — Seguridad: todo numero_hash se calcula con clave
+`¤seguridad-canal`
+```toml
+id = "T-493"
+ola = 35
+fase = 9
+estado = "pendiente"
+sala = "seguridad"
+rol = "¤¤security-engineer"
+requisitos = ["RF-SEC-05", "RF-PRIV-04"]
+depende_de = ["T-462", "T-463", "T-474", "T-482", "T-486"]
+bloqueada_por = []
+propiedad = [
+  "features/seguridad/identificadores_internal.py",
+  "features/seguridad/numero_hash_internal.py",
+  "features/seguridad/identidad_internal.py",
+  "features/seguridad/seguridad_service.py",
+  "features/seguridad/titulares_internal.py",
+  "docs/modulos/seguridad.md",
+  "tests/seguridad/test_t493_numero_hash_con_clave.py",
+]
+crea = ["tests/seguridad/test_t493_numero_hash_con_clave.py", "features/seguridad/numero_hash_internal.py"]
+consume = []
+arbitro = "tests/seguridad/test_t493_numero_hash_con_clave.py; arnés Exit Code 0"
+[limites]
+"features/seguridad/identificadores_internal.py" = "Solo la derivación y el recálculo de numero_hash."
+"features/seguridad/identidad_internal.py" = "Solo el cálculo y el uso de numero_hash."
+"features/seguridad/seguridad_service.py" = "Solo la conversión al arrancar, la clave ausente y las entradas que reciben numero_hash o titular_hash."
+"features/seguridad/titulares_internal.py" = "Solo la búsqueda de las filas de un titular."
+"docs/modulos/seguridad.md" = "Solo la sección nueva de esta ficha."
+```
+Entregables: ninguna tabla de seguridad permite recuperar un número probando.
+
+## Ola 36 — Embeddings en producción
+
+### T-485 — Pasillo central: el conocimiento recibe el embebedor y el detector
+`¤pasillo-central`
+```toml
+id = "T-485"
+ola = 36
+fase = 9
+estado = "pendiente"
+sala = "pasillo_central"
+rol = "¤¤integration-engineer"
+requisitos = ["RF-RAG-03"]
+depende_de = ["T-445", "T-469"]
+bloqueada_por = []
+propiedad = [
+  "app_core/contenedor.py",
+  "docs/modulos/app_core.md",
+  "tests/app_core/test_t485_embeddings.py",
+]
+crea = ["tests/app_core/test_t485_embeddings.py"]
+consume = ["conocimiento_service", "inferencia_service", "seguridad_service"]
+arbitro = "tests/app_core/test_t485_embeddings.py; arnés Exit Code 0"
+[limites]
+"app_core/contenedor.py" = "Solo la construcción de ConocimientoService y el orden de InferenciaService."
+"docs/modulos/app_core.md" = "Solo la sección de embeddings."
+```
+Entregables: producción usa Vertex para el conocimiento.
+
+### T-488 — Infraestructura: retirar compose.production.yaml
+`¤infra-hibrida`
+```toml
+id = "T-488"
+ola = 36
+fase = 9
+estado = "pendiente"
+sala = "infraestructura"
+rol = "¤¤devops-engineer"
+requisitos = ["RNF-14", "INV_MISMO_COMPOSE"]
+depende_de = ["T-441", "T-443", "T-487"]
+bloqueada_por = []
+propiedad = [
+  "compose.production.yaml",
+  "compose.yaml",
+  "scripts/arnes_glamping.py",
+  "tests/test_compose.py",
+  "tests/app_core/test_mcp_compose.py",
+  "tests/integracion/test_aislamiento_produccion.py",
+  "tests/test_manifiestos_variables.py",
+  "tests/test_t488_sin_compose_de_produccion.py",
+]
+crea = ["tests/test_t488_sin_compose_de_produccion.py"]
+consume = []
+arbitro = "tests/test_t488_sin_compose_de_produccion.py; arnés Exit Code 0"
+[limites]
+"compose.production.yaml" = "Solo su eliminación."
+"compose.yaml" = "Solo el comentario de cabecera."
+"scripts/arnes_glamping.py" = "Solo validar_compose."
+"tests/test_compose.py" = "Solo la prueba de la sobrescritura de producción."
+"tests/app_core/test_mcp_compose.py" = "Solo las pruebas que leen la sobrescritura de producción."
+"tests/integracion/test_aislamiento_produccion.py" = "Solo las pruebas que leen la sobrescritura de producción."
+"tests/test_manifiestos_variables.py" = "Solo los casos de la sobrescritura de producción."
+```
+Entregables: un solo compose, el de desarrollo local.
+
+### T-492 — Infraestructura: las copias de seguridad caducan a los 7 días
+`¤infra-hibrida`
+```toml
+id = "T-492"
+ola = 36
+fase = 9
+estado = "pendiente"
+sala = "infraestructura"
+rol = "¤¤devops-engineer"
+requisitos = ["RNF-15"]
+depende_de = []
+bloqueada_por = []
+propiedad = [
+  "infra/gcp/setup_cloud_sql.sh",
+  "infra/backups/backup.sh",
+  "infra/backups/README.md",
+  "tests/test_t492_rotacion_copias.py",
+]
+crea = ["tests/test_t492_rotacion_copias.py"]
+consume = []
+arbitro = "tests/test_t492_rotacion_copias.py; arnés Exit Code 0"
+[limites]
+"infra/gcp/setup_cloud_sql.sh" = "Solo las banderas de retención de copias y de registros."
+"infra/backups/backup.sh" = "Solo la eliminación de copias vencidas."
+"infra/backups/README.md" = "Solo la rotación y la regla de restauración."
+```
+Entregables: rotación de 7 días declarada y comprobada.
 
 ---
 

@@ -29,9 +29,9 @@ Cada decisión duradera se registra aquí. Un ADR nace en estado **Propuesto**; 
 | [ADR-0020](ADR-0020-persistencia-sql-postgresql.md) | Persistencia real en PostgreSQL con sala adaptadora común | **Aceptado** (2026-11-22) | `¤persistencia-sql` | — |
 | [ADR-0021](ADR-0021-inferencia-gemini-vertex.md) | Inferencia Gemini en Vertex AI con ADC, región us, sala inferencia y falla cerrada | **Aceptado** (2026-11-23); tráfico real bloqueado por ADR-0012 | `¤inferencia` | ADR-0012 |
 | [ADR-0023](ADR-0023-migraciones-por-sala.md) | Migraciones por sala y línea base congelada | **Aceptado** (2026-11-24) | `¤persistencia-sql` | — |
-| [ADR-0024](ADR-0024-embeddings.md) | Modelo de embeddings del conocimiento | **Propuesto** `[DECISIÓN PENDIENTE]` | `¤conocimiento-rag` | T-445 |
+| [ADR-0024](ADR-0024-embeddings.md) | Modelo de embeddings del conocimiento | **Aceptado** (2026-12-02): Vertex AI, región us | `¤conocimiento-rag` | T-445 |
 | [ADR-0025](ADR-0025-almacen-medios.md) | Almacén persistente de medios | Aceptado (2026-12-02) | `¤canal-whatsapp` | — |
-| [ADR-0026](ADR-0026-red-y-despliegue-cloud-run.md) | Invariantes de red y de despliegue en Cloud Run | **Propuesto** `[DECISIÓN PENDIENTE]` | `¤infra-hibrida` | — |
+| [ADR-0026](ADR-0026-red-y-despliegue-cloud-run.md) | Invariantes de red y de despliegue en Cloud Run | **Aceptado** (2026-12-02): un servicio público, Cloud SQL con IP privada | `¤infra-hibrida` | T-487 |
 
 ## Plantilla
 

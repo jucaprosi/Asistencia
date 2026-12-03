@@ -54,6 +54,15 @@ Ley Orgánica de Protección de Datos Personales; texto verificado por el CTO en
 - Hoy no existe un enlace entre el remitente de WhatsApp y su reserva. Hasta que exista, la purga programada aplica el plazo de los audios y el borrado a pedido; los plazos de 30 días de fotos, documentos y comprobantes no se aplican en producción.
 - No se añade una dependencia: la sala usa la API de Cloud Storage con las credenciales de la cuenta de servicio.
 
+## Enmienda 1 (Aceptada, 2026-12-02): plazo mientras no exista el enlace con la reserva
+
+Decisión del propietario, en palabras transcritas por el CTO G.I. [2f03a9] el 2026-12-02: «30 días tras último mensaje».
+
+- **Fotos, documentos y comprobantes de pago** se borran 30 días después del **último mensaje de la conversación** mientras no exista el enlace entre ese remitente y una reserva (T-470, T-472 y T-473). Con enlace, 30 días después del check-out.
+- Sustituye, para estos medios, la frase de Consecuencias que decía que los plazos de 30 días no se aplicaban hasta que existiera el enlace, y alcanza también a los comprobantes.
+- **Consecuencia aceptada:** quien reserva por una vía que no crea enlace pierde sus fotos y comprobantes 30 días después de su último mensaje, aunque la estancia sea posterior.
+- **Audios.** El máximo de 24 horas lo cumple la purga programada, que corre cada hora (T-443) sobre audios con vencimiento a las 22 horas (T-446). La regla de ciclo de vida del almacén es solo una red: se ejecuta sin hora garantizada.
+
 ## Criterios de verificación (árbitro)
 
 `tests/canal_whatsapp/test_almacen_medios.py` (T-446): el medio sobrevive a una instancia nueva, vence con cada plazo y se borra a pedido. `tests/app_core/test_purga_medios.py` (T-469): la tarea programada alcanza el almacén y la regla de ciclo de vida está declarada.
