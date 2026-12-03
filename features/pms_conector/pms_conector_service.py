@@ -10,7 +10,7 @@ from __future__ import annotations
 import json
 import sqlite3
 import time
-from datetime import date, datetime
+from datetime import date, datetime, timezone
 from decimal import Decimal
 from pathlib import Path
 from typing import Any, Callable, Mapping
@@ -218,6 +218,7 @@ class PMSConectorService:
         huespedes: int,
         huesped_token: str,
         clave_idempotencia: str,
+        remitente_token: str | None = None,
     ) -> Reserva:
         self._verificar_escritura("crear_reserva_preliminar", clave_idempotencia)
 
@@ -235,7 +236,7 @@ class PMSConectorService:
         )
 
         # Guardar en referencia local pms.reservas_ref (RF-PMS-06)
-        self._guardar_referencia_local(reserva)
+        self._guardar_referencia_local(reserva, remitente_token)
         self._cache_idempotencia[clave_idempotencia] = reserva
         return reserva
 
@@ -333,18 +334,19 @@ class PMSConectorService:
             )
         return afectadas, omitidas
 
-    def _guardar_referencia_local(self, reserva: Reserva) -> None:
+    def _guardar_referencia_local(self, reserva: Reserva, remitente_token: str | None = None) -> None:
         """Almacena o actualiza la reserva en la tabla local pms.reservas_ref (RF-PMS-06)."""
         expira_str = reserva.expira_en.isoformat() if reserva.expira_en else None
         self._conn.execute(
             """
             INSERT INTO pms.reservas_ref (
                 codigo_reserva, propiedad_id, unidad_id, huesped_token, desde, hasta,
-                huespedes, total, estado, expira_en, pms_ref, actualizada
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
+                huespedes, total, estado, expira_en, pms_ref, remitente_token, actualizada
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
             ON CONFLICT(codigo_reserva) DO UPDATE SET
                 estado = excluded.estado,
                 expira_en = excluded.expira_en,
+                remitente_token = COALESCE(excluded.remitente_token, reservas_ref.remitente_token),
                 actualizada = CURRENT_TIMESTAMP
             """,
             (
@@ -359,9 +361,38 @@ class PMSConectorService:
                 reserva.estado.value,
                 expira_str,
                 reserva.pms_ref,
+                remitente_token or None,
             ),
         )
         self._conn.commit()
+
+    def fecha_checkout_de(self, remitente_token: str) -> date | None:
+        """Check-out más tardío de las reservas vigentes enlazadas a ese remitente (RF-PRIV-03).
+
+        ``None`` significa «sin reserva enlazada». Un fallo de la base se propaga.
+        """
+        if not remitente_token:
+            return None
+        filas = self._conn.execute(
+            """
+            SELECT hasta, estado, expira_en FROM pms.reservas_ref
+            WHERE remitente_token = ? AND estado NOT IN ('cancelada', 'expirada')
+            """,
+            (remitente_token,),
+        ).fetchall()
+        ahora = datetime.now(timezone.utc)
+        return max(
+            (
+                date.fromisoformat(fila["hasta"])
+                for fila in filas
+                if not (
+                    fila["estado"] == EstadoReserva.PRELIMINAR.value
+                    and fila["expira_en"]
+                    and datetime.fromisoformat(fila["expira_en"]) < ahora
+                )
+            ),
+            default=None,
+        )
 
     def validar_titular_local(self, codigo_reserva: str, huesped_token: str) -> bool:
         """RF-PMS-06: Valida al titular contra la referencia local sin consultar al PMS remoto."""

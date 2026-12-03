@@ -69,6 +69,7 @@ def inicializar_base_datos(conexion: Any = None) -> Conexion:
             estado TEXT NOT NULL CHECK (estado IN ('preliminar','confirmada','cancelada','expirada','completada')),
             expira_en TEXT,
             pms_ref TEXT,
+            remitente_token TEXT,
             actualizada TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
         )
         """

@@ -152,6 +152,24 @@ class PMSConectorService:
 - `pms.idempotencia`: Claves UUID y respuestas cacheadas para asegurar idempotencia.
 - `pms.secuencia_incidencias`: Control correlativo de tickets sin huecos ni repeticiones.
 
+## Check-out por remitente (T-470, RF-PRIV-03)
+
+Enlace local entre la reserva y el remitente, para los plazos de ADR-0025. Los conectores no reciben el remitente.
+
+```python
+class PMSConectorService:
+    def crear_reserva_preliminar(self, propiedad_id: str, unidad_id: str, desde: date, hasta: date, huespedes: int, huesped_token: str, clave_idempotencia: str, remitente_token: str | None = None) -> Reserva: ...
+    def fecha_checkout_de(self, remitente_token: str) -> date | None: ...
+```
+
+- La columna `pms.reservas_ref.remitente_token` admite vacío. Migración `202612020001_pms_conector_remitente_reserva.sql`: se aplica antes de desplegar.
+- Una actualización sin remitente (`None` o vacío) no borra el guardado.
+- `fecha_checkout_de` devuelve el `hasta` mayor entre las reservas del remitente, sin las `cancelada`, las `expirada` ni las `preliminar` con `expira_en` pasado.
+- `None` significa «sin reserva enlazada», no «sin reserva»: las reservas hechas fuera del asistente no se enlazan (T-473). También se devuelve con `remitente_token` vacío.
+- Si la base no responde, la excepción sube.
+- La fecha es la de la referencia local: un cambio de fechas hecho en el PMS no se refleja.
+- Árbitro: `tests/pms_conector/test_t470_checkout_por_remitente.py`.
+
 ## Tests y Árbitro
 - `tests/pms_conector/test_contrato.py`: Contrato parametrizado para `FakePMS` y `PlataformaPMS`.
 - `tests/pms_conector/test_seleccion_proveedor.py`: Selección de `fake` o `plataforma` y control de escrituras.
