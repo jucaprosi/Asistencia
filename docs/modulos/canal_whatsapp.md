@@ -63,6 +63,23 @@ class CanalWhatsappService:
     def recuperar_caidas(self) -> int: ...                                                       # RF-GW-07
 ```
 
+## Audio efímero (T-426)
+
+```python
+class CanalWhatsappService:
+    def con_audio(self, medio_id: str, remitente: str | None, mensaje_id: str | None,
+                  usar: Callable[[bytes, str], T], max_bytes: int) -> T: ...   # RF-GW-05
+```
+
+Entrega a `usar` los bytes y el tipo MIME de un audio y devuelve lo que `usar` devuelva. No devuelve `medio_ref`.
+
+- **Seguridad primero (falla cerrada).** Sin `remitente`, sin seguridad, con remitente bloqueado, con rol `desconocido` o si la consulta falla, lanza `MedioNoPermitido` sin descargar.
+- **Cliente de Meta.** Sin `descargar_medio_bytes` ni el par `obtener_url_medio` y `descargar_bytes`, lanza `MedioNoPermitido("cliente_no_configurado")`.
+- **Rechazos.** `no_es_audio` y `audio_demasiado_grande` (más de `max_bytes`), sin llamar a `usar`. Un medio ya guardado que no es audio se conserva.
+- **Tipo MIME.** `.ogg`, `.opus`: `audio/ogg`; `.mp3`: `audio/mpeg`; `.m4a`: `audio/mp4`; `.aac`: `audio/aac`; `.amr`: `audio/amr`; `.wav`: `audio/wav`; otra: `application/octet-stream`. Por el camino de URL es el `mime_type` de Meta sin parámetros.
+- **Eliminación.** El audio se guarda (almacén y `canal.medios`) antes de `usar`. Después, con éxito o con excepción, se intentan los dos borrados: `AlmacenamientoMedios.eliminar` y `RepositorioCanal.eliminar_medio`.
+- **Borrado fallido.** Log `ERROR` `AUDIO_NO_ELIMINADO` con `medio` (huella del `medio_id`, solo letras) y `error` (clase). Si `usar` terminó bien, lanza `ErrorCanalWhatsapp` con código `audio_no_eliminado`; si `usar` falló, sale su excepción. La fila conserva `expira_en`.
+
 ## Módulos internos
 - `webhook_internal.py`: Validación de firma HMAC SHA-256 (`INV_FIRMA_WEBHOOK_META`) en tiempo constante con `hmac.compare_digest`. Desafío de verificación `hub.challenge`. Parseo y extracción de mensajes y actualizaciones de estado.
 - `persistencia_internal.py`: Repositorio SQLite thread-safe para el esquema `canal`. Inserción `ON CONFLICT (mensaje_id) DO NOTHING` para garantizar deduplicación e ingesta durable (`INV_INGESTA_DURABLE`). Registro de marcas de tiempo y transiciones de estado.

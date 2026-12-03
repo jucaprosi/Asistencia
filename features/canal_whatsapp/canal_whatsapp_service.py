@@ -11,7 +11,7 @@ from __future__ import annotations
 import os
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Callable, Mapping
+from typing import Any, Callable, Mapping, TypeVar
 
 import yaml
 
@@ -47,6 +47,7 @@ __all__ = [
 
 RUTA_CONFIG = Path(__file__).with_name("config_canal_whatsapp.yaml")
 Receptor = Callable[[MensajeEntrante], Any]
+T = TypeVar("T")
 
 
 # ¤canal-whatsapp
@@ -280,6 +281,27 @@ class CanalWhatsappService:
             medio_id,
             mensaje_id=mensaje_id,
             remitente=remitente,
+            cliente_meta=self._cliente_meta,
+            repositorio=self._repositorio,
+            seguridad=self._seguridad,
+            observabilidad=self._observabilidad,
+        )
+
+    def con_audio(
+        self,
+        medio_id: str,
+        remitente: str | None,
+        mensaje_id: str | None,
+        usar: Callable[[bytes, str], T],
+        max_bytes: int,
+    ) -> T:
+        """RF-GW-05, T-426: pasa un audio (bytes y tipo MIME) a ``usar``, lo elimina y devuelve su resultado."""
+        return self._gestor_medios.con_audio(
+            medio_id,
+            mensaje_id=mensaje_id,
+            remitente=remitente,
+            usar=usar,
+            max_bytes=max_bytes,
             cliente_meta=self._cliente_meta,
             repositorio=self._repositorio,
             seguridad=self._seguridad,
