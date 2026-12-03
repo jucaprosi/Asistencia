@@ -5,10 +5,10 @@
 from __future__ import annotations
 
 from contextlib import AbstractContextManager
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from pathlib import Path
-from typing import Any, Mapping
+from typing import Any, Callable, Mapping
 
 import yaml
 
@@ -60,7 +60,10 @@ class ObservabilidadService:
         gestor_trazas: GestorTrazas | None = None,
         logger: LoggerObservabilidad | None = None,
         detector_alertas: DetectorAlertas | None = None,
+        transporte_alertas: Callable[[Alerta], None] | None = None,
     ) -> None:
+        self._transporte_alertas = transporte_alertas
+        self._alertas_entregadas: dict[str, datetime] = {}  # nombre -> última entrega, por instancia
         self._config = config
         self._gestor_trazas = gestor_trazas or GestorTrazas(config)
         self._logger = logger or LoggerObservabilidad(config)
@@ -215,3 +218,28 @@ class ObservabilidadService:
         if "conciliaciones_fallidas" not in datos and self._cuotas:
             datos["conciliaciones_fallidas"] = sum(c.conciliaciones_fallidas for c in self._cuotas)
         return self._detector_alertas.verificar_todas(fuente_datos=datos)
+
+    # ¤observabilidad
+    def notificar_alertas(
+        self, fuente_datos: Mapping[str, Any] | None = None, ahora: datetime | None = None
+    ) -> int:
+        """Entrega las alertas activas al transporte y devuelve cuántas entregó (RF-OBS-04)."""
+        if self._transporte_alertas is None:
+            self.log("ERROR", "ALERTA_SIN_TRANSPORTE")
+            return 0
+        momento = ahora or datetime.now(timezone.utc)
+        plazo = timedelta(minutes=float(self._config["alertas"].get("repetir_min", 60)))
+        entregadas = 0
+        for alerta in self.alertas_activas(fuente_datos):
+            anterior = self._alertas_entregadas.get(alerta.nombre)
+            if anterior is not None and momento - anterior < plazo:
+                continue
+            try:
+                self._transporte_alertas(alerta)
+            except Exception as exc:  # noqa: BLE001
+                # Solo el tipo: el mensaje de la excepción podría traer datos. Sin marca: se reintenta.
+                self.log("ERROR", "ALERTA_NO_ENTREGADA", alerta=alerta.nombre, tipo=type(exc).__name__)
+                continue
+            self._alertas_entregadas[alerta.nombre] = momento
+            entregadas += 1
+        return entregadas
