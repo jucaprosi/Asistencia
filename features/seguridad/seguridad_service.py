@@ -29,6 +29,7 @@ from features.seguridad.consentimiento_internal import (
     ConsentimientoManager,
     crear_consentimiento_manager,
 )
+from features.seguridad.identificadores_internal import crear_identificador_de_numeros
 from features.seguridad.identidad_internal import (
     IdentidadManager,
     crear_identidad_manager,
@@ -155,6 +156,7 @@ class SeguridadService:
         self._secretos = crear_gestor_secretos(self._conn, self._audit, self._config)
         self._retencion = crear_gestor_retencion(self._conn, self._audit, self._config)
         self._titulares = crear_gestor_titulares(self._conn, self._audit, self._pii)
+        self._identificadores = crear_identificador_de_numeros(self._config.get("identificadores"))
 
     def _construir_rate_limiter(self) -> Any:
         from features.seguridad.rate_limit_internal import crear_rate_limiter
@@ -295,8 +297,15 @@ class SeguridadService:
         )
 
     def estado(self) -> dict[str, bool]:
-        """Estado operativo de la sala: ``clave_efimera`` es True si la bóveda no tiene clave configurada."""
-        return {"clave_efimera": self._pii.clave_efimera}
+        """Estado operativo: cada bandera es True si falta su clave y se usa una efímera."""
+        return {
+            "clave_efimera": self._pii.clave_efimera,
+            "clave_identificadores_efimera": self._identificadores.clave_efimera,
+        }
+
+    def identificador_de_numero(self, numero: str) -> str:
+        """Identificador estable y sin dígitos de un teléfono, con clave secreta (RF-SEC-05)."""
+        return self._identificadores.identificador(numero)
 
     def rehidratar(self, texto: str, conversacion_id: str) -> str:
         """Reemplaza los tokens de PII por sus valores reales descifrados."""
