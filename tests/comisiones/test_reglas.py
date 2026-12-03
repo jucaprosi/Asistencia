@@ -9,6 +9,7 @@ from decimal import Decimal
 from itertools import permutations
 import pytest
 
+from features.seguridad.seguridad_service import Identidad, Rol
 from features.comisiones.comisiones_service import (
     ComisionesService,
     ReglaSolapada,
@@ -46,7 +47,7 @@ def test_regla_versionada_e_inmutable(servicio: ComisionesService) -> None:
         vigente_desde=date(2026, 1, 1),
         vigente_hasta=date(2026, 6, 30),
     )
-    servicio.crear_regla("admin-token", regla_v1)
+    servicio.crear_regla(Identidad(remitente_token="admin-token", rol=Rol.ADMINISTRADOR), regla_v1)
 
     reglas = servicio.reglas()
     assert len(reglas) == 1
@@ -54,7 +55,7 @@ def test_regla_versionada_e_inmutable(servicio: ComisionesService) -> None:
 
     # Intentar duplicar la versión 1 debe fallar
     with pytest.raises(ValueError, match="ya existe"):
-        servicio.crear_regla("admin-token", regla_v1)
+        servicio.crear_regla(Identidad(remitente_token="admin-token", rol=Rol.ADMINISTRADOR), regla_v1)
 
     # Crear versión 2 con nueva vigencia
     regla_v2 = ReglaComision(
@@ -64,7 +65,7 @@ def test_regla_versionada_e_inmutable(servicio: ComisionesService) -> None:
         valor=Decimal("7.0"),
         vigente_desde=date(2026, 7, 1),
     )
-    servicio.crear_regla("admin-token", regla_v2)
+    servicio.crear_regla(Identidad(remitente_token="admin-token", rol=Rol.ADMINISTRADOR), regla_v2)
 
     assert len(servicio.reglas()) == 2
     assert {r.version for r in servicio.reglas()} == {1, 2}
@@ -74,7 +75,7 @@ def test_regla_versionada_e_inmutable(servicio: ComisionesService) -> None:
 def test_vigencia_a_fecha_de_venta(servicio: ComisionesService) -> None:
     """Verifica que se use la regla vigente a fecha_venta, no a la fecha de cálculo."""
     servicio.crear_regla(
-        "admin",
+        Identidad(remitente_token="admin", rol=Rol.ADMINISTRADOR),
         ReglaComision(
             regla_id="regla-antigua",
             version=1,
@@ -85,7 +86,7 @@ def test_vigencia_a_fecha_de_venta(servicio: ComisionesService) -> None:
         ),
     )
     servicio.crear_regla(
-        "admin",
+        Identidad(remitente_token="admin", rol=Rol.ADMINISTRADOR),
         ReglaComision(
             regla_id="regla-nueva",
             version=1,
@@ -149,7 +150,7 @@ def test_escalon_graduado_invariante_de_orden(servicio: ComisionesService) -> No
             Escalon(desde_monto=Decimal("1000.0"), porcentaje=Decimal("10.0")),
         ),
     )
-    servicio.crear_regla("admin", regla)
+    servicio.crear_regla(Identidad(remitente_token="admin", rol=Rol.ADMINISTRADOR), regla)
 
     ventas_montos = [Decimal("333.33"), Decimal("700.10"), Decimal("566.57")]
 
@@ -162,7 +163,7 @@ def test_escalon_graduado_invariante_de_orden(servicio: ComisionesService) -> No
             observabilidad=DobleObservabilidad(),
             persistencia=PersistenciaComisiones(":memory:"),
         )
-        srv.crear_regla("admin", regla)
+        srv.crear_regla(Identidad(remitente_token="admin", rol=Rol.ADMINISTRADOR), regla)
 
         comisiones = []
         for i, monto in enumerate(orden):
@@ -197,7 +198,7 @@ def test_escalon_volumen_invariante_de_orden(servicio: ComisionesService) -> Non
             Escalon(desde_monto=Decimal("1000.0"), porcentaje=Decimal("10.0")),
         ),
     )
-    servicio.crear_regla("admin", regla)
+    servicio.crear_regla(Identidad(remitente_token="admin", rol=Rol.ADMINISTRADOR), regla)
 
     ventas_montos = [Decimal("333.33"), Decimal("700.10"), Decimal("566.57")]
 
@@ -208,7 +209,7 @@ def test_escalon_volumen_invariante_de_orden(servicio: ComisionesService) -> Non
             observabilidad=DobleObservabilidad(),
             persistencia=PersistenciaComisiones(":memory:"),
         )
-        srv.crear_regla("admin", regla)
+        srv.crear_regla(Identidad(remitente_token="admin", rol=Rol.ADMINISTRADOR), regla)
 
         comisiones = []
         for i, monto in enumerate(orden):
@@ -242,7 +243,7 @@ def test_desglose_tramos_panel(servicio: ComisionesService) -> None:
             Escalon(desde_monto=Decimal("1000.0"), porcentaje=Decimal("10.0")),
         ),
     )
-    servicio.crear_regla("admin", regla)
+    servicio.crear_regla(Identidad(remitente_token="admin", rol=Rol.ADMINISTRADOR), regla)
 
     # Venta 1 de 600
     c1 = servicio.calcular("v-1", "v-1", None, "prod", Decimal("600.00"), date(2026, 10, 5))

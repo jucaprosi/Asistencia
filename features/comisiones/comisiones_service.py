@@ -40,6 +40,7 @@ from features.comisiones.tipos import (
     ReglaComision,
     TipoRegla,
 )
+from features.seguridad.seguridad_service import AccionNoAutorizada, EventoAuditoria, Rol
 
 __all__ = [
     "Comision",
@@ -147,6 +148,23 @@ class ComisionesService:
         self._bloqueos = GestorBloqueos()
 
     # ¤comisiones
+    def _autorizar(self, actor: Any, accion: str, objeto_id: str) -> EventoAuditoria:
+        """Exige la allowlist antes de tocar datos y devuelve el evento a auditar si la acción termina."""
+        if self._seguridad is None:
+            raise AccionNoAutorizada("Sin compuerta de seguridad no se ejecuta la acción")
+        rol = getattr(actor, "rol", None)
+        if not isinstance(rol, Rol):
+            raise AccionNoAutorizada("El actor no tiene un rol válido")
+        self._seguridad.exigir_autorizacion(rol, accion)
+        return EventoAuditoria(
+            actor_token=actor.remitente_token,
+            rol=rol,
+            accion=accion,
+            herramienta=objeto_id,
+            resultado="ok",
+        )
+
+    # ¤comisiones
     def calcular(
         self,
         venta_id: str,
@@ -226,8 +244,7 @@ class ComisionesService:
     # ¤comisiones
     def anular_venta(self, venta_id: str, actor: Any, motivo: str) -> Comision:
         """Crea un ajuste negativo en el período abierto tras anular una venta (RF-COM-04)."""
-        if hasattr(self._seguridad, "autorizar"):
-            self._seguridad.autorizar(actor, "anular_venta", venta_id)
+        evento = self._autorizar(actor, "anular_venta", venta_id)
 
         comision_orig = self._persistencia.obtener_comision_por_venta(venta_id)
         if not comision_orig:
@@ -285,18 +302,14 @@ class ComisionesService:
                 },
             )
 
-        if hasattr(self._seguridad, "auditar"):
-            self._seguridad.auditar(
-                actor, "anular_venta", venta_id, {"motivo": motivo, "ajuste_id": ajuste_id}
-            )
+        self._seguridad.auditar(evento)
 
         return ajuste
 
     # ¤comisiones
     def ajustar(self, comision_id: str, actor: Any, nuevo_monto: Decimal, motivo: str) -> Comision:
         """Crea un ajuste para una comisión en el período abierto sin alterar la original."""
-        if hasattr(self._seguridad, "autorizar"):
-            self._seguridad.autorizar(actor, "ajustar", comision_id)
+        evento = self._autorizar(actor, "ajustar", comision_id)
 
         comision_orig = self._persistencia.obtener_comision(comision_id)
         if not comision_orig:
@@ -330,10 +343,7 @@ class ComisionesService:
         )
         self._persistencia.guardar_comision(ajuste)
 
-        if hasattr(self._seguridad, "auditar"):
-            self._seguridad.auditar(
-                actor, "ajustar_comision", comision_id, {"motivo": motivo, "delta": str(delta)}
-            )
+        self._seguridad.auditar(evento)
 
         return ajuste
 
@@ -461,8 +471,7 @@ class ComisionesService:
     # ¤comisiones
     def crear_regla(self, actor: Any, regla: ReglaComision) -> ReglaComision:
         """Crea una nueva regla o nueva versión. No edita reglas previas (inmutables)."""
-        if hasattr(self._seguridad, "autorizar"):
-            self._seguridad.autorizar(actor, "crear_regla", regla.regla_id)
+        evento = self._autorizar(actor, "crear_regla", regla.regla_id)
 
         reglas_existentes = self._persistencia.obtener_reglas()
         validar_nueva_regla(regla, reglas_existentes)
@@ -470,30 +479,25 @@ class ComisionesService:
         creada_por = actor.remitente_token if hasattr(actor, "remitente_token") else str(actor)
         self._persistencia.guardar_regla(regla, creada_por=creada_por)
 
-        if hasattr(self._seguridad, "auditar"):
-            self._seguridad.auditar(
-                actor, "crear_regla", regla.regla_id, {"version": regla.version, "tipo": regla.tipo.value}
-            )
+        self._seguridad.auditar(evento)
 
         return regla
 
     # ¤comisiones
     def cerrar_periodo(self, periodo_id: str, actor: Any) -> Periodo:
         """Cierra el período mensual dejándolo inmutable y genera su resumen por vendedor (RF-COM-02)."""
+        evento = self._autorizar(actor, "cerrar_periodo", periodo_id)
+
         periodo_existente = self._persistencia.obtener_periodo(periodo_id)
         if periodo_existente and periodo_existente.cerrado_en is not None:
             raise PeriodoCerrado(f"El período {periodo_id} ya se encuentra cerrado")
-
-        if hasattr(self._seguridad, "autorizar"):
-            self._seguridad.autorizar(actor, "cerrar_periodo", periodo_id)
 
         resumen = calcular_resumen_periodo(self._persistencia, periodo_id)
         cerrador = actor.remitente_token if hasattr(actor, "remitente_token") else str(actor)
 
         periodo_cerrado = self._persistencia.cerrar_periodo(periodo_id, cerrador, resumen)
 
-        if hasattr(self._seguridad, "auditar"):
-            self._seguridad.auditar(actor, "cerrar_periodo", periodo_id, {"resumen": resumen})
+        self._seguridad.auditar(evento)
 
         return periodo_cerrado
 
