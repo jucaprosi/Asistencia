@@ -33,7 +33,12 @@ TIPOS_PII = ("nombre", "telefono", "correo", "documento", "tarjeta", "direccion"
 RX_CORREO = re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b")
 RX_TARJETA = re.compile(r"\b(?:\d{4}[-\s]?){3}\d{4}\b|\b\d{15,16}\b")
 RX_TELEFONO = re.compile(
-    r"(?:\+593[-.\s]?9\d{8}|\+593[-.\s]?\d{8,9}|09\d{8}|\b\+?[1-9]\d{1,2}[-.\s]?(?:\(?\d{1,4}\)?[-.\s]?)\d{3,4}[-.\s]?\d{3,4}\b)"
+    # Internacional: '+' y de 8 a 15 dígitos en bloques; un bloque nunca empieza una fecha
+    r"(?:\+\d(?:(?:\)[ .\-]?|[ .\-]?\(|[ .\-])(?!\d{4}-\d\d-\d\d|\d\d[/\-]\d\d[/\-]\d{4})\d|\d){7,14}"
+    # Ecuador sin '+', con separadores: móvil 09x y fijo de área 02 a 07
+    r"|(?:\(09\d\)[ .\-]?|(?<!\d)09\d[ .\-])\d{3}[ .\-]\d{4}(?!\d)"
+    r"|(?:\(0[2-7]\)[ .\-]?|(?<!\d)0[2-7][ .\-])\d{3}[ .\-]\d{4}(?!\d)"
+    r"|\+593[-.\s]?9\d{8}|\+593[-.\s]?\d{8,9}|09\d{8}|\b\+?[1-9]\d{1,2}[-.\s]?(?:\(?\d{1,4}\)?[-.\s]?)\d{3,4}[-.\s]?\d{3,4}\b)"
 )
 # Cédulas y documentos: si no son teléfonos (no empiezan por 09 ni +)
 RX_DOCUMENTO_EXPLICITO = re.compile(
