@@ -3,7 +3,7 @@
 
 | Campo | Valor |
 | :--- | :--- |
-| Estado | **Propuesto** `[DECISIÓN PENDIENTE]` |
+| Estado | **Aceptado** (2026-12-02) |
 | Fecha | 2026-12-02 |
 | Decisores | Propietario |
 | Fuente | Decisión del CTO G.I. [2f03a9] de redactarlo; adapta ADR-0004 al ADR-0019 |
@@ -20,6 +20,21 @@
 
 ## Alternativas
 Mantener los invariantes y declarar que no se verifican en producción; o volver a un servidor propio.
+
+## Decisión
+
+Decisión del propietario, en palabras transcritas por el CTO G.I. [2f03a9] el 2026-12-02: «Todo va con google cloud, aprobado cloud run». El CTO G.I. transmite como parte de ella la opción A del punto 3.
+
+1. **Un solo servicio público** (webhook, panel y web de huéspedes), con la autenticación de cada superficie: firma de Meta en el webhook y sesión en el panel. La web de huéspedes sigue siendo de acceso abierto.
+2. **`/tareas`** solo acepta un token OIDC de Cloud Scheduler con la cuenta de servicio declarada en T-443.
+3. **Todo servicio de Cloud Run que no sea el público** lleva `ingress` interno. `mcp-tools`, si se despliega, nace interno.
+4. **Cloud SQL solo con IP privada**, con salida de Cloud Run por Serverless VPC Access.
+5. `INV_RED_AISLADA` e `INV_MISMO_COMPOSE` se reescriben como en los puntos 4 y 5 de la propuesta.
+6. **Plataforma única:** Cloud Run, Cloud SQL, Vertex AI y Cloud Storage (ADR-0025). `compose.yaml` queda solo para desarrollo local; `compose.production.yaml` (servidor propio) queda obsoleto y lo retira T-488.
+7. **Migraciones:** un Cloud Run Job `migrar`, con la misma imagen y el mismo conector de VPC, que Cloud Build lanza con `gcloud run jobs execute --wait`. No se usa un grupo privado de Cloud Build.
+8. **Servicio público:** se despliega con `--allow-unauthenticated` (la web de huéspedes es abierta) y la autenticación es por ruta: panel con sesión, `/tareas` con OIDC.
+
+Árbitros: `tests/test_manifiestos_red.py` (T-487), estático, y la evidencia de `gcloud` como criterio de las fichas de comprobación en la nube.
 
 ## Consecuencias
 Costo del conector de VPC; cambios en `infra/gcp/` (brief para Antigravity); reescritura de las dos filas de invariantes y de sus árbitros.

@@ -174,6 +174,20 @@ Decisión del propietario del 2026-11-25, con la validación de CTO Evydentia. C
 
 **Consecuencias.** T-425 (`inferencia`), T-426 (`canal_whatsapp`, entrega y elimina los bytes) y T-427 (pasillo, el lazo transcribe y tokeniza). El aviso (T-422) debe mencionar la voz cuando el abogado responda.
 
+## Enmienda 5 (Aceptada, 2026-12-02): la voz se rige por la LOPDP, sin dictamen previo
+
+Decisión del propietario, en palabras transcritas por el CTO G.I. [2f03a9] el 2026-12-02: «Sí, aplicar la LOPDP», sin dictamen de abogado. Cierra la [DECISIÓN PENDIENTE] de la Enmienda 4 y levanta su punto 6 cuando se cumplan estas condiciones:
+
+1. El aviso de privacidad informa que el audio se transcribe (T-476, con texto aprobado por el propietario).
+2. El audio se borra en un máximo de 24 horas (T-426, T-446 y T-443).
+3. La voz nunca se usa para identificar a nadie: no hay tratamiento biométrico (T-425 y T-427).
+
+`AUDIO_TRANSCRIPCION` sigue en `0` hasta que T-425, T-426, T-427, T-443, T-446, T-469 y T-476 estén selladas y desplegadas. Esta enmienda resuelve solo la voz: no cambia los pendientes del ADR-0012.
+
+## Enmienda 6 (Aceptada, 2026-12-02): Vertex en la región `us` también para embeddings
+
+Decisión del propietario, en palabras transcritas por el CTO G.I. [2f03a9] el 2026-12-02: «google vertex aprobado». Autoriza enviar a Vertex, en la región `us`, el corpus del negocio y la consulta ya tokenizada para convertirlos en vectores (ADR-0024). Rigen las mismas reglas de la sala `inferencia`: ADC, lista blanca, tope diario y falla cerrada. No cambia los pendientes del ADR-0012.
+
 ---
 
 © 2026 Juan Carlos Proaño. Todos los derechos reservados.

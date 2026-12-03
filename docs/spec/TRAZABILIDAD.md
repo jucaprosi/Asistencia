@@ -23,7 +23,7 @@ Archivo generado por `scripts/generar_trazabilidad.py`. No se edita a mano.
 | RF-AG-08 | T-301, T-443 | plataforma.feature: El planificador se reinicia |
 | RF-RAG-01 | T-201 | conocimiento.feature: Cambio de política |
 | RF-RAG-02 | T-201 | plataforma.feature: Fragmentación por secciones |
-| RF-RAG-03 | T-201, T-445 | conocimiento.feature: Filtro por propiedad |
+| RF-RAG-03 | T-201, T-484, T-445, T-485 | conocimiento.feature: Filtro por propiedad |
 | RF-RAG-04 | T-201 | conocimiento.feature: Pregunta fuera del corpus |
 | RF-RAG-05 | T-201 | plataforma.feature: Citación en la traza |
 | RF-RAG-06 | T-201 | plataforma.feature: Evaluación bajo umbral |
@@ -59,15 +59,15 @@ Archivo generado por `scripts/generar_trazabilidad.py`. No se edita a mano.
 | RF-SEC-02 | T-102, T-453 | seguridad.feature: Pasar a huésped activo<br>seguridad.feature: El modelo pide una herramienta prohibida |
 | RF-SEC-03 | T-102, T-433 | seguridad.feature: Límite por remitente |
 | RF-SEC-04 | T-102, T-401 | seguridad.feature: Intento de inyección |
-| RF-SEC-05 | T-102, T-462, T-467, T-408, T-416, T-407, T-413, T-415, T-507, T-419, T-422, T-423, T-428, T-450, T-431, T-451, T-429, T-463, T-461, T-466, T-464 | privacidad.feature: Nada de PII hacia el modelo |
+| RF-SEC-05 | T-102, T-462, T-467, T-408, T-416, T-407, T-413, T-415, T-507, T-419, T-422, T-423, T-428, T-450, T-431, T-451, T-429, T-463, T-461, T-466, T-464, T-493 | privacidad.feature: Nada de PII hacia el modelo |
 | RF-SEC-06 | T-102 | plataforma.feature: Audit log inalterable |
 | RF-SEC-07 | T-304 | plataforma.feature: Aislamiento por propiedad en la base |
 | RF-SEC-08 | T-304, T-423 | checkin.feature: Un código de reserva ajeno no abre las instrucciones<br>checkin.feature: Los secretos operativos no pasan por el modelo |
-| RF-PRIV-01 | T-102, T-467, T-422, T-509, T-425, T-427 | privacidad.feature: Aviso en el primer contacto |
+| RF-PRIV-01 | T-102, T-467, T-422, T-509, T-425, T-427, T-476, T-484, T-486 | privacidad.feature: Aviso en el primer contacto |
 | RF-PRIV-02 | T-102, T-425 | plataforma.feature: Inventario completo |
-| RF-PRIV-03 | T-401, T-470, T-472, T-443, T-446, T-469, T-473 | privacidad.feature: Retención automática |
-| RF-PRIV-04 | T-401, S-3, T-469, T-474, T-475 | privacidad.feature: Eliminación por criptoborrado |
-| RF-PRIV-05 | T-401, T-474, T-475 | privacidad.feature: Conservación por obligación legal |
+| RF-PRIV-03 | T-401, T-470, T-472, T-443, T-446, T-469, T-473, T-489, T-490, T-491 | privacidad.feature: Retención automática |
+| RF-PRIV-04 | T-401, S-3, T-469, T-474, T-475, T-477, T-478, T-479, T-480, T-482, T-481, T-483, T-493 | privacidad.feature: Eliminación por criptoborrado |
+| RF-PRIV-05 | T-401, T-474, T-475, T-483 | privacidad.feature: Conservación por obligación legal |
 | RF-PRIV-06 | T-401 | plataforma.feature: Inventario completo |
 | RF-OBS-01 | T-103 | plataforma.feature: Logs sin datos personales |
 | RF-OBS-02 | T-103, T-414, T-459 | plataforma.feature: Traza por mensaje |
@@ -119,12 +119,12 @@ Archivo generado por `scripts/generar_trazabilidad.py`. No se edita a mano.
 | RNF-07 | T-401 | por árbitro de la tabla del PRD |
 | RNF-08 | T-110, T-902, T-903 | por árbitro de la tabla del PRD |
 | RNF-09 | T-601, T-611 | por árbitro de la tabla del PRD |
-| RNF-10 | T-210, T-410, T-411, T-611, T-902, T-441, T-442, T-448 | por árbitro de la tabla del PRD |
+| RNF-10 | T-210, T-410, T-411, T-611, T-902, T-441, T-442, T-448, T-487 | por árbitro de la tabla del PRD |
 | RNF-11 | T-110 | por árbitro de la tabla del PRD |
 | RNF-12 | T-110 | por árbitro de la tabla del PRD |
 | RNF-13 | T-402, T-411 | por árbitro de la tabla del PRD |
-| RNF-14 | T-110, T-210, T-610, T-441 | por árbitro de la tabla del PRD |
-| RNF-15 | T-610, T-446 | por árbitro de la tabla del PRD |
+| RNF-14 | T-110, T-210, T-610, T-441, T-487, T-488 | por árbitro de la tabla del PRD |
+| RNF-15 | T-610, T-446, T-492 | por árbitro de la tabla del PRD |
 | RNF-16 | T-403, T-412, T-414 | por árbitro de la tabla del PRD |
 | RNF-17 | T-401 | por árbitro de la tabla del PRD |
 | RNF-18 | T-102, T-412, T-430 | por árbitro de la tabla del PRD |
