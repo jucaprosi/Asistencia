@@ -26,6 +26,8 @@ injection:
 pii:
   tipos: [nombre, telefono, correo, documento, tarjeta, direccion]
   clave_boveda: ${PII_VAULT_KEY:-}
+identificadores:
+  clave: ${ID_USUARIO_KEY:-}
 rls:
   activa: true
   rol_db: app_seguridad
