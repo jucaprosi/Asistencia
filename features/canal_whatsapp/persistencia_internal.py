@@ -352,6 +352,13 @@ class RepositorioCanal:
                 expira_en=parsear_iso(fila["expira_en"]),  # type: ignore[arg-type]
             )
 
+    def eliminar_medio(self, medio_id: str) -> bool:
+        """Borra la fila de canal.medios; devuelve si existía."""
+        with self._lock:
+            cursor = self._conexion.execute("DELETE FROM canal.medios WHERE medio_id = ?;", (medio_id,))
+            self._conexion.commit()
+            return cursor.rowcount > 0
+
     def _fila_a_evento(self, fila: sqlite3.Row) -> EventoEntrante:
         return EventoEntrante(
             evento_id=fila["evento_id"],

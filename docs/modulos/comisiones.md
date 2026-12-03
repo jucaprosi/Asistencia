@@ -52,7 +52,7 @@ class ComisionesService:
 `periodo: mensual`, `moneda: USD`, `redondeo {decimales: 2, modo: ROUND_HALF_UP}`, `cierre_automatico_dia: 1`, `esquema_exportacion: esquema_exportacion.json`.
 
 ## Compuertas que consume
-`seguridad` (`autorizar`, `auditar`), `observabilidad`.
+`seguridad` (`exigir_autorizacion`, `auditar`), `observabilidad`.
 
 ## Errores
 `SinReglaVigente`, `PeriodoCerrado`, `ComisionYaFijada`, `ReglaSolapada` (dos reglas vigentes para el mismo ámbito), `ExportacionInvalida` (no valida contra el esquema).

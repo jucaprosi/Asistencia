@@ -19,8 +19,8 @@ Ley Orgánica de Protección de Datos Personales, art. 15: la eliminación a ped
 | Reservas terminadas o canceladas | Anonimizar: quitar nombre, remitente y descripción de incidencias; quedan fechas e importes | Los importes siguen sirviendo sin la identidad |
 | Reservas vigentes o futuras | Borrar de inmediato todo lo demás; conservar solo nombre y contacto hasta 30 días después del check-out y entonces borrarlos o anonimizarlos | Imprescindibles para cumplir la reserva (D1) |
 | Ventas y facturas | Conservar la identidad que exige la ley tributaria durante el plazo que confirme el contador; anonimizar el resto | D2. La bóveda borra lo no usado en 730 días: el plazo legal debe caber ahí. **El plazo está sin valor**: mientras falte, la identidad no se borra y la respuesta es de atención parcial. La aplicación no emite facturas: las de contabilidad se tratan fuera de ella |
-| CRM, copia local y sistema externo | Borrar el contacto y las notas; anonimizar las oportunidades | Misma razón que en las ventas |
-| PMS externo | Pedir el borrado o la anonimización en el propio sistema | Es una copia fuera de la aplicación |
+| CRM, copia local y sistema externo | Borrar los datos de contacto y las notas, y anonimizar de forma irreversible las oportunidades. En el sistema externo lo hace el administrador a mano, en un máximo de 15 días contados desde la fecha del pedido | Misma razón que en las ventas; es el plazo que se dice al titular |
+| PMS externo | Pedir el borrado o la anonimización en el propio sistema | Es una copia fuera de la aplicación; no está verificado qué guarda |
 | Notas y etiquetas del equipo | Borrar | Texto libre sobre la persona |
 | Bóveda de datos cifrados y ficha de huésped | Borrar al final | Sin la bóveda, los códigos que queden no se pueden leer |
 | Registro de consentimientos y de solicitudes | Conservar (5 años, según el inventario) | Prueba de que se cumplió |

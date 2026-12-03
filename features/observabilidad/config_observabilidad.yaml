@@ -20,4 +20,5 @@ alertas:
   cola_crm_max: 10
   costo_diario_usd: ${COSTO_DIARIO_MAX:-20}
   canal_aviso: correo        # correo | whatsapp_admin
+  repetir_min: 60
 db_url: ${DATABASE_URL:-}
