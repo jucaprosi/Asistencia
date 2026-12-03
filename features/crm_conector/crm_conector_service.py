@@ -34,6 +34,7 @@ from features.crm_conector.firma_internal import (
 )
 from features.crm_conector.ghl_internal import GHLConnector
 from features.crm_conector.http_internal import AdaptadorHttpCRM
+from features.crm_conector.ninguno_internal import SinCRM
 from features.crm_conector.persistencia_internal import (
     actualizar_handoff,
     crear_handoff,
@@ -166,8 +167,15 @@ class CRMConectorService:
                 self._conector = GHLConnector(self._config, self._adaptador_http)
             elif proveedor == "chatwoot_attio":
                 self._conector = ChatwootAttioConnector(self._config, self._adaptador_http)
+            elif proveedor == "ninguno":
+                self._conector = SinCRM()
             else:
                 raise CRMNoDisponible(f"Proveedor desconocido '{proveedor}'.")
+
+    # ¤crm-conector
+    def conectado(self) -> bool:
+        """Falso solo en el modo explícito sin CRM (proveedor 'ninguno')."""
+        return not isinstance(self._conector, SinCRM)
 
     # --- Gestión de receptores de eventos ---
 
@@ -279,6 +287,10 @@ class CRMConectorService:
         if not es_nueva and pub_existente.estado == "ok":
             return pub_existente
 
+        # Sin CRM: queda 'pendiente' sin envío, intentos ni próximo reintento
+        if not self.conectado():
+            return pub_existente
+
         try:
             codigo, respuesta = self._adaptador_http.enviar_publicacion(payload)
             intentos = pub_existente.intentos + 1
@@ -338,6 +350,9 @@ class CRMConectorService:
         if not es_nueva and pub_existente.estado == "ok":
             return pub_existente
 
+        if not self.conectado():
+            return pub_existente
+
         try:
             codigo, respuesta = self._adaptador_http.enviar_publicacion(payload)
             intentos = pub_existente.intentos + 1
@@ -373,6 +388,8 @@ class CRMConectorService:
     # ¤crm-conector
     def procesar_cola(self, ahora: datetime | None = None) -> int:
         """Procesa cola persistente de publicaciones fallidas con backoff (RF-CRM-04)."""
+        if not self.conectado():
+            return 0
         return procesar_cola_reintentos(
             conexion=self._conexion_bd,
             adaptador=self._adaptador_http,
@@ -384,6 +401,11 @@ class CRMConectorService:
     # ¤crm-conector
     def reintentar_publicacion(self, venta_id: str, evento: str = "venta_validada") -> PublicacionVenta:
         """Reintenta manualmente una publicación desde el panel (RF-CRM-04)."""
+        if not self.conectado():
+            publicacion = obtener_publicacion(self._conexion_bd, venta_id, evento)
+            if publicacion is None:
+                raise RuntimeError(f"Publicación {venta_id}:{evento} no encontrada para reintento manual.")
+            return publicacion
         return reintentar_publicacion_manual(
             conexion=self._conexion_bd,
             venta_id=venta_id,

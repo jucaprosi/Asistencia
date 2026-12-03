@@ -13,6 +13,7 @@ from pathlib import Path
 import jsonschema
 import pytest
 
+from features.seguridad.seguridad_service import Identidad, Rol
 from features.comisiones.comisiones_service import (
     ComisionesService,
 )
@@ -50,7 +51,7 @@ def servicio() -> ComisionesService:
             Escalon(desde_monto=Decimal("1000.0"), porcentaje=Decimal("10.0")),
         ),
     )
-    srv.crear_regla("admin", regla)
+    srv.crear_regla(Identidad(remitente_token="admin", rol=Rol.ADMINISTRADOR), regla)
 
     # Ventas en orden desordenado para comprobar determinismo posterior
     c2 = srv.calcular("v-2", "vend-1", None, "prod", Decimal("700.10"), date(2026, 10, 10))
@@ -72,7 +73,7 @@ def test_escenario_exportacion_periodo_cerrado_valida_contra_esquema(servicio: C
     Entonces el archivo valida contra esquema_exportacion.json
     """
     # 1. Dado un período cerrado
-    periodo_cerrado = servicio.cerrar_periodo("2026-10", "admin")
+    periodo_cerrado = servicio.cerrar_periodo("2026-10", Identidad(remitente_token="admin", rol=Rol.ADMINISTRADOR))
     assert periodo_cerrado.cerrado_en is not None
 
     # 2. Cuando se exporta en formato JSON
@@ -124,7 +125,7 @@ def test_exportar_csv_determinista_y_cuadra_con_json(servicio: ComisionesService
 def test_exportar_con_ajustes_por_anulacion_valida_contra_esquema(servicio: ComisionesService) -> None:
     """Verifica que una anulación genere un ajuste en la exportación y siga validando contra el esquema."""
     # Anular una venta en el período abierto
-    servicio.anular_venta("v-1", "admin", "Cancelación por solicitud del cliente")
+    servicio.anular_venta("v-1", Identidad(remitente_token="admin", rol=Rol.ADMINISTRADOR), "Cancelación por solicitud del cliente")
 
     contenido_bytes = servicio.exportar("2026-10", "json")
     doc = json.loads(contenido_bytes.decode("utf-8"))

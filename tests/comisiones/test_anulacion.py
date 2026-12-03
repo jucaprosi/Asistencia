@@ -8,6 +8,7 @@ from datetime import date
 from decimal import Decimal
 import pytest
 
+from features.seguridad.seguridad_service import Identidad, Rol
 from features.comisiones.comisiones_service import (
     ComisionesService,
 )
@@ -57,7 +58,7 @@ def test_anulacion_crea_ajuste_negativo_sin_alterar_demas(
             Escalon(desde_monto=Decimal("1000.0"), porcentaje=Decimal("10.0")),
         ),
     )
-    servicio.crear_regla("admin", regla)
+    servicio.crear_regla(Identidad(remitente_token="admin", rol=Rol.ADMINISTRADOR), regla)
 
     # 1. Tres ventas fijadas en octubre
     c1 = servicio.calcular("v-1", "vend-1", None, "prod", Decimal("333.33"), date(2026, 10, 5))
@@ -73,7 +74,7 @@ def test_anulacion_crea_ajuste_negativo_sin_alterar_demas(
     assert total_inicial == Decimal("110.00")
 
     # 2. El administrador anula la venta de 700.10 (v-2)
-    ajuste = servicio.anular_venta("v-2", "admin-token", "Cancelación por cliente")
+    ajuste = servicio.anular_venta("v-2", Identidad(remitente_token="admin-token", rol=Rol.ADMINISTRADOR), "Cancelación por cliente")
 
     # Verificar ajuste generado
     assert ajuste.estado == EstadoComision.AJUSTADA
