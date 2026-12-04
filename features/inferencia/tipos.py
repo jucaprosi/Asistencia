@@ -23,6 +23,7 @@ __all__ = [
     "RespuestaNoUtilizable",
     "ResultadoNeutro",
     "TiempoAgotado",
+    "Transcripcion",
     "UsoTokens",
 ]
 
@@ -90,6 +91,17 @@ class RespuestaInferencia:
     uso: UsoTokens
     modelo: str  # nombre concreto, solo para trazas
     contexto_turno: Mapping[str, Any] = field(default_factory=dict)
+
+
+# ¤inferencia
+@dataclass(frozen=True)
+class Transcripcion:
+    """Texto de un audio (T-425). No lleva quién habla ni rasgos de la voz; el audio no se guarda."""
+
+    texto: str
+    uso: UsoTokens
+    costo_usd: Decimal
+    modelo: str
 
 
 # ¤inferencia

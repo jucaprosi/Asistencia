@@ -16,6 +16,8 @@ Contrato:
 - ``generar(peticion) -> RespuestaInferencia``; falla cerrada con ``InferenciaNoDisponible``. Se reserva la
   entrada estimada más ``max_output_tokens`` y se concilia con el costo real. ``plazo_s`` es lo que queda del
   turno: un único reintento ante 5xx o 429 cabe dentro de ese mismo plazo y vuelve a reservar cuota.
+- ``transcribir(audio, mime, plazo_s, perfil="economico") -> Transcripcion`` (T-425): valida el MIME y el tamaño
+  antes de gastar y luego aplica la misma reserva, plazo y reintento que ``generar``. El audio no se guarda.
 - ``estado() -> EstadoInferencia``.
 
 ``MODELOS_PERMITIDOS`` es la lista blanca en código; ``config_inferencia.yaml`` solo selecciona dentro de ella.
@@ -32,7 +34,7 @@ import random
 import time
 from decimal import Decimal
 from pathlib import Path
-from typing import Any, Callable, Mapping
+from typing import Any, Callable, Literal, Mapping
 
 import yaml
 
@@ -47,6 +49,7 @@ from features.inferencia.tipos import (
     RespuestaNoUtilizable,
     ResultadoNeutro,
     TiempoAgotado,
+    Transcripcion,
     UsoTokens,
 )
 
@@ -63,6 +66,7 @@ __all__ = [
     "RespuestaNoUtilizable",
     "ResultadoNeutro",
     "TiempoAgotado",
+    "Transcripcion",
     "UsoTokens",
     "cargar_config",
 ]
@@ -254,6 +258,65 @@ class InferenciaService:
         if peticion.plazo_s <= 0:
             raise TiempoAgotado("plazo_agotado")
         contenidos = [_contenido(m) for m in peticion.mensajes]
+        respuesta, real = self._llamar_con_reintento(
+            modelo,
+            contenidos,
+            _estimar_tokens(peticion),
+            limite,
+            lambda restante, max_salida: self._configuracion(peticion, restante, max_salida),
+        )
+        return _a_respuesta(respuesta, modelo, real)
+
+    # ¤inferencia
+    def transcribir(
+        self, audio: bytes, mime: str, plazo_s: float, perfil: Literal["principal", "economico"] = "economico"
+    ) -> Transcripcion:
+        """Texto de un audio con Gemini en Vertex (T-425). El audio se procesa y se descarta: no se guarda ni se registra."""
+        limite = time.monotonic() + plazo_s
+        motivo = self._motivo_no_disponible()
+        if motivo:
+            raise InferenciaNoDisponible(motivo)
+        modelo = self._modelo_de(perfil)
+        if plazo_s <= 0:
+            raise TiempoAgotado("plazo_agotado")
+        ajustes = self._config.get("audio")
+        if not isinstance(ajustes, Mapping):
+            raise InferenciaNoDisponible("configuracion_invalida")
+        # R1: la entrada se valida antes de reservar cuota o llamar al proveedor.
+        tipo = str(mime).split(";", 1)[0].strip().lower()
+        if tipo not in (ajustes.get("mimes_permitidos") or ()):
+            raise InferenciaNoDisponible("audio_formato_no_permitido")
+        if not 0 < len(audio) <= int(ajustes["max_bytes"]):
+            raise InferenciaNoDisponible("audio_tamano_invalido")
+        instruccion = str(ajustes["instruccion"])
+        respuesta, real = self._llamar_con_reintento(
+            modelo,
+            [{"role": "user", "parts": [{"inline_data": {"mime_type": tipo, "data": audio}}]}],
+            math.ceil(len(audio) / int(ajustes["bytes_por_token_estimado"])),
+            limite,
+            lambda restante, max_salida: {
+                "system_instruction": instruccion,
+                "automatic_function_calling": {"disable": True},
+                "max_output_tokens": max_salida,
+                "http_options": {"timeout": max(1, int(restante * 1000))},
+            },
+        )
+        texto = _texto_transcrito(respuesta)
+        entrada, salida = _tokens_de(respuesta)
+        # R6: solo modelo, tokens y costo; nunca el texto ni el audio.
+        _LOG.debug("transcripcion modelo=%s entrada=%s salida=%s costo=%s", modelo, entrada, salida, real)
+        return Transcripcion(texto=texto, uso=UsoTokens(entrada, salida, real), costo_usd=real, modelo=modelo)
+
+    # ¤inferencia
+    def _llamar_con_reintento(
+        self,
+        modelo: str,
+        contenidos: list[dict[str, Any]],
+        entrada_estimada: int,
+        limite: float,
+        configurar: Callable[[float, int], dict[str, Any]],
+    ) -> tuple[Any, Decimal]:
+        """Reserva el peor caso, llama al proveedor con un único reintento ante 5xx o 429 y concilia con el real."""
         max_salida = int(self._config["max_output_tokens"])
         reintentos = int(self._config.get("reintentos", 1))
         espera_base = float(self._config.get("espera_reintento_s", 1.0))
@@ -264,12 +327,12 @@ class InferenciaService:
                 raise TiempoAgotado("plazo_agotado")
             # La cuota se consulta después de la falla cerrada y antes del proveedor: una petición inválida no gasta.
             # Se reserva el peor caso (entrada estimada + salida máxima) y luego se concilia con el real (C3).
-            reservado = self._costo(modelo, _estimar_tokens(peticion), max_salida)
+            reservado = self._costo(modelo, entrada_estimada, max_salida)
             if self._cuota is not None and not self._cuota.reservar(reservado):
                 raise InferenciaNoDisponible("tope_diario_alcanzado")
             try:
                 respuesta = self._cliente_real().models.generate_content(
-                    model=modelo, contents=contenidos, config=self._configuracion(peticion, restante, max_salida)
+                    model=modelo, contents=contenidos, config=configurar(restante, max_salida)
                 )
             except Exception as exc:  # noqa: BLE001 - el SDK y httpx tienen varias jerarquías
                 # La reserva se conserva: el proveedor pudo haber cobrado la llamada fallida.
@@ -290,7 +353,7 @@ class InferenciaService:
                 except Exception as exc:  # noqa: BLE001 - K3: la respuesta ya está pagada
                     # Queda la reserva del peor caso: el tope sobrestima, nunca subestima.
                     _LOG.warning("conciliacion_fallida tipo=%s reservado=%s real=%s", type(exc).__name__, reservado, real)
-            return _a_respuesta(respuesta, modelo, real)
+            return respuesta, real
         raise InferenciaNoDisponible("proveedor_no_disponible")  # pragma: no cover
 
     # ¤inferencia
@@ -348,6 +411,24 @@ def _parte_desde_contexto(parte: Mapping[str, Any]) -> dict[str, Any]:
     if parte.get("firma"):
         salida["thought_signature"] = base64.b64decode(parte["firma"])
     return salida
+
+
+# ¤inferencia
+def _texto_transcrito(respuesta: Any) -> str:
+    """Texto recortado de la transcripción; vacío o con un final fuera de ``_FINALES_UTILIZABLES`` no se usa (R4)."""
+    candidatos = _campo(respuesta, "candidates") or []
+    if not candidatos:
+        raise RespuestaNoUtilizable("respuesta_vacia")
+    candidato = candidatos[0]
+    final = _campo(candidato, "finish_reason")
+    final = str(getattr(final, "name", final) or "")
+    if final not in _FINALES_UTILIZABLES:
+        raise RespuestaNoUtilizable(final.lower())
+    partes = _campo(_campo(candidato, "content"), "parts") or []
+    texto = "".join(t for t in (_campo(parte, "text") for parte in partes) if isinstance(t, str)).strip()
+    if not texto:
+        raise RespuestaNoUtilizable("respuesta_vacia")
+    return texto
 
 
 # ¤inferencia
