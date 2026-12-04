@@ -32,6 +32,32 @@ HERRAMIENTAS_CON_PROPIEDAD_OBLIGATORIA = {
 
 
 # ¤agente-enrutador
+def _campos_de_esquema(esquema: Mapping[str, Any]) -> tuple[tuple[str, ...], dict[str, str]]:
+    """Rutas ``x-pii`` y mapa ruta -> pattern de los ``x-pii-exento`` con pattern (``a.b``, ``lista[]``)."""
+    campos_pii: list[str] = []
+    campos_exentos: dict[str, str] = {}
+
+    def _recorrer(nodo: Any, ruta: str) -> None:
+        if not isinstance(nodo, Mapping):
+            return
+        if ruta:
+            if nodo.get("x-pii"):
+                campos_pii.append(ruta)
+            patron = nodo.get("pattern")
+            if nodo.get("x-pii-exento") is True and isinstance(patron, str):
+                campos_exentos[ruta] = patron
+        propiedades = nodo.get("properties")
+        if isinstance(propiedades, Mapping):
+            for clave, hijo in propiedades.items():
+                _recorrer(hijo, f"{ruta}.{clave}" if ruta else str(clave))
+        items = nodo.get("items")
+        if items is not None:
+            _recorrer(items, f"{ruta}[]")
+
+    _recorrer(esquema, "")
+    return tuple(campos_pii), campos_exentos
+
+# ¤agente-enrutador
 class BucleHerramientas:
     """Ejecuta el ciclo de llamadas al modelo y ejecución de herramientas con tope y degradación."""
 
@@ -42,8 +68,12 @@ class BucleHerramientas:
         herramientas_service: Any,
         observabilidad: Any,
         reloj: Callable[[], float] = time.monotonic,
+        *,
+        seguridad: Any,
     ) -> None:
         self._config = config
+        # INV_PII_FUERA_DEL_MODELO (T-407): toda salida de herramienta se tokeniza antes del historial.
+        self._seguridad = seguridad
         self._reloj = reloj
         # ADR-0021, C1: un solo presupuesto de tiempo para todo el turno, no uno por vuelta.
         self._plazo_turno_s = float(config.get("timeout_modelo_s", 45))
@@ -274,12 +304,45 @@ class BucleHerramientas:
                         acuse_emitido=hubo_acuse[0],
                     )
 
-                # Inyectar resultado de herramienta al historial para la siguiente iteración
+                # T-407, R1-R4: tokenizar la salida con las anotaciones x-pii del esquema; falla cerrado.
+                definicion = next(
+                    (h for h in herramientas_disponibles if getattr(h, "nombre", None) == nombre_h), None
+                )
+                campos_pii, campos_exentos = _campos_de_esquema(getattr(definicion, "esquema_salida", None) or {})
+                try:
+                    salida_tokenizada = self._seguridad.tokenizar_estructura(
+                        dict(resultado_h.salida),
+                        conversacion_id,
+                        titular_hash=getattr(identidad, "numero_hash", None) if identidad is not None else None,
+                        campos_pii=campos_pii,
+                        campos_exentos=campos_exentos,
+                    )
+                except Exception as exc:
+                    self._observabilidad.log(
+                        "ERROR",
+                        "salida_herramienta_no_tokenizada",
+                        herramienta=nombre_h,
+                        tipo_error=type(exc).__name__,
+                        traza_id=traza_id,
+                    )
+                    return self._generar_degradacion(
+                        motivo="herramienta_caida",
+                        detalle=f"No se pudo tokenizar la salida de {nombre_h}.",
+                        propiedad_id=propiedad_id,
+                        herramientas_usadas=herramientas_usadas,
+                        tokens_in=total_tokens_in,
+                        tokens_out=total_tokens_out,
+                        costo=costo_total,
+                        modelo=ultimo_modelo,
+                        acuse_emitido=hubo_acuse[0],
+                    )
+
+                # Inyectar resultado tokenizado de herramienta al historial para la siguiente iteración
                 mensajes.append({
                     "role": "tool",
                     "id": llamada.id,
                     "name": nombre_h,
-                    "content": json.dumps(dict(resultado_h.salida)),
+                    "content": json.dumps(salida_tokenizada),
                 })
 
         # Superó el tope de 6 iteraciones
