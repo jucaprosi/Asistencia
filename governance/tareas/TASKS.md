@@ -91,7 +91,9 @@
 | **Ola 37** | `T-499` (`seguridad`) · `T-500` (`infraestructura`) · `T-512` (`crm_conector`) · `T-513` (`seguridad`) | Inventario; respaldo; reintentos del CRM; teléfonos |
 | **Ola 38** | `T-494` (`infraestructura`) · `T-496` (`seguridad`) | Variables de privacidad; datos sensibles |
 | **Ola 39** | `T-495` (`web_huespedes`) · `T-497` (pasillo) · `T-514` (`seguridad`) | Página de privacidad; derivación; testigo de la clave |
-| **Ola 40** | `T-498` (`seguridad`) | Aviso ampliado |
+| **Ola 40** | `T-498` (`seguridad`) · `T-517` (`web_huespedes`) | Aviso ampliado; pie del sitio |
+| **Ola 41** | `T-518` (`seguridad`) · `T-519` (`agente`) · `T-520` (`pms_conector`) · `T-521` (`arm_jarvis`) | Plazo de 12 meses en las salas |
+| **Ola 42** | `T-522` (pasillo) | Purga programada con el plazo de 12 meses |
 
 Estados: `pendiente` → `boceto` → `sellada` · `bloqueada`.
 
@@ -4036,6 +4038,182 @@ arbitro = "tests/seguridad/test_aviso_sensibles.py; arnés Exit Code 0"
 "tests/seguridad/test_t476_aviso_audio.py" = "Solo el literal y la versión del aviso."
 ```
 Entregables: aviso versión 2.2 con las frases aprobadas.
+
+### T-517 — Web pública: el pie enlaza al aviso
+`¤web-huespedes`
+```toml
+id = "T-517"
+ola = 40
+fase = 9
+estado = "pendiente"
+sala = "web_huespedes"
+rol = "¤¤frontend-developer"
+requisitos = ["RF-PRIV-01"]
+depende_de = ["T-495"]
+bloqueada_por = []
+propiedad = [
+  "features/web_huespedes/templates/base.html",
+  "tests/web_huespedes/test_pie_privacidad.py",
+]
+crea = ["tests/web_huespedes/test_pie_privacidad.py"]
+consume = []
+arbitro = "tests/web_huespedes/test_pie_privacidad.py; arnés Exit Code 0"
+[limites]
+"features/web_huespedes/templates/base.html" = "Solo el párrafo aviso-privacidad del pie."
+```
+Entregables: el pie deja de contradecir el aviso y enlaza a /privacidad.
+
+## Ola 41 — Plazo de 12 meses en las salas
+
+### T-518 — Seguridad: la bóveda y la ficha de huésped duran 365 días
+`¤seguridad-canal`
+```toml
+id = "T-518"
+ola = 41
+fase = 9
+estado = "pendiente"
+sala = "seguridad"
+rol = "¤¤security-engineer"
+requisitos = ["RF-PRIV-03"]
+depende_de = ["T-482", "T-493"]
+bloqueada_por = ["contador: campos y plazo tributarios (ADR-0027)"]
+propiedad = [
+  "features/seguridad/retencion_internal.py",
+  "docs/modulos/seguridad.md",
+  "tests/seguridad/test_plazo_titular.py",
+]
+crea = ["tests/seguridad/test_plazo_titular.py"]
+consume = []
+arbitro = "tests/seguridad/test_plazo_titular.py; arnés Exit Code 0"
+[limites]
+"features/seguridad/retencion_internal.py" = "Solo los plazos de la bóveda y de la ficha de huésped."
+"docs/modulos/seguridad.md" = "Solo la sección de la retención."
+```
+Entregables: ningún dato de contacto sin obligación tributaria dura más de 365 días.
+
+**Estado:** bloqueada por el contador (campos y plazo tributarios) y sin spec; la spec se escribe antes del rojo. Nadie la toma para rojo hasta entonces.
+
+### T-519 — Agente: las conversaciones sin actividad se pueden listar
+`¤agente-enrutador`
+```toml
+id = "T-519"
+ola = 41
+fase = 9
+estado = "pendiente"
+sala = "agente"
+rol = "¤¤developer-architect"
+requisitos = ["RF-PRIV-03"]
+depende_de = ["T-477"]
+bloqueada_por = ["contador: campos y plazo tributarios (ADR-0027)"]
+propiedad = [
+  "features/agente/agente_service.py",
+  "features/agente/memoria_internal.py",
+  "docs/modulos/agente.md",
+  "tests/agente/test_conversaciones_vencidas.py",
+]
+crea = ["tests/agente/test_conversaciones_vencidas.py"]
+consume = []
+arbitro = "tests/agente/test_conversaciones_vencidas.py; arnés Exit Code 0"
+[limites]
+"features/agente/agente_service.py" = "Solo el listado de conversaciones vencidas."
+"features/agente/memoria_internal.py" = "Solo la consulta por último mensaje."
+"docs/modulos/agente.md" = "Solo la sección de la retención."
+```
+Entregables: la compuerta entrega las conversaciones cuyo último mensaje es anterior al corte.
+
+**Estado:** bloqueada por el contador (campos y plazo tributarios) y sin spec; la spec se escribe antes del rojo. Nadie la toma para rojo hasta entonces.
+
+### T-520 — PMS: las reservas se anonimizan 365 días después de la salida
+`¤pms-conector`
+```toml
+id = "T-520"
+ola = 41
+fase = 9
+estado = "pendiente"
+sala = "pms_conector"
+rol = "¤¤integration-engineer"
+requisitos = ["RF-PRIV-03"]
+depende_de = ["T-479", "T-491"]
+bloqueada_por = ["contador: campos y plazo tributarios (ADR-0027)"]
+propiedad = [
+  "features/pms_conector/pms_conector_service.py",
+  "features/pms_conector/persistencia_internal.py",
+  "docs/modulos/pms_conector.md",
+  "tests/pms_conector/test_vencidas_por_plazo.py",
+]
+crea = ["tests/pms_conector/test_vencidas_por_plazo.py"]
+consume = []
+arbitro = "tests/pms_conector/test_vencidas_por_plazo.py; arnés Exit Code 0"
+[limites]
+"features/pms_conector/pms_conector_service.py" = "Solo el vencimiento por plazo."
+"features/pms_conector/persistencia_internal.py" = "Solo las consultas de este pedido."
+"docs/modulos/pms_conector.md" = "Solo la sección de la retención."
+```
+Entregables: las reservas con salida hace más de 365 días quedan anonimizadas.
+
+**Estado:** bloqueada por el contador (campos y plazo tributarios) y sin spec; la spec se escribe antes del rojo. Nadie la toma para rojo hasta entonces.
+
+### T-521 — ARM: los datos de contacto de ventas vencen a los 365 días
+`¤arm-jarvis`
+```toml
+id = "T-521"
+ola = 41
+fase = 9
+estado = "pendiente"
+sala = "arm_jarvis"
+rol = "¤¤developer-architect"
+requisitos = ["RF-PRIV-03"]
+depende_de = ["T-480", "T-491"]
+bloqueada_por = ["contador: campos y plazo tributarios (ADR-0027)"]
+propiedad = [
+  "features/arm_jarvis/arm_jarvis_service.py",
+  "features/arm_jarvis/persistencia_internal.py",
+  "docs/modulos/arm_jarvis.md",
+  "tests/arm_jarvis/test_vencidas_por_plazo.py",
+]
+crea = ["tests/arm_jarvis/test_vencidas_por_plazo.py"]
+consume = []
+arbitro = "tests/arm_jarvis/test_vencidas_por_plazo.py; arnés Exit Code 0"
+[limites]
+"features/arm_jarvis/arm_jarvis_service.py" = "Solo el vencimiento por plazo."
+"features/arm_jarvis/persistencia_internal.py" = "Solo las consultas de este pedido."
+"docs/modulos/arm_jarvis.md" = "Solo la sección de la retención."
+```
+Entregables: las ventas vencidas conservan solo la identidad tributaria.
+
+**Estado:** bloqueada por el contador (campos y plazo tributarios) y sin spec; la spec se escribe antes del rojo. Nadie la toma para rojo hasta entonces.
+
+## Ola 42 — Plazo de 12 meses en la purga programada
+
+### T-522 — Pasillo central: la purga programada aplica el plazo de 12 meses
+`¤seguridad-canal`
+```toml
+id = "T-522"
+ola = 42
+fase = 9
+estado = "pendiente"
+sala = "pasillo_central"
+rol = "¤¤developer-architect"
+requisitos = ["RF-PRIV-03"]
+depende_de = ["T-473", "T-478", "T-481", "T-483", "T-491", "T-518", "T-519", "T-520", "T-521"]
+bloqueada_por = ["contador: campos y plazo tributarios (ADR-0027)"]
+propiedad = [
+  "app_core/worker.py",
+  "docs/modulos/app_core.md",
+  "tests/app_core/test_purga_plazo_titular.py",
+]
+crea = ["tests/app_core/test_purga_plazo_titular.py"]
+consume = []
+arbitro = "tests/app_core/test_purga_plazo_titular.py; arnés Exit Code 0"
+[limites]
+"app_core/worker.py" = "Solo purgar_retencion."
+"docs/modulos/app_core.md" = "Solo la sección de la retención."
+```
+Entregables: cada titular vencido (salida si reservó por este chat; último mensaje en los demás casos) se borra en todas las salas.
+
+**Estado:** bloqueada por el contador (campos y plazo tributarios) y sin spec; la spec se escribe antes del rojo. Nadie la toma para rojo hasta entonces.
+
+**contrato_pendiente:** no está verificado cómo obtiene el pasillo, para quien no reservó, el `numero_hash` y el teléfono que piden `seguridad.borrar_datos_de` y `arm.anonimizar_cliente`. Se resuelve en la spec.
 
 ---
 
