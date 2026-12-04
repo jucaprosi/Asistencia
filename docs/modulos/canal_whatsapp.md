@@ -80,6 +80,24 @@ Entrega a `usar` los bytes y el tipo MIME de un audio y devuelve lo que `usar` d
 - **Eliminación.** El audio se guarda (almacén y `canal.medios`) antes de `usar`. Después, con éxito o con excepción, se intentan los dos borrados: `AlmacenamientoMedios.eliminar` y `RepositorioCanal.eliminar_medio`.
 - **Borrado fallido.** Log `ERROR` `AUDIO_NO_ELIMINADO` con `medio` (huella del `medio_id`, solo letras) y `error` (clase). Si `usar` terminó bien, lanza `ErrorCanalWhatsapp` con código `audio_no_eliminado`; si `usar` falló, sale su excepción. La fila conserva `expira_en`.
 
+## Cliente de Meta (T-432)
+
+```python
+def crear_cliente_meta(config: Mapping[str, Any]) -> Any | None: ...
+```
+
+Lee `numero_id` y `token_acceso` ya resueltos, `version_api` del primer nivel (por omisión `v21.0`) y, si existe, `cliente_meta` (`timeout_s`, `dominios_medios`). Devuelve `None` si el token o el número faltan, están vacíos o conservan `${`. El cliente vive en `cliente_meta_internal.py`; fuera de la sala se obtiene solo con esta función.
+
+| Método | Petición |
+| :--- | :--- |
+| `enviar(payload) -> dict` | `POST {base}/{version}/{numero_id}/messages`; exige `messages[0].id`. |
+| `obtener_url_medio(medio_id) -> {"url", "mime_type"}` | `GET {base}/{version}/{medio_id}`; el `medio_id` se valida antes de pedir. |
+| `descargar_bytes(url) -> bytes` | `GET` solo `https` hacia `dominios_medios` o sus subdominios; máximo 16 MiB, leído por trozos. |
+
+- **Un intento por llamada**, con plazo (`timeout_s`, 10 s) y sin seguir redirecciones. Los reintentos son de `GestorEnvio`.
+- **Errores** (`ErrorClienteMeta`): `Meta respondió con el estado <código>`, `Meta no respondió`, `Meta respondió algo no utilizable`, `medio_id_invalido`, `url_no_permitida`, `medio_demasiado_grande`. No incluyen cuerpo, `payload`, URL ni token.
+- **Logs.** El cliente no registra nada. Al construirlo fija `httpx` y `httpcore` en `WARNING` para todo el proceso, de modo que las URL firmadas no se registren.
+
 ## Módulos internos
 - `webhook_internal.py`: Validación de firma HMAC SHA-256 (`INV_FIRMA_WEBHOOK_META`) en tiempo constante con `hmac.compare_digest`. Desafío de verificación `hub.challenge`. Parseo y extracción de mensajes y actualizaciones de estado.
 - `persistencia_internal.py`: Repositorio SQLite thread-safe para el esquema `canal`. Inserción `ON CONFLICT (mensaje_id) DO NOTHING` para garantizar deduplicación e ingesta durable (`INV_INGESTA_DURABLE`). Registro de marcas de tiempo y transiciones de estado.
