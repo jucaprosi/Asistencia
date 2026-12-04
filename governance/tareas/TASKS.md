@@ -63,7 +63,7 @@
 | **Ola 9** | `T-110` (`webhook_router`) · `T-210` (`compose` + RAG arnés) · `T-310` (`worker` + `panel_crm_router`) · `T-510` (`contenedor` + `.env.example`) | Ensamblaje modular completo en `pasillo_central` (`app_core`) |
 | **Ola 10** | `T-111` (Meta WhatsApp Cloud API) · `T-211` (Gemini en Vertex AI + RAG Corpus Real) · `T-311` (PostgreSQL RLS + Multi-propiedad) · `T-410` (Carga 200 msg/min + `agent-net`) | TASK-001, TASK-002, TASK-003, TASK-004 y carga beta |
 | **Ola 11** | `T-610` (Respaldos y restauración en Cloud SQL) · `T-810` (HTTPS de Cloud Run + claves VAPID) | TASK-005, TASK-006, producción en Google Cloud y terminal móvil |
-| **Ola 12** | `T-611` (Proveedor CRM Cloud Real + Cierre Producción) | TASK-007 y TASK-008 |
+| **Ola 12** | `T-611` (Proveedor CRM Cloud Real + Cierre Producción) · `T-524` (`panel_operativo`, caché del Service Worker) | TASK-007 y TASK-008; la versión de la caché del panel sale del contenido precargado |
 | **Ola 13** | `T-901` (C1, pasillo) · `T-439` (`panel_operativo`) · `T-453` (`comisiones`) · `T-462` (`seguridad`) | Fail-fast del montaje; sal de sesión; comisiones autoriza de verdad; identificador con clave |
 | **Ola 14** | `T-902` (C2 — Profundizar pruebas de contrato dobles vs compuertas) · `T-437` (C4, `panel_operativo`) · `T-467` (`seguridad`) · `T-470` (`pms_conector`) | Contratos tipados y mutantes muertos; períodos del panel desde el reloj; teléfonos internacionales; remitente en la reserva |
 | **Ola 15** | `T-903` (C3 — Árbitro real de escritura conforme y casos sintéticos) · `T-434` (C4, `arm_jarvis`) · `T-435` (C4, `herramientas_glamping`) · `T-436` (C4, `pms_conector`) | Escritura conforme; reloj inyectable y pruebas sin fecha fija |
@@ -993,6 +993,42 @@ fecha_arbitro = "2026-11-03"
 comando_arbitro = "pytest tests/integracion/test_fase7.py"
 ```
 Entregables: prueba E2E de producción en `tests/integracion/test_fase7.py` contra el proveedor CRM elegido (`ADR-0008`/`S-05`) y cierre de `TASK-007-integracion-crm.md`. **Estado:** Pendiente de integración real contra SaaS de CRM en vivo (validada contra FakeCRM). **Hecho cuando** TASK-007 pasa a `sellada` y el propietario aprueba el hito de producción.
+
+### T-524 — Panel operativo: la versión de la caché del Service Worker sale del contenido precargado
+`¤panel-operativo`
+```toml
+id = "T-524"
+ola = 12
+fase = 8
+estado = "pendiente"
+sala = "panel_operativo"
+rol = "¤¤frontend-developer"
+requisitos = ["RF-PAN-11"]
+depende_de = ["T-801"]
+bloqueada_por = []
+propiedad = [
+  "features/panel_operativo/version_cache_internal.py",
+  "features/panel_operativo/bff_internal.py",
+  "features/panel_operativo/estaticos/sw.js",
+  "features/panel_operativo/ui/tests/sw/precarga.spec.ts",
+  "tests/panel_operativo/test_t524_version_cache.py",
+  "tests/app_core/test_worker_y_panel.py",
+  "docs/modulos/panel_operativo.md",
+]
+crea = [
+  "features/panel_operativo/version_cache_internal.py",
+  "features/panel_operativo/ui/tests/sw/precarga.spec.ts",
+  "tests/panel_operativo/test_t524_version_cache.py",
+]
+consume = []
+arbitro = "tests/panel_operativo/test_t524_version_cache.py; features/panel_operativo/ui/tests/sw/precarga.spec.ts; tests/app_core/test_worker_y_panel.py; arnés Exit Code 0"
+[limites]
+"features/panel_operativo/bff_internal.py" = "Solo la ruta /panel/sw.js: crear_router_bff la registra y crear_app_panel pierde su copia."
+"features/panel_operativo/estaticos/sw.js" = "Solo la línea de CACHE_NAME y, en install, la precarga de SHELL_ASSETS con cache 'reload'. No cambia la lista SHELL_ASSETS ni fetch, activate, push o notificationclick."
+"tests/app_core/test_worker_y_panel.py" = "Solo añade la prueba del montaje real de /panel/sw.js. No cambia las que ya existen."
+"docs/modulos/panel_operativo.md" = "Solo la fila de GET /panel/sw.js y el nuevo archivo privado en la tabla de la sala."
+```
+Entregables: el servidor calcula el nombre de la caché del Service Worker a partir de los estáticos que precarga; ninguna ficha que cambie esos estáticos necesita tocar `sw.js`.
 
 ---
 
@@ -2563,7 +2599,7 @@ estado = "pendiente"
 sala = "panel_operativo"
 rol = "¤¤backend-developer"
 requisitos = ["RF-PAN-11", "RF-PAN-12"]
-depende_de = ["T-439"]
+depende_de = ["T-439", "T-524"]
 bloqueada_por = []
 propiedad = [
   "features/panel_operativo/webpush_internal.py",
@@ -3379,7 +3415,7 @@ estado = "pendiente"
 sala = "panel_operativo"
 rol = "¤¤frontend-developer"
 requisitos = ["RF-PAN-07 (extensión)", "TASK-008"]
-depende_de = ["T-801", "T-523"]
+depende_de = ["T-801", "T-523", "T-524"]
 bloqueada_por = []
 propiedad = [
   "features/panel_operativo/bff_internal.py",
@@ -3388,7 +3424,6 @@ propiedad = [
   "features/panel_operativo/ui/p13_inbox_huespedes.ts",
   "features/panel_operativo/estaticos/app.js",
   "features/panel_operativo/estaticos/styles.css",
-  "features/panel_operativo/estaticos/sw.js",
   "features/panel_operativo/ui/tests/bffSimulado.ts",
   "features/panel_operativo/ui/tests/inbox/inbox.spec.ts",
   "tests/panel_operativo/dobles.py",
@@ -3408,7 +3443,6 @@ comando_arbitro = "pytest tests/e2e/test_inbox_huespedes.py"
 [limites]
 "features/panel_operativo/estaticos/app.js" = "Solo el registro de la ruta y la navegación de P-13. No cambia el código de otras pantallas."
 "features/panel_operativo/estaticos/styles.css" = "Solo añade clases con el prefijo .inbox-; el valor claro de --aviso pasa a #8A5300; y, solo en tema oscuro, el color del texto de .banner-offline y .boton-aviso pasa a var(--fondo). No cambia otros tokens ni otras propiedades de las clases que ya existen."
-"features/panel_operativo/estaticos/sw.js" = "Solo el valor de CACHE_NAME y, en install, la precarga de SHELL_ASSETS con cache 'reload'. No cambia la lista SHELL_ASSETS ni fetch, activate, push o notificationclick."
 "features/panel_operativo/ui/tests/bffSimulado.ts" = "Solo añade respuestas simuladas de los endpoints del inbox. No cambia las que ya existen."
 "tests/panel_operativo/dobles.py" = "Solo añade dobles para el inbox. No cambia los dobles que ya existen."
 "docs/modulos/panel_operativo.md" = "Solo la sección de P-13."
