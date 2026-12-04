@@ -13,6 +13,7 @@ from typing import Any, Mapping
 from features.arm_jarvis.arm_jarvis_service import (
     ErrorArm,
     EstadoVenta,
+    Tablero,
     Transicion,
     Venta,
     VentaExtraida,
@@ -681,6 +682,11 @@ class DobleArmJarvisService:
                 continue
             resultado.append(v)
         return tuple(resultado)
+
+    def tablero(self, periodo: str) -> Tablero:
+        # Montos sintéticos por propiedad, coherentes con las líneas de DobleComisionesService para 2026-10.
+        por_propiedad = {"2026-10": (("departamento_centro", Decimal("650.00")), ("glamping", Decimal("200.00")))}
+        return Tablero(periodo=periodo, ventas_por_propiedad=por_propiedad.get(periodo, ()))
 
     def detalle(self, venta_id: str) -> tuple[Venta, tuple[Transicion, ...]]:
         if venta_id not in self.ventas:
