@@ -1381,62 +1381,105 @@ class PanelOperativoService:
 
     # Tablero de comisiones, estado de cuenta y cierre (RF-PAN-04, RF-PAN-05)
     def tablero_comisiones(self, sesion: Sesion, periodo_id: str | None = None) -> dict[str, Any]:
-        """RF-PAN-04: Tablero de ventas y comisiones con filtro por período (P-05)."""
+        """RF-PAN-04: Tablero de ventas y comisiones con filtro por período (P-05). Solo datos reales (T-438)."""
         self._verificar_rol_ventas(sesion)
         periodo_id = periodo_id or self._reloj().strftime("%Y-%m")
+        try:
+            return self._armar_tablero(periodo_id)
+        except ErrorPanel:
+            raise
+        except Exception as exc:
+            raise ErrorPanel(
+                "tablero_no_disponible",
+                "No pudimos leer el tablero de comisiones. Inténtalo de nuevo.",
+                detalle_tecnico=repr(exc),
+            ) from exc
 
-        resumen_gral = {}
-        if self._comisiones is not None and hasattr(self._comisiones, "resumen"):
-            resumen_gral = self._comisiones.resumen(None, periodo_id)
+    def _resumen_tablero(self, vendedor_id: str | None, periodo_id: str) -> Mapping[str, Any] | None:
+        """Resumen de comisiones del período, o None si el período está sin datos (T-438 R1)."""
+        if self._comisiones is None or not hasattr(self._comisiones, "resumen"):
+            return None
+        resumen = self._comisiones.resumen(vendedor_id, periodo_id)
+        claves = ("ventas", "validada", "pendiente", "ajustes", "base_acumulada")
+        if all(Decimal(str(resumen.get(clave, 0) or 0)) == 0 for clave in claves):
+            return None
+        return resumen
 
-        validada = resumen_gral.get("validada", Decimal("0.00"))
-        pendiente = resumen_gral.get("pendiente", Decimal("0.00"))
-        base_acumulada = resumen_gral.get("base_acumulada", Decimal("0.00"))
-        num_ventas = resumen_gral.get("ventas", 0)
+    def _ventas_tablero(self, periodo_id: str) -> list[Any]:
+        """Ventas del período en el ARM; pide páginas hasta que una no aporte ventas nuevas (T-438 R3)."""
+        if self._arm is None or not hasattr(self._arm, "listar"):
+            return []
+        vistas: dict[str, Any] = {}
+        pagina = 1
+        while True:
+            nuevas = [v for v in self._arm.listar(periodo=periodo_id, pagina=pagina) if v.venta_id not in vistas]
+            if not nuevas:
+                return list(vistas.values())
+            for venta in nuevas:
+                vistas[venta.venta_id] = venta
+            pagina += 1
 
-        vendedores_resumen = []
-        vendedores_lista = [
-            ("usr_vendedor_juan", "Juan P."),
-            ("usr_vendedor_ana", "Ana R."),
-        ]
-        for vid, nombre in vendedores_lista:
-            res_v = self._comisiones.resumen(vid, periodo_id) if self._comisiones and hasattr(self._comisiones, "resumen") else {}
-            v_val = res_v.get("validada", Decimal("0.00"))
-            v_pend = res_v.get("pendiente", Decimal("0.00"))
-            v_base = res_v.get("base_acumulada", Decimal("0.00"))
-            v_cnt = res_v.get("ventas", 0)
-            vendedores_resumen.append({
-                "vendedor_id": vid,
-                "nombre": nombre,
-                "ventas": v_cnt,
-                "monto_total": f"{Decimal(str(v_base)):.2f}",
-                "comision_total": f"{Decimal(str(v_val)):.2f}",
-                "pendientes": 1 if v_pend > Decimal("0") else 0,
-                "comision_pendiente": f"{Decimal(str(v_pend)):.2f}",
-            })
+    def _armar_tablero(self, periodo_id: str) -> dict[str, Any]:
+        def monto(resumen: Mapping[str, Any] | None, clave: str) -> str | None:
+            return None if resumen is None else f"{Decimal(str(resumen.get(clave, 0) or 0)):.2f}"
 
-        ventas_por_mes = []
+        def conteo(resumen: Mapping[str, Any] | None) -> int | None:
+            return None if resumen is None else int(resumen.get("ventas", 0) or 0)
+
+        resumen_gral = self._resumen_tablero(None, periodo_id)
+
+        meses = [periodo_id]
         forma = re.fullmatch(r"([0-9]{4})-(0[1-9]|1[0-2])", periodo_id)
         if forma:
             indice = int(forma[1]) * 12 + int(forma[2]) - 1
-            for atras, total_v, total_c in ((2, "10200.00", "1020.00"), (1, "11500.00", "1150.00")):
-                anio, mes = divmod(indice - atras, 12)
-                ventas_por_mes.append({"mes": f"{anio:04d}-{mes + 1:02d}", "total_ventas": total_v, "total_comisiones": total_c})
-        ventas_por_mes.append({"mes": periodo_id, "total_ventas": f"{Decimal(str(base_acumulada)):.2f}", "total_comisiones": f"{Decimal(str(validada)):.2f}"})
+            meses = [f"{a:04d}-{m + 1:02d}" for a, m in (divmod(indice - atras, 12) for atras in (2, 1))] + meses
+        ventas_por_mes = []
+        for mes in meses:
+            resumen_mes = resumen_gral if mes == periodo_id else self._resumen_tablero(None, mes)
+            ventas_por_mes.append({
+                "mes": mes,
+                "total_ventas": monto(resumen_mes, "base_acumulada"),
+                "total_comisiones": monto(resumen_mes, "validada"),
+            })
 
-        ventas_por_propiedad = [
-            {"propiedad_id": "glamping", "nombre": "Glamping San Pablo", "ventas": 1, "monto_total": "200.00"},
-            {"propiedad_id": "departamento_centro", "nombre": "Suites Centro Histórico", "ventas": 2, "monto_total": "650.00"},
-        ]
+        vendedores: dict[str, int] = {}
+        for venta in self._ventas_tablero(periodo_id):
+            vendedores.setdefault(venta.vendedor_id, 0)
+            if venta.estado == EstadoVenta.POR_VALIDAR:
+                vendedores[venta.vendedor_id] += 1
+        ventas_por_vendedor = []
+        for vendedor_id, pendientes in vendedores.items():
+            resumen_v = self._resumen_tablero(vendedor_id, periodo_id)
+            if resumen_v is None and pendientes == 0:
+                continue
+            ventas_por_vendedor.append({
+                "vendedor_id": vendedor_id,
+                "nombre": vendedor_id,
+                "ventas": conteo(resumen_v),
+                "monto_total": monto(resumen_v, "base_acumulada"),
+                "comision_total": monto(resumen_v, "validada"),
+                "pendientes": pendientes,
+                "comision_pendiente": monto(resumen_v, "pendiente"),
+            })
+
+        ventas_por_propiedad = []
+        if self._arm is not None and hasattr(self._arm, "tablero"):
+            for propiedad_id, total in self._arm.tablero(periodo_id).ventas_por_propiedad:
+                ventas_por_propiedad.append({
+                    "propiedad_id": propiedad_id,
+                    "nombre": propiedad_id,
+                    "ventas": None,
+                    "monto_total": f"{Decimal(str(total)):.2f}",
+                })
 
         return {
             "periodo_id": periodo_id,
-            "ventas_mes": f"{Decimal(str(base_acumulada)):.2f}",
-            "comisiones_validadas": f"{Decimal(str(validada)):.2f}",
-            "comisiones_pendientes": f"{Decimal(str(pendiente)):.2f}",
-            "numero_ventas": num_ventas,
+            "ventas_mes": monto(resumen_gral, "base_acumulada"),
+            "comisiones_validadas": monto(resumen_gral, "validada"),
+            "comisiones_pendientes": monto(resumen_gral, "pendiente"),
+            "numero_ventas": conteo(resumen_gral),
             "ventas_por_mes": ventas_por_mes,
-            "ventas_por_vendedor": vendedores_resumen,
+            "ventas_por_vendedor": ventas_por_vendedor,
             "ventas_por_propiedad": ventas_por_propiedad,
         }
 
