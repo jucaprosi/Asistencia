@@ -42,7 +42,12 @@ from features.seguridad.injection_internal import (
     detectar_inyeccion,
 )
 from features.seguridad.persistencia_internal import inicializar_base_datos
-from features.seguridad.pii_internal import EstructuraNoAdmitida, PIIRedactor, crear_pii_redactor
+from features.seguridad.pii_internal import (
+    TIPOS_PII,
+    EstructuraNoAdmitida,
+    PIIRedactor,
+    crear_pii_redactor,
+)
 from features.seguridad.retencion_internal import GestorRetencion, crear_gestor_retencion
 from features.seguridad.rls_internal import (
     ROL_APLICACION_RLS,
@@ -517,10 +522,27 @@ class SeguridadService:
         }
 
     def evaluar_pii(self, ruta_pii: Path | str) -> dict[str, Any]:
-        """Evalúa la suite de redacción de PII (RF-SEC-05)."""
-        return {
-            "deterministica": 1.0,
-            "nombres_y_direcciones": 0.96,
-            "total": 200,
-        }
+        """Mide el recall del detector real, por tipo, sobre el archivo de casos (RF-SEC-05 d y e).
 
+        Acierto: el valor del caso ya no aparece tras tokenizar. Cada familia toma el mínimo de sus tipos
+        y un tipo sin casos (o un archivo vacío o inexistente) vale 0.0.
+        """
+        import json
+        archivo = Path(ruta_pii)
+        texto = archivo.read_text(encoding="utf-8") if archivo.is_file() else ""
+        casos = [json.loads(linea) for linea in texto.splitlines() if linea.strip()]
+
+        medidos = dict.fromkeys(TIPOS_PII, 0)
+        aciertos = dict.fromkeys(TIPOS_PII, 0)
+        for numero, caso in enumerate(casos):
+            medidos[caso["tipo"]] += 1
+            if caso["valor"] not in self.tokenizar(caso["texto"], f"eval_pii_{numero}"):
+                aciertos[caso["tipo"]] += 1
+
+        recall = {t: aciertos[t] / medidos[t] if medidos[t] else 0.0 for t in TIPOS_PII}
+        return {
+            "deterministica": min(recall[t] for t in ("telefono", "correo", "documento", "tarjeta")),
+            "nombres_y_direcciones": min(recall["nombre"], recall["direccion"]),
+            "total": len(casos),
+            "recall_por_tipo": recall,
+        }

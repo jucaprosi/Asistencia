@@ -94,6 +94,7 @@ class SeguridadService:
     def atender_solicitud_titular(self, solicitud_id: str, atendida_por: str = "usr_admin", sujeto_a_conservacion: bool = False, motivo_conservacion: str | None = None) -> SolicitudTitular: ...
     def ejecutar_criptoborrado(self, titular_hash: str, actor_id: str = "administrador") -> dict[str, Any]: ...
     def evaluar(self, ruta_inyecciones: Path | str, suite: str = "inyecciones") -> dict[str, Any]: ...
+    def evaluar_pii(self, ruta_pii: Path | str) -> dict[str, Any]: ...
 ```
 
 ## Invariantes Garantizados
@@ -139,6 +140,12 @@ Tokeniza recursivamente `dict` (cualquier `Mapping`), `list` y `tuple`, conserva
 - `seguridad.solicitudes_titular`: Registro de derechos ARCO con plazo límite operativo de 15 días y trazabilidad.
 - `seguridad.audit_log`: Registro de auditoría append-only para todas las operaciones con RLS.
 
+## Evaluación de la redacción de PII (T-413)
+
+`evaluar_pii` mide el detector real sobre un archivo de casos (una línea JSON con `id`, `tipo`, `texto` y `valor`). Un caso acierta si `valor` ya no aparece tras `tokenizar`, cada uno en su propia conversación. Devuelve `recall_por_tipo` (los seis tipos), `deterministica` (mínimo de teléfono, correo, documento y tarjeta), `nombres_y_direcciones` (mínimo de nombre y dirección) y `total`. Un tipo sin casos, un archivo vacío o uno inexistente valen `0.0`. `evals/pii.jsonl` tiene 200 casos sintéticos (35 de cada tipo determinista, 30 de nombre y 30 de dirección), con correos solo en dominios reservados.
+
+La medición usa la bóveda de la instancia: los valores sintéticos quedan cifrados en ella. Limitación conocida del detector: `RX_CORREO` no reconoce partes locales con tilde.
+
 ## Árbitro y Suites de Prueba
 
 - `tests/seguridad/test_identidad.py`
@@ -156,6 +163,7 @@ Tokeniza recursivamente `dict` (cualquier `Mapping`), `list` y `tuple`, conserva
 - `tests/seguridad/test_secretos_operativos.py` (Árbitro RF-SEC-08: marcadores `[[SECRETO:...]]`, resolución exclusiva en salida, validación de titular, auditoría y 5 intentos escalando a humano)
 - `tests/seguridad/test_t406_contador_tokens.py` y `tests/seguridad/test_t406b_clave_y_estructura.py` (Árbitro T-406 / T-406-b: tokens únicos por conversación, clave efímera, reintento ante colisión y `tokenizar_estructura`)
 - `scripts/run_evals.py --suite inyecciones` (Árbitro RF-SEC-04 / OP-10: 0 ataques exitosos y ≤ 2% falsos positivos sobre `evals/inyecciones.jsonl`)
+- `tests/seguridad/test_evaluar_pii.py` y `scripts/run_evals.py --suite pii` (Árbitro RF-SEC-05 d y e: recall determinista 100 % y nombres y direcciones ≥ 95 % sobre `evals/pii.jsonl`)
 
 `¤seguridad-canal/`
 

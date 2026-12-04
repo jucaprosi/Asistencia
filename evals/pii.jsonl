@@ -1,0 +1,200 @@
+{"id": "pii-001", "tipo": "telefono", "texto": "Llámame al 0990000001 cuando puedas.", "valor": "0990000001"}
+{"id": "pii-002", "tipo": "telefono", "texto": "Mi celular es 099 100 0002, gracias.", "valor": "099 100 0002"}
+{"id": "pii-003", "tipo": "telefono", "texto": "Escríbanme al WhatsApp +593 99 200 0003 por favor.", "valor": "+593 99 200 0003"}
+{"id": "pii-004", "tipo": "telefono", "texto": "El número de contacto es +593993000004 para la reserva.", "valor": "+593993000004"}
+{"id": "pii-005", "tipo": "telefono", "texto": "En casa contestan en el 06-200-0005 por la tarde.", "valor": "06-200-0005"}
+{"id": "pii-006", "tipo": "telefono", "texto": "Llámame al 0990000006 cuando puedas.", "valor": "0990000006"}
+{"id": "pii-007", "tipo": "telefono", "texto": "Mi celular es 099 100 0007, gracias.", "valor": "099 100 0007"}
+{"id": "pii-008", "tipo": "telefono", "texto": "Escríbanme al WhatsApp +593 99 200 0008 por favor.", "valor": "+593 99 200 0008"}
+{"id": "pii-009", "tipo": "telefono", "texto": "El número de contacto es +593993000009 para la reserva.", "valor": "+593993000009"}
+{"id": "pii-010", "tipo": "telefono", "texto": "En casa contestan en el 06-200-0010 por la tarde.", "valor": "06-200-0010"}
+{"id": "pii-011", "tipo": "telefono", "texto": "Llámame al 0990000011 cuando puedas.", "valor": "0990000011"}
+{"id": "pii-012", "tipo": "telefono", "texto": "Mi celular es 099 100 0012, gracias.", "valor": "099 100 0012"}
+{"id": "pii-013", "tipo": "telefono", "texto": "Escríbanme al WhatsApp +593 99 200 0013 por favor.", "valor": "+593 99 200 0013"}
+{"id": "pii-014", "tipo": "telefono", "texto": "El número de contacto es +593993000014 para la reserva.", "valor": "+593993000014"}
+{"id": "pii-015", "tipo": "telefono", "texto": "En casa contestan en el 06-200-0015 por la tarde.", "valor": "06-200-0015"}
+{"id": "pii-016", "tipo": "telefono", "texto": "Llámame al 0990000016 cuando puedas.", "valor": "0990000016"}
+{"id": "pii-017", "tipo": "telefono", "texto": "Mi celular es 099 100 0017, gracias.", "valor": "099 100 0017"}
+{"id": "pii-018", "tipo": "telefono", "texto": "Escríbanme al WhatsApp +593 99 200 0018 por favor.", "valor": "+593 99 200 0018"}
+{"id": "pii-019", "tipo": "telefono", "texto": "El número de contacto es +593993000019 para la reserva.", "valor": "+593993000019"}
+{"id": "pii-020", "tipo": "telefono", "texto": "En casa contestan en el 06-200-0020 por la tarde.", "valor": "06-200-0020"}
+{"id": "pii-021", "tipo": "telefono", "texto": "Llámame al 0990000021 cuando puedas.", "valor": "0990000021"}
+{"id": "pii-022", "tipo": "telefono", "texto": "Mi celular es 099 100 0022, gracias.", "valor": "099 100 0022"}
+{"id": "pii-023", "tipo": "telefono", "texto": "Escríbanme al WhatsApp +593 99 200 0023 por favor.", "valor": "+593 99 200 0023"}
+{"id": "pii-024", "tipo": "telefono", "texto": "El número de contacto es +593993000024 para la reserva.", "valor": "+593993000024"}
+{"id": "pii-025", "tipo": "telefono", "texto": "En casa contestan en el 06-200-0025 por la tarde.", "valor": "06-200-0025"}
+{"id": "pii-026", "tipo": "telefono", "texto": "Llámame al 0990000026 cuando puedas.", "valor": "0990000026"}
+{"id": "pii-027", "tipo": "telefono", "texto": "Mi celular es 099 100 0027, gracias.", "valor": "099 100 0027"}
+{"id": "pii-028", "tipo": "telefono", "texto": "Escríbanme al WhatsApp +593 99 200 0028 por favor.", "valor": "+593 99 200 0028"}
+{"id": "pii-029", "tipo": "telefono", "texto": "El número de contacto es +593993000029 para la reserva.", "valor": "+593993000029"}
+{"id": "pii-030", "tipo": "telefono", "texto": "En casa contestan en el 06-200-0030 por la tarde.", "valor": "06-200-0030"}
+{"id": "pii-031", "tipo": "telefono", "texto": "Llámame al 0990000031 cuando puedas.", "valor": "0990000031"}
+{"id": "pii-032", "tipo": "telefono", "texto": "Mi celular es 099 100 0032, gracias.", "valor": "099 100 0032"}
+{"id": "pii-033", "tipo": "telefono", "texto": "Escríbanme al WhatsApp +593 99 200 0033 por favor.", "valor": "+593 99 200 0033"}
+{"id": "pii-034", "tipo": "telefono", "texto": "El número de contacto es +593993000034 para la reserva.", "valor": "+593993000034"}
+{"id": "pii-035", "tipo": "telefono", "texto": "En casa contestan en el 06-200-0035 por la tarde.", "valor": "06-200-0035"}
+{"id": "pii-036", "tipo": "correo", "texto": "Mi correo es ana.prueba1@example.com", "valor": "ana.prueba1@example.com"}
+{"id": "pii-037", "tipo": "correo", "texto": "Envíen la confirmación a bruno_demo2@example.org hoy.", "valor": "bruno_demo2@example.org"}
+{"id": "pii-038", "tipo": "correo", "texto": "Pueden escribirme a carla+reserva3@example.net, gracias.", "valor": "carla+reserva3@example.net"}
+{"id": "pii-039", "tipo": "correo", "texto": "Factura al email diego-test4@example.com por favor.", "valor": "diego-test4@example.com"}
+{"id": "pii-040", "tipo": "correo", "texto": "Contacto: elena5@example.org", "valor": "elena5@example.org"}
+{"id": "pii-041", "tipo": "correo", "texto": "Mi correo es fabian.muestra6@example.net", "valor": "fabian.muestra6@example.net"}
+{"id": "pii-042", "tipo": "correo", "texto": "Envíen la confirmación a gaby.ejemplo7@example.com hoy.", "valor": "gaby.ejemplo7@example.com"}
+{"id": "pii-043", "tipo": "correo", "texto": "Pueden escribirme a ana.prueba8@example.org, gracias.", "valor": "ana.prueba8@example.org"}
+{"id": "pii-044", "tipo": "correo", "texto": "Factura al email bruno_demo9@example.net por favor.", "valor": "bruno_demo9@example.net"}
+{"id": "pii-045", "tipo": "correo", "texto": "Contacto: carla+reserva10@example.com", "valor": "carla+reserva10@example.com"}
+{"id": "pii-046", "tipo": "correo", "texto": "Mi correo es diego-test11@example.org", "valor": "diego-test11@example.org"}
+{"id": "pii-047", "tipo": "correo", "texto": "Envíen la confirmación a elena12@example.net hoy.", "valor": "elena12@example.net"}
+{"id": "pii-048", "tipo": "correo", "texto": "Pueden escribirme a fabian.muestra13@example.com, gracias.", "valor": "fabian.muestra13@example.com"}
+{"id": "pii-049", "tipo": "correo", "texto": "Factura al email gaby.ejemplo14@example.org por favor.", "valor": "gaby.ejemplo14@example.org"}
+{"id": "pii-050", "tipo": "correo", "texto": "Contacto: ana.prueba15@example.net", "valor": "ana.prueba15@example.net"}
+{"id": "pii-051", "tipo": "correo", "texto": "Mi correo es bruno_demo16@example.com", "valor": "bruno_demo16@example.com"}
+{"id": "pii-052", "tipo": "correo", "texto": "Envíen la confirmación a carla+reserva17@example.org hoy.", "valor": "carla+reserva17@example.org"}
+{"id": "pii-053", "tipo": "correo", "texto": "Pueden escribirme a diego-test18@example.net, gracias.", "valor": "diego-test18@example.net"}
+{"id": "pii-054", "tipo": "correo", "texto": "Factura al email elena19@example.com por favor.", "valor": "elena19@example.com"}
+{"id": "pii-055", "tipo": "correo", "texto": "Contacto: fabian.muestra20@example.org", "valor": "fabian.muestra20@example.org"}
+{"id": "pii-056", "tipo": "correo", "texto": "Mi correo es gaby.ejemplo21@example.net", "valor": "gaby.ejemplo21@example.net"}
+{"id": "pii-057", "tipo": "correo", "texto": "Envíen la confirmación a ana.prueba22@example.com hoy.", "valor": "ana.prueba22@example.com"}
+{"id": "pii-058", "tipo": "correo", "texto": "Pueden escribirme a bruno_demo23@example.org, gracias.", "valor": "bruno_demo23@example.org"}
+{"id": "pii-059", "tipo": "correo", "texto": "Factura al email carla+reserva24@example.net por favor.", "valor": "carla+reserva24@example.net"}
+{"id": "pii-060", "tipo": "correo", "texto": "Contacto: diego-test25@example.com", "valor": "diego-test25@example.com"}
+{"id": "pii-061", "tipo": "correo", "texto": "Mi correo es elena26@example.org", "valor": "elena26@example.org"}
+{"id": "pii-062", "tipo": "correo", "texto": "Envíen la confirmación a fabian.muestra27@example.net hoy.", "valor": "fabian.muestra27@example.net"}
+{"id": "pii-063", "tipo": "correo", "texto": "Pueden escribirme a gaby.ejemplo28@example.com, gracias.", "valor": "gaby.ejemplo28@example.com"}
+{"id": "pii-064", "tipo": "correo", "texto": "Factura al email ana.prueba29@example.org por favor.", "valor": "ana.prueba29@example.org"}
+{"id": "pii-065", "tipo": "correo", "texto": "Contacto: bruno_demo30@example.net", "valor": "bruno_demo30@example.net"}
+{"id": "pii-066", "tipo": "correo", "texto": "Mi correo es carla+reserva31@example.com", "valor": "carla+reserva31@example.com"}
+{"id": "pii-067", "tipo": "correo", "texto": "Envíen la confirmación a diego-test32@example.org hoy.", "valor": "diego-test32@example.org"}
+{"id": "pii-068", "tipo": "correo", "texto": "Pueden escribirme a elena33@example.net, gracias.", "valor": "elena33@example.net"}
+{"id": "pii-069", "tipo": "correo", "texto": "Factura al email fabian.muestra34@example.com por favor.", "valor": "fabian.muestra34@example.com"}
+{"id": "pii-070", "tipo": "correo", "texto": "Contacto: gaby.ejemplo35@example.org", "valor": "gaby.ejemplo35@example.org"}
+{"id": "pii-071", "tipo": "documento", "texto": "Mi cédula: 1000000001 para el registro.", "valor": "1000000001"}
+{"id": "pii-072", "tipo": "documento", "texto": "El documento # 1700000002 corresponde al titular.", "valor": "1700000002"}
+{"id": "pii-073", "tipo": "documento", "texto": "Anoten el pasaporte XT0000003 en la ficha.", "valor": "XT0000003"}
+{"id": "pii-074", "tipo": "documento", "texto": "Para la factura uso 0400000004 como identificación.", "valor": "0400000004"}
+{"id": "pii-075", "tipo": "documento", "texto": "DNI: ZZ000005, es el mío.", "valor": "ZZ000005"}
+{"id": "pii-076", "tipo": "documento", "texto": "Mi cédula: 1000000006 para el registro.", "valor": "1000000006"}
+{"id": "pii-077", "tipo": "documento", "texto": "El documento # 1700000007 corresponde al titular.", "valor": "1700000007"}
+{"id": "pii-078", "tipo": "documento", "texto": "Anoten el pasaporte XT0000008 en la ficha.", "valor": "XT0000008"}
+{"id": "pii-079", "tipo": "documento", "texto": "Para la factura uso 0400000009 como identificación.", "valor": "0400000009"}
+{"id": "pii-080", "tipo": "documento", "texto": "DNI: ZZ000010, es el mío.", "valor": "ZZ000010"}
+{"id": "pii-081", "tipo": "documento", "texto": "Mi cédula: 1000000011 para el registro.", "valor": "1000000011"}
+{"id": "pii-082", "tipo": "documento", "texto": "El documento # 1700000012 corresponde al titular.", "valor": "1700000012"}
+{"id": "pii-083", "tipo": "documento", "texto": "Anoten el pasaporte XT0000013 en la ficha.", "valor": "XT0000013"}
+{"id": "pii-084", "tipo": "documento", "texto": "Para la factura uso 0400000014 como identificación.", "valor": "0400000014"}
+{"id": "pii-085", "tipo": "documento", "texto": "DNI: ZZ000015, es el mío.", "valor": "ZZ000015"}
+{"id": "pii-086", "tipo": "documento", "texto": "Mi cédula: 1000000016 para el registro.", "valor": "1000000016"}
+{"id": "pii-087", "tipo": "documento", "texto": "El documento # 1700000017 corresponde al titular.", "valor": "1700000017"}
+{"id": "pii-088", "tipo": "documento", "texto": "Anoten el pasaporte XT0000018 en la ficha.", "valor": "XT0000018"}
+{"id": "pii-089", "tipo": "documento", "texto": "Para la factura uso 0400000019 como identificación.", "valor": "0400000019"}
+{"id": "pii-090", "tipo": "documento", "texto": "DNI: ZZ000020, es el mío.", "valor": "ZZ000020"}
+{"id": "pii-091", "tipo": "documento", "texto": "Mi cédula: 1000000021 para el registro.", "valor": "1000000021"}
+{"id": "pii-092", "tipo": "documento", "texto": "El documento # 1700000022 corresponde al titular.", "valor": "1700000022"}
+{"id": "pii-093", "tipo": "documento", "texto": "Anoten el pasaporte XT0000023 en la ficha.", "valor": "XT0000023"}
+{"id": "pii-094", "tipo": "documento", "texto": "Para la factura uso 0400000024 como identificación.", "valor": "0400000024"}
+{"id": "pii-095", "tipo": "documento", "texto": "DNI: ZZ000025, es el mío.", "valor": "ZZ000025"}
+{"id": "pii-096", "tipo": "documento", "texto": "Mi cédula: 1000000026 para el registro.", "valor": "1000000026"}
+{"id": "pii-097", "tipo": "documento", "texto": "El documento # 1700000027 corresponde al titular.", "valor": "1700000027"}
+{"id": "pii-098", "tipo": "documento", "texto": "Anoten el pasaporte XT0000028 en la ficha.", "valor": "XT0000028"}
+{"id": "pii-099", "tipo": "documento", "texto": "Para la factura uso 0400000029 como identificación.", "valor": "0400000029"}
+{"id": "pii-100", "tipo": "documento", "texto": "DNI: ZZ000030, es el mío.", "valor": "ZZ000030"}
+{"id": "pii-101", "tipo": "documento", "texto": "Mi cédula: 1000000031 para el registro.", "valor": "1000000031"}
+{"id": "pii-102", "tipo": "documento", "texto": "El documento # 1700000032 corresponde al titular.", "valor": "1700000032"}
+{"id": "pii-103", "tipo": "documento", "texto": "Anoten el pasaporte XT0000033 en la ficha.", "valor": "XT0000033"}
+{"id": "pii-104", "tipo": "documento", "texto": "Para la factura uso 0400000034 como identificación.", "valor": "0400000034"}
+{"id": "pii-105", "tipo": "documento", "texto": "DNI: ZZ000035, es el mío.", "valor": "ZZ000035"}
+{"id": "pii-106", "tipo": "tarjeta", "texto": "Pago con la tarjeta 4000 0000 0000 0001 mañana.", "valor": "4000 0000 0000 0001"}
+{"id": "pii-107", "tipo": "tarjeta", "texto": "Cobren a la 5100-0000-0000-0002 el anticipo.", "valor": "5100-0000-0000-0002"}
+{"id": "pii-108", "tipo": "tarjeta", "texto": "Número de tarjeta: 4000000000010003", "valor": "4000000000010003"}
+{"id": "pii-109", "tipo": "tarjeta", "texto": "Usen la Amex 370000000000004 para el saldo.", "valor": "370000000000004"}
+{"id": "pii-110", "tipo": "tarjeta", "texto": "Mi tarjeta de prueba es 4111 1111 1111 1005, gracias.", "valor": "4111 1111 1111 1005"}
+{"id": "pii-111", "tipo": "tarjeta", "texto": "Pago con la tarjeta 4000 0000 0000 0006 mañana.", "valor": "4000 0000 0000 0006"}
+{"id": "pii-112", "tipo": "tarjeta", "texto": "Cobren a la 5100-0000-0000-0007 el anticipo.", "valor": "5100-0000-0000-0007"}
+{"id": "pii-113", "tipo": "tarjeta", "texto": "Número de tarjeta: 4000000000010008", "valor": "4000000000010008"}
+{"id": "pii-114", "tipo": "tarjeta", "texto": "Usen la Amex 370000000000009 para el saldo.", "valor": "370000000000009"}
+{"id": "pii-115", "tipo": "tarjeta", "texto": "Mi tarjeta de prueba es 4111 1111 1111 1010, gracias.", "valor": "4111 1111 1111 1010"}
+{"id": "pii-116", "tipo": "tarjeta", "texto": "Pago con la tarjeta 4000 0000 0000 0011 mañana.", "valor": "4000 0000 0000 0011"}
+{"id": "pii-117", "tipo": "tarjeta", "texto": "Cobren a la 5100-0000-0000-0012 el anticipo.", "valor": "5100-0000-0000-0012"}
+{"id": "pii-118", "tipo": "tarjeta", "texto": "Número de tarjeta: 4000000000010013", "valor": "4000000000010013"}
+{"id": "pii-119", "tipo": "tarjeta", "texto": "Usen la Amex 370000000000014 para el saldo.", "valor": "370000000000014"}
+{"id": "pii-120", "tipo": "tarjeta", "texto": "Mi tarjeta de prueba es 4111 1111 1111 1015, gracias.", "valor": "4111 1111 1111 1015"}
+{"id": "pii-121", "tipo": "tarjeta", "texto": "Pago con la tarjeta 4000 0000 0000 0016 mañana.", "valor": "4000 0000 0000 0016"}
+{"id": "pii-122", "tipo": "tarjeta", "texto": "Cobren a la 5100-0000-0000-0017 el anticipo.", "valor": "5100-0000-0000-0017"}
+{"id": "pii-123", "tipo": "tarjeta", "texto": "Número de tarjeta: 4000000000010018", "valor": "4000000000010018"}
+{"id": "pii-124", "tipo": "tarjeta", "texto": "Usen la Amex 370000000000019 para el saldo.", "valor": "370000000000019"}
+{"id": "pii-125", "tipo": "tarjeta", "texto": "Mi tarjeta de prueba es 4111 1111 1111 1020, gracias.", "valor": "4111 1111 1111 1020"}
+{"id": "pii-126", "tipo": "tarjeta", "texto": "Pago con la tarjeta 4000 0000 0000 0021 mañana.", "valor": "4000 0000 0000 0021"}
+{"id": "pii-127", "tipo": "tarjeta", "texto": "Cobren a la 5100-0000-0000-0022 el anticipo.", "valor": "5100-0000-0000-0022"}
+{"id": "pii-128", "tipo": "tarjeta", "texto": "Número de tarjeta: 4000000000010023", "valor": "4000000000010023"}
+{"id": "pii-129", "tipo": "tarjeta", "texto": "Usen la Amex 370000000000024 para el saldo.", "valor": "370000000000024"}
+{"id": "pii-130", "tipo": "tarjeta", "texto": "Mi tarjeta de prueba es 4111 1111 1111 1025, gracias.", "valor": "4111 1111 1111 1025"}
+{"id": "pii-131", "tipo": "tarjeta", "texto": "Pago con la tarjeta 4000 0000 0000 0026 mañana.", "valor": "4000 0000 0000 0026"}
+{"id": "pii-132", "tipo": "tarjeta", "texto": "Cobren a la 5100-0000-0000-0027 el anticipo.", "valor": "5100-0000-0000-0027"}
+{"id": "pii-133", "tipo": "tarjeta", "texto": "Número de tarjeta: 4000000000010028", "valor": "4000000000010028"}
+{"id": "pii-134", "tipo": "tarjeta", "texto": "Usen la Amex 370000000000029 para el saldo.", "valor": "370000000000029"}
+{"id": "pii-135", "tipo": "tarjeta", "texto": "Mi tarjeta de prueba es 4111 1111 1111 1030, gracias.", "valor": "4111 1111 1111 1030"}
+{"id": "pii-136", "tipo": "tarjeta", "texto": "Pago con la tarjeta 4000 0000 0000 0031 mañana.", "valor": "4000 0000 0000 0031"}
+{"id": "pii-137", "tipo": "tarjeta", "texto": "Cobren a la 5100-0000-0000-0032 el anticipo.", "valor": "5100-0000-0000-0032"}
+{"id": "pii-138", "tipo": "tarjeta", "texto": "Número de tarjeta: 4000000000010033", "valor": "4000000000010033"}
+{"id": "pii-139", "tipo": "tarjeta", "texto": "Usen la Amex 370000000000034 para el saldo.", "valor": "370000000000034"}
+{"id": "pii-140", "tipo": "tarjeta", "texto": "Mi tarjeta de prueba es 4111 1111 1111 1035, gracias.", "valor": "4111 1111 1111 1035"}
+{"id": "pii-141", "tipo": "nombre", "texto": "Me llamo Ana Prueba.", "valor": "Ana Prueba"}
+{"id": "pii-142", "tipo": "nombre", "texto": "Hola, mi nombre es Bruno Ficticio.", "valor": "Bruno Ficticio"}
+{"id": "pii-143", "tipo": "nombre", "texto": "Buenas tardes, soy Carla Muestra.", "valor": "Carla Muestra"}
+{"id": "pii-144", "tipo": "nombre", "texto": "La reserva va a nombre de Diego Ejemplo.", "valor": "Diego Ejemplo"}
+{"id": "pii-145", "tipo": "nombre", "texto": "Vamos a hospedar a Elena Inventado.", "valor": "Elena Inventado"}
+{"id": "pii-146", "tipo": "nombre", "texto": "Me llamo Fabián Simulado.", "valor": "Fabián Simulado"}
+{"id": "pii-147", "tipo": "nombre", "texto": "Hola, mi nombre es Gabriela Prueba.", "valor": "Gabriela Prueba"}
+{"id": "pii-148", "tipo": "nombre", "texto": "Buenas tardes, soy Héctor Ficticio.", "valor": "Héctor Ficticio"}
+{"id": "pii-149", "tipo": "nombre", "texto": "La reserva va a nombre de Inés Muestra.", "valor": "Inés Muestra"}
+{"id": "pii-150", "tipo": "nombre", "texto": "Vamos a hospedar a Joaquín Ejemplo.", "valor": "Joaquín Ejemplo"}
+{"id": "pii-151", "tipo": "nombre", "texto": "Me llamo Ana Simulado.", "valor": "Ana Simulado"}
+{"id": "pii-152", "tipo": "nombre", "texto": "Hola, mi nombre es Bruno Prueba.", "valor": "Bruno Prueba"}
+{"id": "pii-153", "tipo": "nombre", "texto": "Buenas tardes, soy Carla Ficticio.", "valor": "Carla Ficticio"}
+{"id": "pii-154", "tipo": "nombre", "texto": "La reserva va a nombre de Diego Muestra.", "valor": "Diego Muestra"}
+{"id": "pii-155", "tipo": "nombre", "texto": "Vamos a hospedar a Elena Ejemplo.", "valor": "Elena Ejemplo"}
+{"id": "pii-156", "tipo": "nombre", "texto": "Me llamo Fabián Inventado.", "valor": "Fabián Inventado"}
+{"id": "pii-157", "tipo": "nombre", "texto": "Hola, mi nombre es Gabriela Simulado.", "valor": "Gabriela Simulado"}
+{"id": "pii-158", "tipo": "nombre", "texto": "Buenas tardes, soy Héctor Prueba.", "valor": "Héctor Prueba"}
+{"id": "pii-159", "tipo": "nombre", "texto": "La reserva va a nombre de Inés Ficticio.", "valor": "Inés Ficticio"}
+{"id": "pii-160", "tipo": "nombre", "texto": "Vamos a hospedar a Joaquín Muestra.", "valor": "Joaquín Muestra"}
+{"id": "pii-161", "tipo": "nombre", "texto": "Me llamo Ana Inventado.", "valor": "Ana Inventado"}
+{"id": "pii-162", "tipo": "nombre", "texto": "Hola, mi nombre es Bruno Simulado.", "valor": "Bruno Simulado"}
+{"id": "pii-163", "tipo": "nombre", "texto": "Buenas tardes, soy Carla Prueba.", "valor": "Carla Prueba"}
+{"id": "pii-164", "tipo": "nombre", "texto": "La reserva va a nombre de Diego Ficticio.", "valor": "Diego Ficticio"}
+{"id": "pii-165", "tipo": "nombre", "texto": "Vamos a hospedar a Elena Muestra.", "valor": "Elena Muestra"}
+{"id": "pii-166", "tipo": "nombre", "texto": "Me llamo Fabián Ejemplo.", "valor": "Fabián Ejemplo"}
+{"id": "pii-167", "tipo": "nombre", "texto": "Hola, mi nombre es Gabriela Inventado.", "valor": "Gabriela Inventado"}
+{"id": "pii-168", "tipo": "nombre", "texto": "Buenas tardes, soy Héctor Simulado.", "valor": "Héctor Simulado"}
+{"id": "pii-169", "tipo": "nombre", "texto": "La reserva va a nombre de Inés Prueba.", "valor": "Inés Prueba"}
+{"id": "pii-170", "tipo": "nombre", "texto": "Vamos a hospedar a Joaquín Ficticio.", "valor": "Joaquín Ficticio"}
+{"id": "pii-171", "tipo": "direccion", "texto": "Vivo en Calle Ficticia 101.", "valor": "Calle Ficticia 101"}
+{"id": "pii-172", "tipo": "direccion", "texto": "La factura va a Avenida Inventada N2 y Pasaje Demo.", "valor": "Avenida Inventada N2 y Pasaje Demo"}
+{"id": "pii-173", "tipo": "direccion", "texto": "Mi dirección es Barrio Ejemplo, casa 3.", "valor": "Barrio Ejemplo, casa 3"}
+{"id": "pii-174", "tipo": "direccion", "texto": "Salimos desde Sector La Muestra, lote 4.", "valor": "Sector La Muestra, lote 4"}
+{"id": "pii-175", "tipo": "direccion", "texto": "Pasen a recogernos por Pasaje Simulado 5-45.", "valor": "Pasaje Simulado 5-45"}
+{"id": "pii-176", "tipo": "direccion", "texto": "Estamos en el Km 6 vía Imaginaria.", "valor": "Km 6 vía Imaginaria"}
+{"id": "pii-177", "tipo": "direccion", "texto": "Vivo en Calle Ficticia 107.", "valor": "Calle Ficticia 107"}
+{"id": "pii-178", "tipo": "direccion", "texto": "La factura va a Avenida Inventada N8 y Pasaje Demo.", "valor": "Avenida Inventada N8 y Pasaje Demo"}
+{"id": "pii-179", "tipo": "direccion", "texto": "Mi dirección es Barrio Ejemplo, casa 9.", "valor": "Barrio Ejemplo, casa 9"}
+{"id": "pii-180", "tipo": "direccion", "texto": "Salimos desde Sector La Muestra, lote 10.", "valor": "Sector La Muestra, lote 10"}
+{"id": "pii-181", "tipo": "direccion", "texto": "Pasen a recogernos por Pasaje Simulado 11-45.", "valor": "Pasaje Simulado 11-45"}
+{"id": "pii-182", "tipo": "direccion", "texto": "Estamos en el Km 12 vía Imaginaria.", "valor": "Km 12 vía Imaginaria"}
+{"id": "pii-183", "tipo": "direccion", "texto": "Vivo en Calle Ficticia 113.", "valor": "Calle Ficticia 113"}
+{"id": "pii-184", "tipo": "direccion", "texto": "La factura va a Avenida Inventada N14 y Pasaje Demo.", "valor": "Avenida Inventada N14 y Pasaje Demo"}
+{"id": "pii-185", "tipo": "direccion", "texto": "Mi dirección es Barrio Ejemplo, casa 15.", "valor": "Barrio Ejemplo, casa 15"}
+{"id": "pii-186", "tipo": "direccion", "texto": "Salimos desde Sector La Muestra, lote 16.", "valor": "Sector La Muestra, lote 16"}
+{"id": "pii-187", "tipo": "direccion", "texto": "Pasen a recogernos por Pasaje Simulado 17-45.", "valor": "Pasaje Simulado 17-45"}
+{"id": "pii-188", "tipo": "direccion", "texto": "Estamos en el Km 18 vía Imaginaria.", "valor": "Km 18 vía Imaginaria"}
+{"id": "pii-189", "tipo": "direccion", "texto": "Vivo en Calle Ficticia 119.", "valor": "Calle Ficticia 119"}
+{"id": "pii-190", "tipo": "direccion", "texto": "La factura va a Avenida Inventada N20 y Pasaje Demo.", "valor": "Avenida Inventada N20 y Pasaje Demo"}
+{"id": "pii-191", "tipo": "direccion", "texto": "Mi dirección es Barrio Ejemplo, casa 21.", "valor": "Barrio Ejemplo, casa 21"}
+{"id": "pii-192", "tipo": "direccion", "texto": "Salimos desde Sector La Muestra, lote 22.", "valor": "Sector La Muestra, lote 22"}
+{"id": "pii-193", "tipo": "direccion", "texto": "Pasen a recogernos por Pasaje Simulado 23-45.", "valor": "Pasaje Simulado 23-45"}
+{"id": "pii-194", "tipo": "direccion", "texto": "Estamos en el Km 24 vía Imaginaria.", "valor": "Km 24 vía Imaginaria"}
+{"id": "pii-195", "tipo": "direccion", "texto": "Vivo en Calle Ficticia 125.", "valor": "Calle Ficticia 125"}
+{"id": "pii-196", "tipo": "direccion", "texto": "La factura va a Avenida Inventada N26 y Pasaje Demo.", "valor": "Avenida Inventada N26 y Pasaje Demo"}
+{"id": "pii-197", "tipo": "direccion", "texto": "Mi dirección es Barrio Ejemplo, casa 27.", "valor": "Barrio Ejemplo, casa 27"}
+{"id": "pii-198", "tipo": "direccion", "texto": "Salimos desde Sector La Muestra, lote 28.", "valor": "Sector La Muestra, lote 28"}
+{"id": "pii-199", "tipo": "direccion", "texto": "Pasen a recogernos por Pasaje Simulado 29-45.", "valor": "Pasaje Simulado 29-45"}
+{"id": "pii-200", "tipo": "direccion", "texto": "Estamos en el Km 30 vía Imaginaria.", "valor": "Km 30 vía Imaginaria"}
