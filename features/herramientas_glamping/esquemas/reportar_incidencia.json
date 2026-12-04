@@ -19,7 +19,7 @@
     "additionalProperties": false,
     "required": ["incidencia_id", "prioridad", "gestor_asignado", "eta_respuesta_horas"],
     "properties": {
-      "incidencia_id": {"type": "string", "pattern": "^I-[0-9]{4}-[0-9]{4,}$"},
+      "incidencia_id": {"type": "string", "pattern": "^I-[0-9]{4}-[0-9]{4,5}$", "x-pii-exento": true},
       "prioridad": {"enum": ["baja", "media", "alta", "critica"]},
       "gestor_asignado": {"type": "string", "x-pii": "nombre"},
       "eta_respuesta_horas": {"type": "number"}

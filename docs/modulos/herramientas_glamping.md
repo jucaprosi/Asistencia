@@ -102,8 +102,9 @@ La sala dueña del dato declara en el esquema de `salida` qué campos son PII, c
 | `solicitar_humano` | `asignado_a` | `x-pii: nombre` (defensa en profundidad: hoy lleva un id) |
 | `reportar_incidencia` | `gestor_asignado` | `x-pii: nombre` (defensa en profundidad: hoy lleva un id) |
 | `crear_reserva_preliminar` | `codigo_reserva` | `x-pii-exento`, pattern `^RES-(\d{4}-\d{4,5}|PREL-\d{1,6})$` (por forma) |
+| `reportar_incidencia` | `incidencia_id` | `x-pii-exento`, pattern `^I-[0-9]{4}-[0-9]{4,5}$` (por forma) |
 
-`reportar_incidencia.incidencia_id` queda sin anotación: su pattern acepta sufijos de 6 dígitos o más que el detector lee como teléfono. Acotarlo y eximirlo es de T-419. Las rutas se arman como `a.b` y `lista[]`; el consumo de las anotaciones en producción es de T-407.
+`reportar_incidencia.incidencia_id` lleva `x-pii-exento` con pattern `^I-[0-9]{4}-[0-9]{4,5}$` (T-419): admite sufijos de 4 o 5 dígitos y rechaza los de 6 o más, que el detector lee como teléfono. Si el PMS no devuelve un id propio, el de respaldo es `I-<año UTC>-NNNN`, con cuatro dígitos decimales. Las rutas se arman como `a.b` y `lista[]`; el consumo de las anotaciones en producción es de T-407.
 
 ## Manejo de Errores e Invariantes
 
