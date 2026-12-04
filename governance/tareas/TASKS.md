@@ -63,7 +63,7 @@
 | **Ola 9** | `T-110` (`webhook_router`) · `T-210` (`compose` + RAG arnés) · `T-310` (`worker` + `panel_crm_router`) · `T-510` (`contenedor` + `.env.example`) | Ensamblaje modular completo en `pasillo_central` (`app_core`) |
 | **Ola 10** | `T-111` (Meta WhatsApp Cloud API) · `T-211` (Gemini en Vertex AI + RAG Corpus Real) · `T-311` (PostgreSQL RLS + Multi-propiedad) · `T-410` (Carga 200 msg/min + `agent-net`) | TASK-001, TASK-002, TASK-003, TASK-004 y carga beta |
 | **Ola 11** | `T-610` (Respaldos y restauración en Cloud SQL) · `T-810` (HTTPS de Cloud Run + claves VAPID) | TASK-005, TASK-006, producción en Google Cloud y terminal móvil |
-| **Ola 12** | `T-611` (Proveedor CRM Cloud Real + Cierre Producción) · `T-701` (Inbox de huéspedes en el panel, `ADR-0010`) | TASK-007 y TASK-008 |
+| **Ola 12** | `T-611` (Proveedor CRM Cloud Real + Cierre Producción) | TASK-007 y TASK-008 |
 | **Ola 13** | `T-901` (C1, pasillo) · `T-439` (`panel_operativo`) · `T-453` (`comisiones`) · `T-462` (`seguridad`) | Fail-fast del montaje; sal de sesión; comisiones autoriza de verdad; identificador con clave |
 | **Ola 14** | `T-902` (C2 — Profundizar pruebas de contrato dobles vs compuertas) · `T-437` (C4, `panel_operativo`) · `T-467` (`seguridad`) · `T-470` (`pms_conector`) | Contratos tipados y mutantes muertos; períodos del panel desde el reloj; teléfonos internacionales; remitente en la reserva |
 | **Ola 15** | `T-903` (C3 — Árbitro real de escritura conforme y casos sintéticos) · `T-434` (C4, `arm_jarvis`) · `T-435` (C4, `herramientas_glamping`) · `T-436` (C4, `pms_conector`) | Escritura conforme; reloj inyectable y pruebas sin fecha fija |
@@ -71,29 +71,29 @@
 | **Ola 17** (B) | `T-412` (P-1, pasillo) · `T-407` (A11 con A2, `agente`) · `T-413` (S-2, `seguridad`) · `T-414` (O-1, `observabilidad`) | Entorno de producción, salidas de herramientas tokenizadas y suite PII real |
 | **Ola 18** (C) | `T-415` (A8-bis, `agente`) · `T-507` (TL-2, `arm_jarvis`) · `G-2` (árbitro de especificaciones) · `S-3` (`seguridad`, secretos sin clave publicada) | Argumentos inválidos al modelo, ARM con inferencia y secretos con clave efímera |
 | **Ola 19** | `T-508` (TL-2, pasillo: `app_core` inyecta `inferencia` en el ARM) · `T-420` (`agente`, pausa dinámica) · `T-418` (`web_huespedes`, contraste de `--aviso`) · `T-419` (`herramientas_glamping`, `incidencia_id` acotado) | Ensamblaje del ARM con inferencia, pausa dinámica del asistente, contraste AA e `incidencia_id` sin forma de teléfono |
-| **Ola 20** | `T-702` (`panel_operativo`, estado del asistente) · `T-421` (`agente`, derivación a una persona) · `T-422` (`seguridad`, aviso LOPDP) · `T-472` (`herramientas_glamping`) | Estado del asistente en el panel, con la pausa dinámica; aviso LOPDP y derivación; reserva enlazada al remitente |
+| **Ola 20** | `T-421` (`agente`, derivación a una persona) · `T-422` (`seguridad`, aviso LOPDP) · `T-472` (`herramientas_glamping`) | Estado del asistente en el panel, con la pausa dinámica; aviso LOPDP y derivación; reserva enlazada al remitente |
 | **Ola 21** | `T-509` (pasillo) · `T-423` (`seguridad`) · `T-438` (`panel_operativo`) · `T-456` (`crm_conector`) | Lazo del huésped; rotación de la bóveda; tablero sin montos inventados; modo sin CRM |
 | **Ola 22** | `T-425` (`inferencia`) · `T-426` (`canal_whatsapp`) · `T-428` (`seguridad`) · `T-450` (`arm_jarvis`) | Transcripción; audio efímero; PII de nombres; nombres de vendedor |
 | **Ola 23** | `T-432` (`canal_whatsapp`) · `T-433` (`seguridad`) · `T-447` (`observabilidad`) · `T-449` (`panel_operativo`) | Cliente de Meta; filtro de transcripción; notificación de alertas; panel sin datos sembrados |
 | **Ola 24** | `T-427` (pasillo) · `T-431` (`observabilidad`) · `T-440` (`canal_whatsapp`) · `T-451` (`panel_operativo`) | Audio en el lazo; evaluaciones de ventas; envío con falla cerrada; nombres en el tablero |
 | **Ola 25** | `T-429` (`arm_jarvis`) · `T-430` (pasillo) · `T-454` (`panel_operativo`) · `T-455` (`observabilidad`) | Seguridad en el ARM; arranque productivo; alta de vendedores; transporte de alertas |
 | **Ola 26** | `T-441` (`infraestructura`) · `T-442` (pasillo) · `T-444` (`panel_operativo`) · `T-452` (`infraestructura`) | Manifiestos completos; producción sin dobles; Web Push; alertas sin sondeo por minuto |
-| **Ola 27** | `T-443` (pasillo) · `T-457` (`panel_operativo`) · `T-459` (`observabilidad`) · `T-460` (`crm_conector`) | Tareas programadas; «CRM no conectado»; métricas con muestra; CRM sin envíos fingidos |
-| **Ola 28** | `T-448` (pasillo) · `T-446` (`canal_whatsapp`) · `T-458` (`panel_operativo`) | Arranque del panel en producción; salud sin cifras fijas; medios en Cloud Storage |
-| **Ola 29** | `T-461` (`panel_operativo`) · `T-463` (`seguridad`) · `T-469` (pasillo) | Identificadores de usuario sin la terminación; token del remitente con clave; retención de medios |
-| **Ola 30** | `T-464` (`panel_operativo`) · `T-466` (`arm_jarvis`) · `T-473` (pasillo) · `T-474` (`seguridad`) | Token del anfitrión; el ARM reconoce al vendedor tras el cambio; plazos de medios; identificadores sin escritura |
+| **Ola 27** | `T-443` (pasillo) · `T-459` (`observabilidad`) · `T-460` (`crm_conector`) | Tareas programadas; «CRM no conectado»; métricas con muestra; CRM sin envíos fingidos |
+| **Ola 28** | `T-448` (pasillo) · `T-446` (`canal_whatsapp`) | Arranque del panel en producción; salud sin cifras fijas; medios en Cloud Storage |
+| **Ola 29** | `T-463` (`seguridad`) · `T-469` (pasillo) | Identificadores de usuario sin la terminación; token del remitente con clave; retención de medios |
+| **Ola 30** | `T-466` (`arm_jarvis`) · `T-473` (pasillo) · `T-474` (`seguridad`) | Token del anfitrión; el ARM reconoce al vendedor tras el cambio; plazos de medios; identificadores sin escritura |
 | **Ola 31** | `T-475` (`panel_operativo`) · `T-487` (`infraestructura`) · `T-489` (`canal_whatsapp`) · `T-490` (`observabilidad`) | Borrado a pedido; red de Cloud Run; retención de eventos y de trazas |
 | **Ola 32** | `T-476` (`seguridad`) · `T-477` (`agente`) · `T-478` (`canal_whatsapp`) · `T-479` (`pms_conector`) | Aviso con la voz; borrado de memoria, canal y reservas |
-| **Ola 33** | `T-480` (`arm_jarvis`) · `T-482` (`seguridad`) · `T-484` (`inferencia`) | Ventas con identidad tributaria; bóveda; embeddings de Vertex |
-| **Ola 34** | `T-481` (`crm_conector`) · `T-486` (`seguridad`) · `T-491` (pasillo) | Datos locales del CRM; detección sin escritura; retención programada |
+| **Ola 33** | `T-480` (`arm_jarvis`) · `T-482` (`seguridad`) · `T-484` (`inferencia`) · `T-523` (`panel_operativo`) | Ventas con identidad tributaria; bóveda; embeddings de Vertex; auditoría del panel con su actor |
+| **Ola 34** | `T-481` (`crm_conector`) · `T-486` (`seguridad`) · `T-491` (pasillo) · `T-701` (`panel_operativo`) | Datos locales del CRM; detección sin escritura; retención programada |
 | **Ola 35** | `T-483` (`panel_operativo`) · `T-445` (`conocimiento`) · `T-493` (`seguridad`) | Borrado en todas las salas; embeddings y audiencia; numero_hash con clave |
-| **Ola 36** | `T-485` (pasillo) · `T-488` (`infraestructura`) · `T-492` (`infraestructura`) | Embeddings en producción; retirada del compose de producción; rotación de copias |
+| **Ola 36** | `T-485` (pasillo) · `T-488` (`infraestructura`) · `T-492` (`infraestructura`) · `T-702` (`panel_operativo`) | Embeddings en producción; retirada del compose de producción; rotación de copias |
 | **Ola 37** | `T-499` (`seguridad`) · `T-500` (`infraestructura`) · `T-512` (`crm_conector`) · `T-513` (`seguridad`) | Inventario; respaldo; reintentos del CRM; teléfonos |
-| **Ola 38** | `T-494` (`infraestructura`) · `T-496` (`seguridad`) | Variables de privacidad; datos sensibles |
-| **Ola 39** | `T-495` (`web_huespedes`) · `T-497` (pasillo) · `T-514` (`seguridad`) | Página de privacidad; derivación; testigo de la clave |
-| **Ola 40** | `T-498` (`seguridad`) · `T-517` (`web_huespedes`) | Aviso ampliado; pie del sitio |
+| **Ola 38** | `T-494` (`infraestructura`) · `T-496` (`seguridad`) · `T-457` (`panel_operativo`) | Variables de privacidad; datos sensibles |
+| **Ola 39** | `T-495` (`web_huespedes`) · `T-497` (pasillo) · `T-514` (`seguridad`) · `T-458` (`panel_operativo`) | Página de privacidad; derivación; testigo de la clave |
+| **Ola 40** | `T-498` (`seguridad`) · `T-517` (`web_huespedes`) · `T-461` (`panel_operativo`) | Aviso ampliado; pie del sitio |
 | **Ola 41** | `T-518` (`seguridad`) · `T-519` (`agente`) · `T-520` (`pms_conector`) · `T-521` (`arm_jarvis`) | Plazo de 12 meses en las salas |
-| **Ola 42** | `T-522` (pasillo) | Purga programada con el plazo de 12 meses |
+| **Ola 42** | `T-522` (pasillo) · `T-464` (`panel_operativo`) | Purga programada con el plazo de 12 meses |
 
 Estados: `pendiente` → `boceto` → `sellada` · `bloqueada`.
 
@@ -998,13 +998,13 @@ Entregables: prueba E2E de producción en `tests/integracion/test_fase7.py` cont
 `¤panel-operativo`
 ```toml
 id = "T-701"
-ola = 12
+ola = 34
 fase = 8
 estado = "pendiente"
 sala = "panel_operativo"
 rol = "¤¤frontend-developer"
 requisitos = ["RF-PAN-07 (extensión)", "TASK-008"]
-depende_de = ["T-801"]
+depende_de = ["T-801", "T-523"]
 bloqueada_por = []
 propiedad = [
   "features/panel_operativo/bff_internal.py",
@@ -1814,7 +1814,7 @@ Entregables: `incidencia_id` queda acotado a `^I-[0-9]{4}-[0-9]{4,5}$` y declara
 `¤panel-operativo`
 ```toml
 id = "T-702"
-ola = 20
+ola = 36
 fase = 8
 estado = "pendiente"
 sala = "panel_operativo"
@@ -2738,7 +2738,7 @@ Entregables: tareas por HTTP autenticado, aviso de período listo y alertas cabl
 `¤panel-operativo`
 ```toml
 id = "T-457"
-ola = 27
+ola = 38
 fase = 9
 estado = "pendiente"
 sala = "panel_operativo"
@@ -2897,7 +2897,7 @@ Entregables: los medios sobreviven a una instancia nueva, vencen según ADR-0025
 `¤panel-operativo`
 ```toml
 id = "T-458"
-ola = 28
+ola = 39
 fase = 9
 estado = "pendiente"
 sala = "panel_operativo"
@@ -2998,7 +2998,7 @@ Entregables: token HMAC y recálculo de lo guardado.
 `¤panel-operativo`
 ```toml
 id = "T-461"
-ola = 29
+ola = 40
 fase = 9
 estado = "pendiente"
 sala = "panel_operativo"
@@ -3052,7 +3052,7 @@ Entregables: recálculo de telefono_token al construir.
 `¤panel-operativo`
 ```toml
 id = "T-464"
-ola = 30
+ola = 42
 fase = 9
 estado = "pendiente"
 sala = "panel_operativo"
@@ -3459,6 +3459,30 @@ arbitro = "tests/inferencia/test_t484_embeddings.py; arnés Exit Code 0"
 "docs/modulos/inferencia.md" = "Solo la sección de embeddings."
 ```
 Entregables: InferenciaService.embeber con falla cerrada y tope diario.
+
+### T-523 — Panel operativo: la auditoría del panel registra quién actuó
+`¤panel-operativo`
+```toml
+id = "T-523"
+ola = 33
+fase = 9
+estado = "pendiente"
+sala = "panel_operativo"
+rol = "¤¤backend-developer"
+requisitos = ["RF-SEC-06", "RF-PAN-09"]
+depende_de = ["T-437", "T-438"]
+bloqueada_por = []
+propiedad = [
+  "features/panel_operativo/panel_operativo_service.py",
+  "tests/panel_operativo/test_t523_auditoria_actor.py",
+]
+crea = ["tests/panel_operativo/test_t523_auditoria_actor.py"]
+consume = ["seguridad_service (EventoAuditoria, Rol, auditar)", "observabilidad_service"]
+arbitro = "tests/panel_operativo/test_t523_auditoria_actor.py; tests/panel_operativo; arnés Exit Code 0"
+[limites]
+"features/panel_operativo/panel_operativo_service.py" = "Solo _registrar_auditoria, _auditar_accion, sus llamadas (para pasar el rol) y el import de seguridad_service."
+```
+Entregables: cada acción del panel queda en el audit log con su usuario y su rol, no como «anonimo», y su evento de log ya no se pierde. Afecta a T-701 R14.
 
 ## Ola 34 — Borrado: CRM
 

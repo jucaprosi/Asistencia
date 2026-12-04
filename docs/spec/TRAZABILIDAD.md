@@ -60,7 +60,7 @@ Archivo generado por `scripts/generar_trazabilidad.py`. No se edita a mano.
 | RF-SEC-03 | T-102, T-433 | seguridad.feature: Límite por remitente |
 | RF-SEC-04 | T-102, T-401 | seguridad.feature: Intento de inyección |
 | RF-SEC-05 | T-102, T-462, T-467, T-408, T-416, T-407, T-413, T-415, T-507, T-419, T-422, T-423, T-428, T-450, T-431, T-451, T-429, T-463, T-461, T-466, T-464, T-493, T-513, T-496, T-514 | privacidad.feature: Nada de PII hacia el modelo |
-| RF-SEC-06 | T-102 | plataforma.feature: Audit log inalterable |
+| RF-SEC-06 | T-102, T-523 | plataforma.feature: Audit log inalterable |
 | RF-SEC-07 | T-304 | plataforma.feature: Aislamiento por propiedad en la base |
 | RF-SEC-08 | T-304, T-423 | checkin.feature: Un código de reserva ajeno no abre las instrucciones<br>checkin.feature: Los secretos operativos no pasan por el modelo |
 | RF-PRIV-01 | T-102, T-467, T-422, T-509, T-425, T-427, T-476, T-484, T-486, T-513, T-494, T-496, T-495, T-497, T-498, T-517 | privacidad.feature: Aviso en el primer contacto |
@@ -90,7 +90,7 @@ Archivo generado por `scripts/generar_trazabilidad.py`. No se edita a mano.
 | RF-PAN-06 | T-505 | administracion.feature: Pregunta al asistente |
 | RF-PAN-07 | T-303, T-701 | incidencias_handoff.feature: Bandeja por zona<br>incidencias_handoff.feature: Devolver al asistente |
 | RF-PAN-08 | T-303 | plataforma.feature: Resolver incidencia |
-| RF-PAN-09 | T-404, T-604, T-420, T-702, T-449, T-454, T-457, T-459, T-458, T-461, T-475 | administracion.feature: Administrar usuarios<br>administracion.feature: Reglas por versión<br>administracion.feature: Solo el administrador entra |
+| RF-PAN-09 | T-404, T-604, T-420, T-702, T-449, T-454, T-457, T-459, T-458, T-461, T-475, T-523 | administracion.feature: Administrar usuarios<br>administracion.feature: Reglas por versión<br>administracion.feature: Solo el administrador entra |
 | RF-PAN-10 | T-404 | plataforma.feature: Calidad del panel |
 | RF-PAN-11 | T-801, T-810, T-444, T-448 | plataforma.feature: Instalar la terminal móvil |
 | RF-PAN-12 | T-801, T-810, T-444 | plataforma.feature: Aviso de venta por validar |
