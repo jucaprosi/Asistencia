@@ -1557,6 +1557,8 @@ arbitro = "tests/seguridad/test_evaluar_pii.py; scripts/run_evals.py --suite pii
 ```
 Entregables: `SeguridadService.evaluar_pii` deja de devolver constantes y mide sobre `evals/pii.jsonl` (200 casos sintéticos, RF-SEC-05 e): recall de 100 % en teléfono, correo, documento y tarjeta, y al menos 95 % en nombres y direcciones. La prueba nueva falla si el archivo está vacío o si la métrica no depende de los casos. El fallo honesto de `T-401` (suite PII sin medir) se cierra con esta ficha.
 
+**contrato_pendiente:** ninguna prueba distingue una sola conversación para todos los casos (R1).
+
 ### T-414 — Observabilidad: `AlmacenTrazas` abre con el `db_url` inyectado, sin `os.environ` (O-1, T1-b)
 `¤observabilidad`
 ```toml
@@ -2057,6 +2059,8 @@ arbitro = "tests/panel_operativo/test_tablero_datos_reales.py; arnés Exit Code 
 "tests/panel_operativo/dobles.py" = "Solo añade tablero a DobleArmJarvisService."
 ```
 Entregables: sin montos inventados; «Sin datos», error de lectura y rótulos por código.
+
+**contrato_pendiente:** R7 no tiene prueba propia para el acceso a miembros privados.
 
 ### T-456 — CRM: modo explícito sin proveedor
 `¤crm-conector`
@@ -2688,6 +2692,8 @@ arbitro = "tests/test_alertas_infra.py; arnés Exit Code 0"
 ```
 Entregables: se quita el cron y se escribe el brief de alertas.
 
+**contrato_pendiente:** antes de dar producción por lista hay que evidenciar el uptime check que sostiene RNF-05; el sellado del código no lo exige.
+
 ## Ola 27 — Tareas programadas, CRM no conectado, métricas con muestra y CRM sin envíos fingidos
 
 ### T-443 — Pasillo central: tareas programadas en Cloud Run, sin cierre automático
@@ -2817,6 +2823,8 @@ arbitro = "tests/crm_conector/test_t460_sin_url.py; arnés Exit Code 0"
 "tests/integracion/test_fase6.py" = "Solo inyectar el transporte en los tres casos que publican."
 ```
 Entregables: el transporte sin URL falla y la venta queda en la cola.
+
+**contrato_pendiente:** la publicación sin URL cuenta como intento y fija `proximo_intento`; corregirlo es de otra ficha.
 
 ## Ola 28 — Arranque del panel, salud sin cifras fijas, embeddings y almacén de medios
 
