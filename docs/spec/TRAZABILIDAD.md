@@ -92,7 +92,7 @@ Archivo generado por `scripts/generar_trazabilidad.py`. No se edita a mano.
 | RF-PAN-08 | T-303 | plataforma.feature: Resolver incidencia |
 | RF-PAN-09 | T-404, T-604, T-420, T-449, T-454, T-459, T-475, T-523, T-702, T-457, T-458, T-461 | administracion.feature: Administrar usuarios<br>administracion.feature: Reglas por versión<br>administracion.feature: Solo el administrador entra |
 | RF-PAN-10 | T-404 | plataforma.feature: Calidad del panel |
-| RF-PAN-11 | T-801, T-810, T-524, T-444, T-448 | plataforma.feature: Instalar la terminal móvil |
+| RF-PAN-11 | T-801, T-810, T-524, T-525, T-444, T-448 | plataforma.feature: Instalar la terminal móvil |
 | RF-PAN-12 | T-801, T-810, T-444 | plataforma.feature: Aviso de venta por validar |
 | RF-PAN-13 | T-801 | plataforma.feature: Sin red |
 | RF-PAN-14 | T-801 | plataforma.feature: Doble toque con red inestable |

@@ -71,7 +71,7 @@
 | **Ola 17** (B) | `T-412` (P-1, pasillo) · `T-407` (A11 con A2, `agente`) · `T-413` (S-2, `seguridad`) · `T-414` (O-1, `observabilidad`) | Entorno de producción, salidas de herramientas tokenizadas y suite PII real |
 | **Ola 18** (C) | `T-415` (A8-bis, `agente`) · `T-507` (TL-2, `arm_jarvis`) · `G-2` (árbitro de especificaciones) · `S-3` (`seguridad`, secretos sin clave publicada) | Argumentos inválidos al modelo, ARM con inferencia y secretos con clave efímera |
 | **Ola 19** | `T-508` (TL-2, pasillo: `app_core` inyecta `inferencia` en el ARM) · `T-420` (`agente`, pausa dinámica) · `T-418` (`web_huespedes`, contraste de `--aviso`) · `T-419` (`herramientas_glamping`, `incidencia_id` acotado) | Ensamblaje del ARM con inferencia, pausa dinámica del asistente, contraste AA e `incidencia_id` sin forma de teléfono |
-| **Ola 20** | `T-421` (`agente`, derivación a una persona) · `T-422` (`seguridad`, aviso LOPDP) · `T-472` (`herramientas_glamping`) | Estado del asistente en el panel, con la pausa dinámica; aviso LOPDP y derivación; reserva enlazada al remitente |
+| **Ola 20** | `T-421` (`agente`, derivación a una persona) · `T-422` (`seguridad`, aviso LOPDP) · `T-472` (`herramientas_glamping`) · `T-525` (`panel_operativo`) | Estado del asistente en el panel, con la pausa dinámica; aviso LOPDP y derivación; reserva enlazada al remitente; el Service Worker controla la aplicación |
 | **Ola 21** | `T-509` (pasillo) · `T-423` (`seguridad`) · `T-438` (`panel_operativo`) · `T-456` (`crm_conector`) | Lazo del huésped; rotación de la bóveda; tablero sin montos inventados; modo sin CRM |
 | **Ola 22** | `T-425` (`inferencia`) · `T-426` (`canal_whatsapp`) · `T-428` (`seguridad`) · `T-450` (`arm_jarvis`) | Transcripción; audio efímero; PII de nombres; nombres de vendedor |
 | **Ola 23** | `T-432` (`canal_whatsapp`) · `T-433` (`seguridad`) · `T-447` (`observabilidad`) · `T-449` (`panel_operativo`) | Cliente de Meta; filtro de transcripción; notificación de alertas; panel sin datos sembrados |
@@ -1903,6 +1903,46 @@ arbitro = "tests/herramientas_glamping/test_t472_remitente_en_reserva.py; arnés
 ```
 Entregables: la reserva que crea el asistente para un huésped lleva su remitente.
 
+### T-525 — Panel operativo: la aplicación abre dentro del alcance de su Service Worker
+`¤panel-operativo`
+```toml
+id = "T-525"
+ola = 20
+fase = 8
+estado = "pendiente"
+sala = "panel_operativo"
+rol = "¤¤frontend-developer"
+requisitos = ["RF-PAN-11"]
+depende_de = ["T-524"]
+bloqueada_por = []
+propiedad = [
+  "features/panel_operativo/bff_internal.py",
+  "features/panel_operativo/estaticos/manifest.json",
+  "features/panel_operativo/estaticos/manifest.webmanifest",
+  "features/panel_operativo/ui/playwright.config.ts",
+  "features/panel_operativo/ui/tests/sw/control.spec.ts",
+  "tests/panel_operativo/test_t525_alcance.py",
+  "tests/e2e/test_terminal_movil.py",
+  "tests/integracion/test_terminal_movil_despliegue.py",
+  "docs/modulos/panel_operativo.md",
+]
+crea = [
+  "features/panel_operativo/ui/tests/sw/control.spec.ts",
+  "tests/panel_operativo/test_t525_alcance.py",
+]
+consume = []
+arbitro = "tests/panel_operativo/test_t525_alcance.py; features/panel_operativo/ui/tests/sw/control.spec.ts; arnés Exit Code 0"
+[limites]
+"features/panel_operativo/bff_internal.py" = "Solo la ruta GET /panel: crear_router_bff la registra como redirección a /panel/ y crear_app_panel pierde su decorador de /panel (conserva /panel/)."
+"features/panel_operativo/estaticos/manifest.json" = "Solo start_url y la clave nueva id."
+"features/panel_operativo/estaticos/manifest.webmanifest" = "Solo start_url y la clave nueva id."
+"features/panel_operativo/ui/playwright.config.ts" = "Solo añade serviceWorkers: 'block' en use."
+"tests/e2e/test_terminal_movil.py" = "Solo el valor esperado de start_url."
+"tests/integracion/test_terminal_movil_despliegue.py" = "Solo los dos valores esperados de start_url."
+"docs/modulos/panel_operativo.md" = "Solo las filas de GET /panel y de GET /panel/manifest.webmanifest."
+```
+Entregables: la aplicación abre en `/panel/`, controlada por su Service Worker; `/panel` redirige ahí.
+
 ## Ola 21 — Lazo del huésped, rotación de la bóveda, tablero real y modo sin CRM
 
 ### T-509 — Pasillo central: el lazo del huésped (filtro de entrada, aviso LOPDP y respuesta enviada)
@@ -3415,7 +3455,7 @@ estado = "pendiente"
 sala = "panel_operativo"
 rol = "¤¤frontend-developer"
 requisitos = ["RF-PAN-07 (extensión)", "TASK-008"]
-depende_de = ["T-801", "T-523", "T-524"]
+depende_de = ["T-801", "T-523", "T-524", "T-525"]
 bloqueada_por = []
 propiedad = [
   "features/panel_operativo/bff_internal.py",
