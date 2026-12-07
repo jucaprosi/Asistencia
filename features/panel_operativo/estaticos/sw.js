@@ -2,7 +2,7 @@
 // Service Worker de la Terminal Movil (PWA) - Panel Operativo
 // Invariantes: INV_MOVIL_SIN_PII_EN_DISCO, INV_MOVIL_SIN_ESCRITURA_SIN_RED, INV_AVISO_SIN_PII
 
-const CACHE_NAME = 'panel-shell-v2026.1';
+const CACHE_NAME = 'panel-shell-__VERSION__';
 const SHELL_ASSETS = [
   '/panel',
   '/panel/',
@@ -18,7 +18,8 @@ self.addEventListener('install', (event) => {
   self.skipWaiting();
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll(SHELL_ASSETS).catch((err) => {
+      // T-524 R6: precarga desde la red, sin copias de la caché HTTP del navegador.
+      return cache.addAll(SHELL_ASSETS.map((url) => new Request(url, { cache: 'reload' }))).catch((err) => {
         // En entornos de prueba o rutas simuladas continuar instalando
         return Promise.resolve();
       });

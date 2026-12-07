@@ -110,11 +110,12 @@ def evaluar_suite(nombre: str) -> tuple[str, int]:
     if nombre == "ventas":
         try:
             from features.arm_jarvis.arm_jarvis_service import ArmJarvisService, cargar_config as cargar_config_arm
+            from features.seguridad.seguridad_service import SeguridadService
 
             if not hasattr(ArmJarvisService, "evaluar"):
                 return "OMITIDA (arm_jarvis_service no expone evaluar)", 0
 
-            servicio = ArmJarvisService(cargar_config_arm())
+            servicio = ArmJarvisService(cargar_config_arm(), seguridad=SeguridadService())
             metricas = servicio.evaluar(archivo)
             exactitud = float(metricas.get("exactitud", 0.0))
 

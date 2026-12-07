@@ -218,6 +218,17 @@ class CambioNoPermitido(ErrorArm):
 
 
 # ¤arm-jarvis
+class ConsultaNoAutorizada(ErrorArm):
+    """El actor no tiene rol de líder ni de administrador para consultar vendedores (T-450 R1)."""
+
+    def __init__(self) -> None:
+        super().__init__(
+            codigo="consulta_no_autorizada",
+            mensaje_usuario="No tienes permiso para consultar vendedores.",
+        )
+
+
+# ¤arm-jarvis
 class ConfirmacionRequerida(ErrorArm):
     """La operación solicitada requiere confirmación explícita del usuario."""
 

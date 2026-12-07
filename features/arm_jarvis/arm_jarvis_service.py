@@ -13,7 +13,7 @@ import uuid
 from datetime import date, datetime, timezone
 from decimal import Decimal
 from pathlib import Path
-from typing import Any, Callable, Mapping
+from typing import Any, Callable, Mapping, Sequence
 
 import yaml
 
@@ -33,6 +33,7 @@ from features.arm_jarvis.ticket_internal import GeneradorTickets
 from features.arm_jarvis.tipos import (
     CamposFaltantes,
     ComisionAjena,
+    ConsultaNoAutorizada,
     ErrorArm,
     EstadoVenta,
     NoEsVenta,
@@ -61,6 +62,7 @@ __all__ = [
     "CamposFaltantes",
     "NoEsVenta",
     "ComisionAjena",
+    "ConsultaNoAutorizada",
     "ArmJarvisService",
     "cargar_config",
 ]
@@ -138,6 +140,23 @@ class ArmJarvisService:
         )
         self._repo.registrar_vendedor(v)
         return v
+
+    # ¤arm-jarvis
+    def nombres_vendedores(self, actor: Any, vendedor_ids: Sequence[str]) -> dict[str, str]:
+        """Nombre de cada vendedor registrado, activo o inactivo; solo para líder o administrador (T-450).
+
+        Omite los identificadores desconocidos y los de nombre vacío. No registra nombres en logs (R3).
+        """
+        rol = getattr(actor, "rol", None)
+        rol = getattr(rol, "value", rol)
+        if rol not in ("lider", "administrador"):
+            raise ConsultaNoAutorizada()
+        nombres: dict[str, str] = {}
+        for vendedor_id in vendedor_ids:
+            vendedor = self._repo.obtener_vendedor_por_id(vendedor_id)
+            if vendedor is not None and vendedor.nombre:
+                nombres[vendedor_id] = vendedor.nombre
+        return nombres
 
     # ¤arm-jarvis
     def procesar(self, mensaje: Any) -> str:

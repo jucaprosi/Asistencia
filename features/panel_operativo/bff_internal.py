@@ -22,6 +22,7 @@ from fastapi.staticfiles import StaticFiles
 from features.panel_operativo.panel_operativo_service import ErrorPanel, PanelOperativoService
 from features.panel_operativo.sesiones_internal import ErrorSesion
 from features.panel_operativo.tipos import Sesion
+from features.panel_operativo.version_cache_internal import contenido_service_worker
 
 RUTA_ESTATICOS = Path(__file__).resolve().parent / "estaticos"
 
@@ -1376,7 +1377,24 @@ def crear_router_bff(servicio: PanelOperativoService) -> APIRouter:
                 )
             raise HTTPException(status_code=400, detail={"mensaje_usuario": exc.mensaje_usuario})
 
-    return router
+    # T-524 R5: un solo camino para /panel/sw.js; este router sin prefijo va antes que cualquier otra copia.
+    raiz = APIRouter()
+
+    @raiz.get("/panel/sw.js")
+    async def servir_service_worker() -> Response:
+        try:
+            contenido = contenido_service_worker(RUTA_ESTATICOS)  # R4: leído en cada petición
+        except (ValueError, OSError):
+            # R3: falla cerrada; el navegador conserva el Service Worker anterior.
+            return Response(content="", status_code=500, media_type="application/javascript")
+        return Response(
+            content=contenido,
+            media_type="application/javascript",
+            headers={"Cache-Control": "no-cache", "Service-Worker-Allowed": "/panel/"},
+        )
+
+    raiz.include_router(router)
+    return raiz
 
 
 # ¤panel-operativo
@@ -1403,19 +1421,6 @@ def crear_app_panel(servicio: PanelOperativoService) -> FastAPI:
             )
         return JSONResponse(status_code=404, content={"detail": "Not found"})
 
-    @app.get("/panel/sw.js")
-    async def servir_service_worker() -> Response:
-        sw_path = RUTA_ESTATICOS / "sw.js"
-        if sw_path.is_file():
-            return FileResponse(
-                sw_path,
-                media_type="application/javascript",
-                headers={
-                    "Cache-Control": "no-cache",
-                    "Service-Worker-Allowed": "/panel/",
-                },
-            )
-        return Response(content="// SW not found", status_code=404, media_type="application/javascript")
 
     @app.get("/panel", response_class=HTMLResponse)
     @app.get("/panel/", response_class=HTMLResponse)
