@@ -4685,7 +4685,7 @@ Entregables: el adaptador real deja de dar al huésped el número fijo `+5939944
 id = "T-557"
 ola = 43
 fase = 9
-estado = "pendiente"
+estado = "sellada"
 sala = "infraestructura"
 rol = "¤¤devops-engineer"
 requisitos = ["RNF-08"]
@@ -4851,7 +4851,7 @@ Entregables: en producción, sin secreto de IP de la web pública o sin diario d
 id = "T-545"
 ola = 45
 fase = 9
-estado = "pendiente"
+estado = "sellada"
 sala = "panel_operativo"
 rol = "¤¤backend-developer"
 requisitos = ["RF-PAN-01"]
@@ -4885,7 +4885,7 @@ Entregables: como mucho 3 códigos por correo y 10 por IP cada 15 minutos, igual
 id = "T-546"
 ola = 45
 fase = 9
-estado = "pendiente"
+estado = "sellada"
 sala = "arm_jarvis"
 rol = "¤¤backend-developer"
 requisitos = ["RF-ARM-06"]
@@ -4941,7 +4941,7 @@ Entregables: el adaptador pone el nombre del vendedor como primera variable y ya
 id = "T-548"
 ola = 46
 fase = 9
-estado = "pendiente"
+estado = "sellada"
 sala = "web_huespedes"
 rol = "¤¤backend-developer"
 requisitos = ["RF-WEB-05"]
@@ -4969,7 +4969,7 @@ Entregables: el límite por IP de la web pública no se esquiva cambiando la pri
 id = "T-549"
 ola = 46
 fase = 9
-estado = "pendiente"
+estado = "sellada"
 sala = "infraestructura"
 rol = "¤¤devops-engineer"
 requisitos = ["RNF-12", "RF-OBS-04"]
