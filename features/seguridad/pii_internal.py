@@ -23,6 +23,18 @@ from features.seguridad.tipos import ErrorSeguridad, TokenDesconocido
 # rechaza en producción). El nombre se conserva porque secretos_internal lo importa como respaldo.
 CLAVE_DEFECTO_BOVEDA = secrets.token_hex(32)
 
+
+
+# ¤seguridad-canal
+def clave_efimera_del_proceso() -> str:
+    """T-562: la clave aleatoria de este proceso, la misma que usa PIIRedactor sin clave configurada.
+
+    La bóveda de secretos la comparte para que filtrar_salida siga rehidratando los secretos; no se puede leer
+    en otro arranque.
+    """
+    return CLAVE_DEFECTO_BOVEDA
+
+
 MAX_NUMEROS_DESCARTADOS = 5  # T-406-b (C1): tope de reintentos ante IntegrityError
 
 _LOG = logging.getLogger(__name__)
