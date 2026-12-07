@@ -283,6 +283,7 @@ def test_r7_clasificacion_del_cliente() -> None:
     casos: list[tuple[str, Callable[[httpx.Request], httpx.Response], bool]] = [
         ("ConnectError", lanza(httpx.ConnectError), True),
         ("ConnectTimeout", lanza(httpx.ConnectTimeout), True),
+        ("PoolTimeout", lanza(httpx.PoolTimeout), True),
         ("429", responde(429, {"error": "CUERPO-SECRETO"}), True),
         ("503", responde(503, {"error": "CUERPO-SECRETO"}), True),
         ("ReadTimeout", lanza(httpx.ReadTimeout), False),
