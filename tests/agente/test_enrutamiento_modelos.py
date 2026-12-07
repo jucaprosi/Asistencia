@@ -24,6 +24,7 @@ from features.agente.tipos import (
     ResultadoHerramienta,
 )
 from features.seguridad.seguridad_service import Identidad, Rol
+from tests.agente.dobles import DobleSeguridadNulo
 
 
 # ¤agente-enrutador
@@ -160,6 +161,7 @@ def test_cache_semantico_hit_sirve_faq_con_costo_cero_y_registra_traza() -> None
 
     servicio = AgenteService(
         config=config,
+        seguridad=DobleSeguridadNulo(),
         observabilidad=obs,
         cliente_modelo=modelo,
     )
@@ -202,6 +204,7 @@ def test_enrutamiento_pregunta_frecuente_bajo_riesgo_usa_modelo_economico() -> N
 
     servicio = AgenteService(
         config=config,
+        seguridad=DobleSeguridadNulo(),
         observabilidad=obs,
         cliente_modelo=modelo,
     )
@@ -238,6 +241,7 @@ def test_enrutamiento_precios_y_politicas_usa_modelo_principal() -> None:
 
     servicio = AgenteService(
         config=config,
+        seguridad=DobleSeguridadNulo(),
         observabilidad=obs,
         cliente_modelo=modelo,
     )
@@ -288,6 +292,7 @@ def test_enrutamiento_acciones_con_herramientas_usa_modelo_principal() -> None:
 
     servicio = AgenteService(
         config=config,
+        seguridad=DobleSeguridadNulo(),
         herramientas=herramientas,
         observabilidad=obs,
         cliente_modelo=modelo,
@@ -335,6 +340,7 @@ def test_acuse_un_momento_si_herramienta_tarda_mas_de_3_segundos() -> None:
 
     servicio = AgenteService(
         config=config,
+        seguridad=DobleSeguridadNulo(),
         herramientas=herramientas,
         canal=canal,
         observabilidad=obs,

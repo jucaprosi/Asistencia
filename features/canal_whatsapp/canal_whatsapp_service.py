@@ -15,6 +15,7 @@ from typing import Any, Callable, Mapping, TypeVar
 
 import yaml
 
+from features.canal_whatsapp.cliente_meta_internal import ClienteMeta
 from features.canal_whatsapp.enrutamiento_canal_internal import (
     EnrutadorCanal,
     PLANTILLA_COMISION_VALIDADA,
@@ -42,7 +43,7 @@ __all__ = [
     "ErrorCanalWhatsapp", "FirmaInvalida", "MensajeDuplicado", "FueraDeVentana",
     "PlantillaNoAprobada", "VariablesPlantillaInvalidas", "ApiMetaNoDisponible", "MedioNoPermitido",
     "EnrutadorCanal", "PLANTILLA_COMISION_VALIDADA", "clasificar_canal_fn",
-    "CanalWhatsappService", "cargar_config",
+    "CanalWhatsappService", "cargar_config", "crear_cliente_meta",
 ]
 
 RUTA_CONFIG = Path(__file__).with_name("config_canal_whatsapp.yaml")
@@ -55,6 +56,18 @@ def cargar_config(ruta: Path = RUTA_CONFIG) -> Mapping[str, Any]:
     """Lee ``config_canal_whatsapp.yaml``; los secretos ``${VAR}`` los resuelve el pasillo central."""
     with ruta.open(encoding="utf-8") as archivo:
         return yaml.safe_load(archivo) or {}
+
+
+# ¤canal-whatsapp
+def crear_cliente_meta(config: Mapping[str, Any]) -> Any | None:
+    """Cliente de la Cloud API (T-432), o ``None`` si faltan ``token_acceso`` o ``numero_id``."""
+    token = str(config.get("token_acceso") or "")
+    numero = str(config.get("numero_id") or "")
+    if any(not valor or "${" in valor for valor in (token, numero)):
+        return None
+    seccion = config.get("cliente_meta") or {}
+    opciones = {clave: seccion[clave] for clave in ("timeout_s", "dominios_medios") if clave in seccion}
+    return ClienteMeta(token, numero, version_api=config.get("version_api") or "v21.0", **opciones)
 
 
 # ¤canal-whatsapp

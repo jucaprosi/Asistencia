@@ -56,6 +56,9 @@ class DobleSeguridad:
     def filtrar_salida(self, texto: str, conversacion_id: str) -> str:
         return texto
 
+    def tokenizar_estructura(self, valor: Any, conversacion_id: str, **kwargs: Any) -> Any:
+        return valor
+
 
 # ¤agente-enrutador
 class DobleHerramientas:
@@ -208,6 +211,7 @@ def test_inv_propiedad_resuelta_falla_si_falta_propiedad() -> None:
         cliente_modelo=modelo,
         herramientas_service=herramientas,
         observabilidad=obs,
+        seguridad=DobleSeguridad(),
     )
 
     # Invocación directa con propiedad_id = None

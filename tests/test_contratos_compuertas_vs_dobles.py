@@ -22,6 +22,7 @@ from tests.web_huespedes.dobles import DoblePMS as DoblePMSWeb, DobleAnfitriones
 from tests.anfitriones.dobles import DoblePMS as DoblePMSAnf, ReservaDoble, DobleSeguridad as DobleSeguridadAnf, DobleCanalWhatsApp
 from tests.canal_whatsapp.dobles import DobleSeguridadService, DobleObservabilidadService
 from tests.crm_conector.dobles import DobleCRMAlternativo
+from tests.agente.dobles import DobleSeguridadNulo
 from tests.panel_operativo.dobles import (
     DobleSeguridadService as DobleSeguridadPanel,
     DobleComisionesService,
@@ -300,7 +301,7 @@ def test_contrato_canal_y_agente_operaciones() -> None:
 
     # Agente: entrar en silencio y reanudar
     obs = ObservabilidadService({"entorno": "test"})
-    real_agente = AgenteService(config={}, observabilidad=obs)
+    real_agente = AgenteService(config={}, seguridad=DobleSeguridadNulo(), observabilidad=obs)
     doble_agente = DobleAgenteService()
     conv = "conv_contrato_c2"
     real_agente.entrar_en_silencio(conv, "handoff")
