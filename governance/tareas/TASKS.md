@@ -70,7 +70,7 @@
 | **Ola 15** | `T-903` (C3 — Árbitro real de escritura conforme y casos sintéticos) · `T-434` (C4, `arm_jarvis`) · `T-435` (C4, `herramientas_glamping`) · `T-436` (C4, `pms_conector`) | Escritura conforme; reloj inyectable y pruebas sin fecha fija |
 | **Ola 16** (A) | `T-408` (H-1, `herramientas_glamping`) · `T-409` (I-1, `inferencia`) · `T-416` (`observabilidad`) · `T-417` (`agente`, `estado_asistente`) | Anotaciones `x-pii`, espera ante 429 y estado del asistente |
 | **Ola 17** (B) | `T-412` (P-1, pasillo) · `T-407` (A11 con A2, `agente`) · `T-413` (S-2, `seguridad`) · `T-414` (O-1, `observabilidad`) | Entorno de producción, salidas de herramientas tokenizadas y suite PII real |
-| **Ola 18** (C) | `T-415` (A8-bis, `agente`) · `T-507` (TL-2, `arm_jarvis`) · `G-2` (árbitro de especificaciones) · `S-3` (`seguridad`, secretos sin clave publicada) | Argumentos inválidos al modelo, ARM con inferencia y secretos con clave efímera |
+| **Ola 18** (C) | `T-415` (A8-bis, `agente`) · `T-507` (TL-2, `arm_jarvis`) · `G-2` (árbitro de especificaciones) · `T-562` (antes `S-3`) (`seguridad`, secretos sin clave publicada) | Argumentos inválidos al modelo, ARM con inferencia y secretos con clave efímera |
 | **Ola 19** | `T-508` (TL-2, pasillo: `app_core` inyecta `inferencia` en el ARM) · `T-420` (`agente`, pausa dinámica) · `T-418` (`web_huespedes`, contraste de `--aviso`) · `T-419` (`herramientas_glamping`, `incidencia_id` acotado) | Ensamblaje del ARM con inferencia, pausa dinámica del asistente, contraste AA e `incidencia_id` sin forma de teléfono |
 | **Ola 20** | `T-421` (`agente`, derivación a una persona) · `T-422` (`seguridad`, aviso LOPDP) · `T-472` (`herramientas_glamping`) · `T-525` (`panel_operativo`) | Estado del asistente en el panel, con la pausa dinámica; aviso LOPDP y derivación; reserva enlazada al remitente; el Service Worker controla la aplicación |
 | **Ola 21** | `T-509` (pasillo) · `T-423` (`seguridad`) · `T-438` (`panel_operativo`) · `T-456` (`crm_conector`) | Lazo del huésped; rotación de la bóveda; tablero sin montos inventados; modo sin CRM |
@@ -78,7 +78,7 @@
 | **Ola 23** | `T-432` (`canal_whatsapp`) · `T-433` (`seguridad`) · `T-447` (`observabilidad`) · `T-449` (`panel_operativo`) | Cliente de Meta; filtro de transcripción; notificación de alertas; panel sin datos sembrados |
 | **Ola 24** | `T-427` (pasillo) · `T-431` (`observabilidad`) · `T-440` (`canal_whatsapp`) · `T-451` (`panel_operativo`) | Audio en el lazo; evaluaciones de ventas; envío con falla cerrada; nombres en el tablero |
 | **Ola 25** | `T-429` (`arm_jarvis`) · `T-430` (pasillo) · `T-454` (`panel_operativo`) · `T-455` (`observabilidad`) | Seguridad en el ARM; arranque productivo; alta de vendedores; transporte de alertas |
-| **Ola 26** | `T-441` (`infraestructura`) · `T-442` (pasillo) · `T-444` (`panel_operativo`) | Manifiestos completos; producción sin dobles; Web Push; alertas sin sondeo por minuto |
+| **Ola 26** | `T-441` (`infraestructura`) · `T-442` (pasillo) · `T-444` (`panel_operativo`) · `T-541` (`seguridad`) | Manifiestos completos; producción sin dobles; Web Push; alertas sin sondeo por minuto; diario de supresiones (adelantado por el camino crítico) |
 | **Ola 27** | `T-443` (pasillo) · `T-459` (`observabilidad`) · `T-460` (`crm_conector`) · `T-452` (`infraestructura`) | Tareas programadas; «CRM no conectado»; métricas con muestra; CRM sin envíos fingidos |
 | **Ola 28** | `T-448` (pasillo) · `T-446` (`canal_whatsapp`) · `T-527` (`seguridad`) · `T-528` (`observabilidad`) | Arranque del panel en producción; salud sin cifras fijas; medios en Cloud Storage; evaluación PII sin la bóveda; alertas sin bloque |
 | **Ola 29** | `T-463` (`seguridad`) · `T-469` (pasillo) · `T-529` (`herramientas_glamping`) · `T-531` (`conocimiento`) | Identificadores de usuario sin la terminación; token del remitente con clave; retención de medios; id de respaldo de 5 dígitos; P95 de la evaluación RAG |
@@ -96,12 +96,12 @@
 | **Ola 41** | `T-518` (`seguridad`) · `T-519` (`agente`) · `T-520` (`pms_conector`) · `T-521` (`arm_jarvis`) | Plazo de 12 meses en las salas |
 | **Ola 42** | `T-522` (pasillo) · `T-464` (`panel_operativo`) · `T-499` (`seguridad`) · `T-556` (`infraestructura`) | Purga programada con el plazo de 12 meses; alta de anfitrión que falla cerrada; contacto de emergencia en `.env.example` |
 | **Ola 43** | `T-533` (`panel_operativo`) · `T-534` (`canal_whatsapp`) · `T-535` (`pms_conector`) · `T-557` (`infraestructura`) | WhatsApp caído o incierto; contacto de emergencia sin número inventado; variables nuevas en `.env.example` |
-| **Ola 44** | `T-537` (`crm_conector`) · `T-538` (`web_huespedes`) · `T-540` (`panel_operativo`) · `T-541` (`seguridad`) | Contacto de escalamiento y WhatsApp público sin números inventados; Service Worker sin precarga a medias; diario de supresiones |
+| **Ola 44** | `T-537` (`crm_conector`) · `T-538` (`web_huespedes`) · `T-540` (`panel_operativo`) | Contacto de escalamiento y WhatsApp público sin números inventados; Service Worker sin precarga a medias; diario de supresiones |
 | **Ola 45** | `T-544` (pasillo) · `T-545` (`panel_operativo`) · `T-546` (`arm_jarvis`) | Bucket del diario, restauración en cuatro pasos y variables nuevas; producción sin sal ni diario efímeros; límite de /sesion/codigo; nombre del vendedor en las plantillas |
 | **Ola 46** | `T-547` (pasillo) · `T-548` (`web_huespedes`) · `T-549` (`infraestructura`) · `T-551` (`panel_operativo`) | El adaptador del ARM sin relleno «Vendedor»; IP del cliente de la web pública desde la derecha; certificado en el artefacto de CI; XSS almacenado del panel |
-| **Ola 47** | `T-526` (`panel_operativo`) · `T-536` (`agente`) · `T-559` (`web_huespedes`) | Textos del tablero de comisiones, sobre el panel ya escapado; contacto humano sin número inventado; N=0 probado en la web |
-| **Ola 48** | `T-539` (`panel_operativo`) · `T-542` (`infraestructura`) | «Con el equipo» en lugar de «Handoffs»; bucket del diario, restauración y variables nuevas |
-| **Ola 49** | `T-550` (`panel_operativo`) | Errores del panel en la página, sin alert() |
+| **Ola 47** | `T-550` (`panel_operativo`) · `T-536` (`agente`) · `T-559` (`web_huespedes`) | Errores del panel en la página, sin alert() (adelantada por el camino crítico hacia la CSP); contacto humano sin número inventado; N=0 probado en la web |
+| **Ola 48** | `T-526` (`panel_operativo`) · `T-542` (`infraestructura`) · `T-561` (`agente`) | Textos del tablero de comisiones; bucket del diario, restauración y variables nuevas; el prompt sin marcadores sin resolver |
+| **Ola 49** | `T-539` (`panel_operativo`) | «Con el equipo» en lugar de «Handoffs» |
 | **Ola 50** | `T-553` (`panel_operativo`) · `T-552` (pasillo) | Resolver incidencia sin 500 por el aviso; CSP del panel |
 | **Ola 51** | `T-554` (`panel_operativo`) | La notificación solo abre rutas del panel |
 | **Ola 52** | `T-560` (`panel_operativo`) | Proxies del panel: N=0 y N negativo, probados |
@@ -1047,7 +1047,7 @@ Entregables: Cloud Run termina TLS y no se despliega proxy propio; se conserva `
 id = "T-558"
 ola = 12
 fase = 9
-estado = "pendiente"
+estado = "sellada"
 sala = "pasillo_central"
 rol = "¤¤devops-engineer"
 requisitos = ["RF-PRIV-01", "RNF-08"]
@@ -1671,7 +1671,7 @@ sala = "arm_jarvis"
 rol = "¤¤backend-developer"
 requisitos = ["RF-ARM-02", "RF-SEC-05"]
 depende_de = ["T-602", "T-407", "T-409", "T-434"]
-bloqueada_por = ["diseño con el Arquitecto: falla cerrada de inferencia y salida estructurada"]
+bloqueada_por = []
 propiedad = [
   "features/arm_jarvis/arm_jarvis_service.py",
   "features/arm_jarvis/extractor_internal.py",
@@ -1704,10 +1704,10 @@ arbitro = "tests/test_verificar_especificaciones.py"
 ```
 Entregables: según `2026-11-25_spec_G-2.md` del QA. Las especificaciones de `docs/spec/tareas/` no están en esta propiedad: las escribe el Arquitecto en su propio PR.
 
-### S-3 — Seguridad: `secretos_internal.py` sin `CLAVE_DEFECTO_BOVEDA`, con aviso de clave efímera y `InvalidTag` como marcador neutro
+### T-562 — Seguridad (antes S-3): `secretos_internal.py` sin `CLAVE_DEFECTO_BOVEDA`, con aviso de clave efímera y `InvalidTag` como marcador neutro
 `¤seguridad-canal`
 ```toml
-id = "S-3"
+id = "T-562"
 ola = 18
 fase = 5
 estado = "pendiente"
@@ -1879,7 +1879,7 @@ estado = "pendiente"
 sala = "seguridad"
 rol = "¤¤security-engineer"
 requisitos = ["RF-PRIV-01", "RF-SEC-05"]
-depende_de = ["S-3", "T-558"]
+depende_de = ["T-562", "T-558"]
 bloqueada_por = []
 propiedad = [
   "features/seguridad/consentimiento_internal.py",
@@ -2025,7 +2025,7 @@ estado = "pendiente"
 sala = "seguridad"
 rol = "¤¤security-engineer"
 requisitos = ["RF-SEC-05", "RF-SEC-08"]
-depende_de = ["T-412", "S-3", "T-422", "T-558"]
+depende_de = ["T-412", "T-562", "T-422", "T-558"]
 bloqueada_por = []
 propiedad = [
   "features/seguridad/rotacion_internal.py",
@@ -2186,7 +2186,7 @@ estado = "pendiente"
 sala = "seguridad"
 rol = "¤¤security-engineer"
 requisitos = ["RF-SEC-05"]
-depende_de = ["T-412", "T-413", "S-3", "T-423", "T-467"]
+depende_de = ["T-412", "T-413", "T-562", "T-423", "T-467"]
 bloqueada_por = []
 propiedad = [
   "features/seguridad/pii_internal.py",
@@ -2695,6 +2695,37 @@ arbitro = "tests/panel_operativo/test_webpush.py; arnés Exit Code 0"
 "tests/integracion/test_terminal_movil_despliegue.py" = "Solo dar claves de prueba generadas al vuelo a las pruebas que piden la clave pública."
 ```
 Entregables: RFC 8291 y 8292; sin claves, avisos apagados.
+
+### T-541 — Seguridad: diario de supresiones fuera de la base y su reaplicación tras restaurar
+`¤seguridad-canal`
+```toml
+id = "T-541"
+ola = 26
+fase = 9
+estado = "pendiente"
+sala = "seguridad"
+rol = "¤¤security-engineer"
+requisitos = ["RF-PRIV-04", "RNF-15"]
+depende_de = ["T-433"]
+bloqueada_por = []
+propiedad = [
+  "features/seguridad/diario_supresiones_internal.py",
+  "features/seguridad/titulares_internal.py",
+  "features/seguridad/seguridad_service.py",
+  "features/seguridad/config_seguridad.yaml",
+  "docs/modulos/seguridad.md",
+  "tests/seguridad/test_t541_diario_supresiones.py",
+]
+crea = ["features/seguridad/diario_supresiones_internal.py", "tests/seguridad/test_t541_diario_supresiones.py"]
+consume = []
+arbitro = "tests/seguridad/test_t541_diario_supresiones.py; tests/seguridad; arnés Exit Code 0"
+[limites]
+"features/seguridad/titulares_internal.py" = "Solo ejecutar_criptoborrado y la reaplicación del borrado sin volver a escribir el diario."
+"features/seguridad/seguridad_service.py" = "Solo reaplicar_supresiones, la construcción del diario (con el parámetro diario y el diario efímero), la expansión de DIARIO_SUPRESIONES_URI en cargar_config, la clave diario_supresiones_efimero de estado() y el punto de entrada de línea de órdenes."
+"features/seguridad/config_seguridad.yaml" = "Solo la clave diario_supresiones."
+"docs/modulos/seguridad.md" = "Solo la sección nueva del diario de supresiones."
+```
+Entregables: cada criptoborrado escribe antes su entrada en el diario (falla cerrada si no puede) y `reaplicar_supresiones(desde)` vuelve a borrar lo suprimido después de la fecha de una copia restaurada. ADR-0028 (Aceptado).
 
 ## Ola 27 — Tareas programadas, CRM no conectado, métricas con muestra y CRM sin envíos fingidos
 
@@ -3723,7 +3754,7 @@ estado = "pendiente"
 sala = "seguridad"
 rol = "¤¤security-engineer"
 requisitos = ["RF-SEC-05", "RF-PRIV-04"]
-depende_de = ["T-462", "T-463", "T-474", "T-482", "T-486"]
+depende_de = ["T-462", "T-463", "T-474", "T-482", "T-486", "T-541"]
 bloqueada_por = []
 propiedad = [
   "features/seguridad/identificadores_internal.py",
@@ -3731,6 +3762,7 @@ propiedad = [
   "features/seguridad/identidad_internal.py",
   "features/seguridad/seguridad_service.py",
   "features/seguridad/titulares_internal.py",
+  "features/seguridad/diario_supresiones_internal.py",
   "docs/modulos/seguridad.md",
   "tests/seguridad/test_t493_numero_hash_con_clave.py",
 ]
@@ -3742,7 +3774,8 @@ arbitro = "tests/seguridad/test_t493_numero_hash_con_clave.py; arnés Exit Code 
 "features/seguridad/identidad_internal.py" = "Solo el cálculo y el uso de numero_hash."
 "features/seguridad/seguridad_service.py" = "Solo la conversión al arrancar, la clave ausente y las entradas que reciben numero_hash o titular_hash."
 "features/seguridad/titulares_internal.py" = "Solo la búsqueda de las filas de un titular."
-"docs/modulos/seguridad.md" = "Solo la sección nueva de esta ficha."
+"features/seguridad/diario_supresiones_internal.py" = "Solo el recálculo de titular_hash de las entradas del diario (R8)."
+"docs/modulos/seguridad.md" = "Solo la sección nueva de esta ficha y la nota de rotación del diario de supresiones (R8)."
 ```
 Entregables: ninguna tabla de seguridad permite recuperar un número probando.
 
@@ -4710,7 +4743,7 @@ Entregables: `.env.example` cubre las variables que añaden T-536, T-537, T-541,
 id = "T-537"
 ola = 44
 fase = 9
-estado = "pendiente"
+estado = "sellada"
 sala = "crm_conector"
 rol = "¤¤backend-developer"
 requisitos = ["RF-MCP-06"]
@@ -4779,37 +4812,6 @@ arbitro = "features/panel_operativo/ui/tests/sw/precarga_fallida.spec.ts; featur
 "features/panel_operativo/estaticos/sw.js" = "Solo los manejadores install y activate y el mensaje_usuario de la respuesta sin red."
 ```
 Entregables: si la precarga falla, la instalación falla y el Service Worker anterior sigue activo; activate solo borra cachés anteriores cuando la nueva está completa; texto sin red de UXUI Glamping. Prioridad media; ficha hija de T-524.
-
-### T-541 — Seguridad: diario de supresiones fuera de la base y su reaplicación tras restaurar
-`¤seguridad-canal`
-```toml
-id = "T-541"
-ola = 44
-fase = 9
-estado = "pendiente"
-sala = "seguridad"
-rol = "¤¤security-engineer"
-requisitos = ["RF-PRIV-04", "RNF-15"]
-depende_de = ["T-493", "T-557"]
-bloqueada_por = []
-propiedad = [
-  "features/seguridad/diario_supresiones_internal.py",
-  "features/seguridad/titulares_internal.py",
-  "features/seguridad/seguridad_service.py",
-  "features/seguridad/config_seguridad.yaml",
-  "docs/modulos/seguridad.md",
-  "tests/seguridad/test_t541_diario_supresiones.py",
-]
-crea = ["features/seguridad/diario_supresiones_internal.py", "tests/seguridad/test_t541_diario_supresiones.py"]
-consume = []
-arbitro = "tests/seguridad/test_t541_diario_supresiones.py; tests/seguridad; arnés Exit Code 0"
-[limites]
-"features/seguridad/titulares_internal.py" = "Solo ejecutar_criptoborrado y la reaplicación del borrado sin volver a escribir el diario."
-"features/seguridad/seguridad_service.py" = "Solo reaplicar_supresiones, la construcción del diario (con el parámetro diario y el diario efímero), la expansión de DIARIO_SUPRESIONES_URI en cargar_config, la clave diario_supresiones_efimero de estado() y el punto de entrada de línea de órdenes."
-"features/seguridad/config_seguridad.yaml" = "Solo la clave diario_supresiones."
-"docs/modulos/seguridad.md" = "Solo la sección nueva del diario de supresiones."
-```
-Entregables: cada criptoborrado escribe antes su entrada en el diario (falla cerrada si no puede) y `reaplicar_supresiones(desde)` vuelve a borrar lo suprimido después de la fecha de una copia restaurada. ADR-0028 (Aceptado).
 
 ---
 
@@ -5019,41 +5021,13 @@ Entregables: ningún dato del servidor se ejecuta en el panel; ids en data-* con
 
 ## Ola 47 — Textos del tablero, después del XSS
 
-### T-526 — Panel operativo: textos del tablero de comisiones (vacíos, «Por validar», período y modal)
-`¤panel-operativo`
-```toml
-id = "T-526"
-ola = 47
-fase = 9
-estado = "pendiente"
-sala = "panel_operativo"
-rol = "¤¤frontend-developer"
-requisitos = ["RF-PAN-04", "RF-ARM-08"]
-depende_de = ["T-438", "T-451", "T-524", "T-551"]
-bloqueada_por = []
-propiedad = [
-  "features/panel_operativo/panel_operativo_service.py",
-  "features/panel_operativo/ui/p05_tablero.ts",
-  "tests/panel_operativo/test_t438b_tablero_textos.py",
-  "features/panel_operativo/estaticos/app.js",
-]
-crea = ["tests/panel_operativo/test_t438b_tablero_textos.py"]
-consume = ["arm_jarvis_service", "comisiones_service"]
-arbitro = "tests/panel_operativo/test_t438b_tablero_textos.py; tests/panel_operativo; arnés Exit Code 0"
-[limites]
-"features/panel_operativo/panel_operativo_service.py" = "Solo la clave ventas_disponibles de tablero_comisiones y la rama sin comisiones de estado_cuenta_vendedor."
-"features/panel_operativo/estaticos/app.js" = "Solo el texto del botón del inicio que navega a handoffs y el texto del error sin_red de apiFetch."
-"features/panel_operativo/ui/p05_tablero.ts" = "Solo los textos de listas vacías, la columna Por validar, el selector de período, el título del modal y las celdas sin dato del estado de cuenta."
-```
-Entregables: el tablero distingue «sin ventas» de «sin fuente de ventas», muestra la comisión pendiente en «Por validar», arma el selector de período con `periodo_id` y rotula el modal como R9 de T-438. Textos de UXUI Glamping (`briefs\2026-12-06_UXUI_revision_T-438.md`). Dueña: UXUI Glamping.
-
 ### T-536 — Agente: el contacto humano del escalamiento llega por configuración y nunca es un número inventado
 `¤agente`
 ```toml
 id = "T-536"
 ola = 47
 fase = 9
-estado = "pendiente"
+estado = "sellada"
 sala = "agente"
 rol = "¤¤ai-engineer"
 requisitos = ["RF-AG-05"]
@@ -5081,7 +5055,7 @@ Entregables: el escalamiento no entrega al huésped un número fijo: `contacto_h
 id = "T-559"
 ola = 47
 fase = 9
-estado = "pendiente"
+estado = "sellada"
 sala = "web_huespedes"
 rol = "¤¤qa-engineer"
 requisitos = ["RF-WEB-05"]
@@ -5096,42 +5070,36 @@ arbitro = "tests/web_huespedes/test_t559_sin_proxy.py; arnés Exit Code 0"
 ```
 Entregables: la prueba de N=0 que le faltaba a T-548; su exigencia es que muera la mutación, no un rojo que falle. Prioridad media.
 
----
-
-## Ola 48 — «Con el equipo» en lugar de «Handoffs»
-
-### T-539 — Panel operativo: «Handoffs» pasa a «Con el equipo» en título, barra y chip
+### T-550 — Panel operativo: los errores se muestran en la página, no con alert()
 `¤panel-operativo`
 ```toml
-id = "T-539"
-ola = 48
+id = "T-550"
+ola = 47
 fase = 9
 estado = "pendiente"
 sala = "panel_operativo"
 rol = "¤¤frontend-developer"
-requisitos = ["RF-PAN-05", "RF-PAN-13"]
-depende_de = ["T-526"]
+requisitos = ["RF-PAN-10", "RF-PAN-11"]
+depende_de = ["T-533", "T-551"]
 bloqueada_por = []
 propiedad = [
-  "tests/panel_operativo/test_t539_textos_con_el_equipo.py",
-  "features/panel_operativo/componentes_internal.py",
-  "features/panel_operativo/ui/p08_handoffs.ts",
-  "features/panel_operativo/ui/p12_terminal_movil.ts",
-  "features/panel_operativo/ui/p13_inbox_huespedes.ts",
   "features/panel_operativo/estaticos/app.js",
-  "features/panel_operativo/ui/tests/textos/con_el_equipo.spec.ts",
+  "features/panel_operativo/ui/tests/acceso/whatsapp_no_disponible.spec.ts",
+  "features/panel_operativo/ui/tests/avisos/avisos_en_pagina.spec.ts",
+  "tests/panel_operativo/test_t550_sin_alert.py",
 ]
-crea = ["features/panel_operativo/ui/tests/textos/con_el_equipo.spec.ts", "tests/panel_operativo/test_t539_textos_con_el_equipo.py"]
+crea = ["features/panel_operativo/ui/tests/avisos/avisos_en_pagina.spec.ts", "tests/panel_operativo/test_t550_sin_alert.py"]
 consume = []
-arbitro = "features/panel_operativo/ui/tests/textos/con_el_equipo.spec.ts; humo Playwright; arnés Exit Code 0"
+arbitro = "tests/panel_operativo/test_t550_sin_alert.py; features/panel_operativo/ui/tests/avisos/avisos_en_pagina.spec.ts; tests/panel_operativo; humo Playwright; arnés Exit Code 0"
 [limites]
-"features/panel_operativo/ui/p08_handoffs.ts" = "Solo el título de la vista."
-"features/panel_operativo/ui/p12_terminal_movil.ts" = "Solo el texto del enlace handoffs de la barra inferior y la descripción de los avisos (:70)."
-"features/panel_operativo/ui/p13_inbox_huespedes.ts" = "Solo el texto del chip del filtro handoff y el del chip de estado (:42)."
-"features/panel_operativo/estaticos/app.js" = "Solo el título de la vista de handoffs."
-"features/panel_operativo/componentes_internal.py" = "Solo el texto del enlace handoffs de la barra (:439)."
+"features/panel_operativo/estaticos/app.js" = "Solo las 11 llamadas a alert() del inventario y el auxiliar que pinta el aviso junto al control."
+"features/panel_operativo/ui/tests/acceso/whatsapp_no_disponible.spec.ts" = "Solo el caso lo escrito no se borra, que lee el aviso de la página en lugar del diálogo."
 ```
-Entregables: «Handoffs» desaparece de lo que ve el equipo: título de P-08 «Conversaciones con el equipo por zona», chip de P-13 y barra de P-12 «Con el equipo» (o «Atención» si no cabe a 360 px). Textos de UXUI Glamping; ficha hija de T-526. Dueña: UXUI Glamping.
+Entregables: ningún alert() en el panel; cada error se ve junto al control que falló, con role alert, y los informativos con role status. Prioridad media.
+
+---
+
+## Ola 48 — «Con el equipo» en lugar de «Handoffs»
 
 ### T-542 — Infraestructura: bucket del diario de supresiones, procedimiento de restauración y variables nuevas
 `¤infra-hibrida`
@@ -5162,36 +5130,97 @@ arbitro = "tests/test_t542_diario_supresiones_infra.py; tests/test_t492_rotacion
 ```
 Entregables: script del bucket con retención bloqueada (lo corre Antigravity por brief del CTO), procedimiento de restauración en cuatro pasos y las variables nuevas declaradas sin valor. ADR-0028 (Aceptado).
 
+### T-561 — Agente: el prompt nunca lleva un `${…}` sin resolver (un solo resolutor en la sala)
+`¤agente-enrutador`
+```toml
+id = "T-561"
+ola = 48
+fase = 9
+estado = "pendiente"
+sala = "agente"
+rol = "¤¤ai-engineer"
+requisitos = ["RF-AG-05"]
+depende_de = ["T-536"]
+bloqueada_por = []
+propiedad = [
+  "features/agente/entorno_internal.py",
+  "features/agente/prompts_internal.py",
+  "features/agente/bucle_herramientas_internal.py",
+  "tests/agente/test_t561_prompt_sin_marcador.py",
+]
+crea = ["features/agente/entorno_internal.py", "tests/agente/test_t561_prompt_sin_marcador.py"]
+consume = []
+arbitro = "tests/agente/test_t561_prompt_sin_marcador.py; tests/agente; arnés Exit Code 0"
+[limites]
+"features/agente/prompts_internal.py" = "Solo resolver los valores de la propiedad en armar_prompt (R2 y R3)."
+"features/agente/bucle_herramientas_internal.py" = "Solo sustituir el auxiliar privado de T-536 por la importación de resolver_marcador."
+```
+Entregables: un solo resolutor de `${VAR:-defecto}` en la sala; el prompt del agente nunca lleva un marcador sin resolver. Prioridad media.
+
+### T-526 — Panel operativo: textos del tablero de comisiones (vacíos, «Por validar», período y modal)
+`¤panel-operativo`
+```toml
+id = "T-526"
+ola = 48
+fase = 9
+estado = "pendiente"
+sala = "panel_operativo"
+rol = "¤¤frontend-developer"
+requisitos = ["RF-PAN-04", "RF-ARM-08"]
+depende_de = ["T-438", "T-451", "T-524", "T-551", "T-550"]
+bloqueada_por = []
+propiedad = [
+  "features/panel_operativo/panel_operativo_service.py",
+  "features/panel_operativo/ui/p05_tablero.ts",
+  "tests/panel_operativo/test_t438b_tablero_textos.py",
+  "features/panel_operativo/estaticos/app.js",
+]
+crea = ["tests/panel_operativo/test_t438b_tablero_textos.py"]
+consume = ["arm_jarvis_service", "comisiones_service"]
+arbitro = "tests/panel_operativo/test_t438b_tablero_textos.py; tests/panel_operativo; arnés Exit Code 0"
+[limites]
+"features/panel_operativo/panel_operativo_service.py" = "Solo la clave ventas_disponibles de tablero_comisiones y la rama sin comisiones de estado_cuenta_vendedor."
+"features/panel_operativo/estaticos/app.js" = "Solo el texto del botón del inicio que navega a handoffs y el texto del error sin_red de apiFetch."
+"features/panel_operativo/ui/p05_tablero.ts" = "Solo los textos de listas vacías, la columna Por validar, el selector de período, el título del modal y las celdas sin dato del estado de cuenta."
+```
+Entregables: el tablero distingue «sin ventas» de «sin fuente de ventas», muestra la comisión pendiente en «Por validar», arma el selector de período con `periodo_id` y rotula el modal como R9 de T-438. Textos de UXUI Glamping (`briefs\2026-12-06_UXUI_revision_T-438.md`). Dueña: UXUI Glamping.
+
 ---
 
 ## Ola 49 — Errores del panel en la página
 
-### T-550 — Panel operativo: los errores se muestran en la página, no con alert()
+### T-539 — Panel operativo: «Handoffs» pasa a «Con el equipo» en título, barra y chip
 `¤panel-operativo`
 ```toml
-id = "T-550"
+id = "T-539"
 ola = 49
 fase = 9
 estado = "pendiente"
 sala = "panel_operativo"
 rol = "¤¤frontend-developer"
-requisitos = ["RF-PAN-10", "RF-PAN-11"]
-depende_de = ["T-533", "T-539", "T-551"]
+requisitos = ["RF-PAN-05", "RF-PAN-13"]
+depende_de = ["T-526"]
 bloqueada_por = []
 propiedad = [
+  "tests/panel_operativo/test_t539_textos_con_el_equipo.py",
+  "features/panel_operativo/componentes_internal.py",
+  "features/panel_operativo/ui/p08_handoffs.ts",
+  "features/panel_operativo/ui/p12_terminal_movil.ts",
+  "features/panel_operativo/ui/p13_inbox_huespedes.ts",
   "features/panel_operativo/estaticos/app.js",
-  "features/panel_operativo/ui/tests/acceso/whatsapp_no_disponible.spec.ts",
-  "features/panel_operativo/ui/tests/avisos/avisos_en_pagina.spec.ts",
-  "tests/panel_operativo/test_t550_sin_alert.py",
+  "features/panel_operativo/ui/tests/textos/con_el_equipo.spec.ts",
 ]
-crea = ["features/panel_operativo/ui/tests/avisos/avisos_en_pagina.spec.ts", "tests/panel_operativo/test_t550_sin_alert.py"]
+crea = ["features/panel_operativo/ui/tests/textos/con_el_equipo.spec.ts", "tests/panel_operativo/test_t539_textos_con_el_equipo.py"]
 consume = []
-arbitro = "tests/panel_operativo/test_t550_sin_alert.py; features/panel_operativo/ui/tests/avisos/avisos_en_pagina.spec.ts; tests/panel_operativo; humo Playwright; arnés Exit Code 0"
+arbitro = "features/panel_operativo/ui/tests/textos/con_el_equipo.spec.ts; humo Playwright; arnés Exit Code 0"
 [limites]
-"features/panel_operativo/estaticos/app.js" = "Solo las 11 llamadas a alert() del inventario y el auxiliar que pinta el aviso junto al control."
-"features/panel_operativo/ui/tests/acceso/whatsapp_no_disponible.spec.ts" = "Solo el caso lo escrito no se borra, que lee el aviso de la página en lugar del diálogo."
+"features/panel_operativo/ui/p08_handoffs.ts" = "Solo el título de la vista."
+"features/panel_operativo/ui/p12_terminal_movil.ts" = "Solo el texto del enlace handoffs de la barra inferior y la descripción de los avisos (:70)."
+"features/panel_operativo/ui/p13_inbox_huespedes.ts" = "Solo el texto del chip del filtro handoff y el del chip de estado (:42)."
+"features/panel_operativo/estaticos/app.js" = "Solo el título de la vista de handoffs."
+"features/panel_operativo/componentes_internal.py" = "Solo el texto del enlace handoffs de la barra (:439)."
 ```
-Entregables: ningún alert() en el panel; cada error se ve junto al control que falló, con role alert, y los informativos con role status. Prioridad media.
+Entregables: «Handoffs» desaparece de lo que ve el equipo: título de P-08 «Conversaciones con el equipo por zona», chip de P-13 y barra de P-12 «Con el equipo» (o «Atención» si no cabe a 360 px). Textos de UXUI Glamping; ficha hija de T-526. Dueña: UXUI Glamping.
 
 ---
 
@@ -5279,7 +5308,7 @@ Entregables: la notificación solo abre rutas del propio panel. Prioridad media.
 id = "T-560"
 ola = 52
 fase = 9
-estado = "pendiente"
+estado = "sellada"
 sala = "panel_operativo"
 rol = "¤¤qa-engineer"
 requisitos = ["RF-PAN-01"]
