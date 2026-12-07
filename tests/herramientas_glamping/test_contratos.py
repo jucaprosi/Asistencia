@@ -176,6 +176,7 @@ class DoblePMS:
         huespedes: int,
         huesped_token: str,
         clave_idempotencia: str,
+        remitente_token: str | None = None,
     ) -> Reserva:
         from features.pms_conector.tipos import EstadoReserva
         return Reserva(
