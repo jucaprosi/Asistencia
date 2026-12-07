@@ -116,8 +116,8 @@ class ClienteMeta:
                 return bytes(cuerpo)
         except ErrorClienteMeta:
             raise
-        except (httpx.ConnectError, httpx.ConnectTimeout):
-            # La petición no salió hacia Meta: repetirla no duplica el mensaje (R7).
+        except (httpx.ConnectError, httpx.ConnectTimeout, httpx.PoolTimeout):
+            # La petición no salió hacia Meta (PoolTimeout salta antes de escribirla): repetirla no duplica (R7).
             raise ErrorClienteMeta(_SIN_RESPUESTA, reintentable=True) from None
         except Exception:
             # El mensaje de la biblioteca puede traer la URL o la cabecera.

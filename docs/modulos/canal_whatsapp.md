@@ -103,7 +103,7 @@ Lee `numero_id` y `token_acceso` ya resueltos, `version_api` del primer nivel (p
 - **Sin cliente no hay envío.** Sin `enviar` ni `post`, `enviar` y `enviar_plantilla` lanzan `ApiMetaNoDisponible` sin esperar y sin guardar el mensaje.
 - **Sin identificador no hay `sent`.** Una respuesta sin `messages[0].id` cuenta como intento fallido; agotados los reintentos, `ApiMetaNoDisponible`.
 - **Sin cliente no hay descarga.** `descargar_medio` lanza `ApiMetaNoDisponible` sin guardar nada; un medio ya guardado se sigue devolviendo.
-- **`ErrorClienteMeta.reintentable`** vale `True` solo con `httpx.ConnectError`, `httpx.ConnectTimeout`, 429 o 503. `GestorEnvio` deja de reintentar en cuanto un error trae `reintentable=False`: `POST /messages` no es idempotente. Un error sin el atributo conserva los reintentos con espera.
+- **`ErrorClienteMeta.reintentable`** vale `True` solo con `httpx.ConnectError`, `httpx.ConnectTimeout`, `httpx.PoolTimeout`, 429 o 503. `GestorEnvio` deja de reintentar en cuanto un error trae `reintentable=False`: `POST /messages` no es idempotente. Un error sin el atributo conserva los reintentos con espera.
 - **`ENVIO_META_FALLIDO`** lleva `error_clase` (la clase, nunca el texto), `intentos` (llamadas hechas: 0 sin cliente, 1 si no era reintentable, `max_reintentos + 1` al agotarse) y `reintentable=False` cuando corresponde. Sin teléfono ni payload.
 - **`MEDIO_DESCARGADO`** lleva `medio` (`"m"` y 16 letras `a`–`p` derivadas del SHA-256 del `medio_id`) y `bytes`; sin `medio_id` ni `medio_ref`.
 - **Dobles.** Las pruebas inyectan `ApiMetaSimulada` a la vista; ninguna rama de la sala fabrica un envío ni un medio.
