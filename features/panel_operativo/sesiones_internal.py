@@ -8,7 +8,7 @@ import hashlib
 import hmac
 import secrets
 from datetime import datetime, timedelta, timezone
-from typing import Any, Mapping
+from typing import Any, Callable, Mapping
 
 from features.panel_operativo.persistencia_internal import PersistenciaPanel
 from features.panel_operativo.tipos import Sesion
@@ -20,6 +20,31 @@ _SAL_EFIMERA = secrets.token_bytes(32)
 TEXTO_WHATSAPP_NO_DISPONIBLE_ACCESO = "Ahora no podemos enviar códigos por WhatsApp. Pide ayuda a quien administra el panel."
 # T-533 R8b: texto de UXUI Glamping para un correo mal formado; no repite el correo.
 TEXTO_CORREO_INVALIDO = "Revisa el correo: no parece una dirección válida."
+
+
+# ¤panel-operativo
+def texto_demasiadas_solicitudes(ventana_min: int) -> str:
+    """T-545 R3: texto de UXUI Glamping, aceptado por el CTO; los minutos salen de la ventana configurada."""
+    unidad = "minuto" if ventana_min == 1 else "minutos"
+    return f"Se pidieron demasiados códigos. Espera {ventana_min} {unidad} y vuelve a intentarlo."
+
+
+# ¤panel-operativo
+def _entero_config(valor: Any, minimo: int, nombre: str) -> int:
+    """T-545 R3/R7b: entero (o texto de dígitos ASCII) mayor o igual que ``minimo``; si no, configuracion_invalida."""
+    if isinstance(valor, int) and not isinstance(valor, bool):
+        entero = valor
+    elif isinstance(valor, str) and valor.strip().isascii() and valor.strip().isdigit():
+        entero = int(valor.strip())
+    else:
+        entero = None
+    if entero is None or entero < minimo:
+        raise ErrorSesion(
+            "configuracion_invalida",
+            "El acceso al panel no está disponible en este momento.",
+            f"{nombre} debe ser un entero mayor o igual que {minimo}",
+        )
+    return entero
 
 
 # ¤panel-operativo
@@ -35,11 +60,20 @@ def _correo_bien_formado(correo: str) -> bool:
 class ErrorSesion(Exception):
     """Error relacionado a sesión y autenticación."""
 
-    def __init__(self, codigo: str, mensaje_usuario: str, detalle_tecnico: str | None = None) -> None:
+    def __init__(
+        self,
+        codigo: str,
+        mensaje_usuario: str,
+        detalle_tecnico: str | None = None,
+        *,
+        reintentar_en_s: int | None = None,
+    ) -> None:
         super().__init__(f"{codigo}: {mensaje_usuario}")
         self.codigo = codigo
         self.mensaje_usuario = mensaje_usuario
         self.detalle_tecnico = detalle_tecnico
+        # T-545 R3: segundos para Retry-After en demasiadas_solicitudes.
+        self.reintentar_en_s = reintentar_en_s
 
 
 # ¤panel-operativo
@@ -53,11 +87,17 @@ class GestorSesiones:
         *,
         seguridad: Any = None,
         canal: Any = None,
+        reloj: Callable[[], datetime] | None = None,
+        observabilidad: Any = None,
     ) -> None:
         self._config = config
         self._persistencia = persistencia
         self._seguridad = seguridad
         self._canal = canal
+        # T-545 R7: reloj inyectable de instantes; por defecto, la hora UTC.
+        self._reloj: Callable[[], datetime] = reloj or (lambda: datetime.now(timezone.utc))
+        self._observabilidad = observabilidad
+        self._ultima_purga: datetime | None = None
 
         sesion_cfg = config.get("sesion", {})
         self._duracion_h = int(sesion_cfg.get("duracion_h", 12))
@@ -70,6 +110,19 @@ class GestorSesiones:
         self._validez_min = int(acceso_cfg.get("validez_min", 10))
         self._intentos_max = int(acceso_cfg.get("intentos_max", 5))
         self._roles_permitidos = tuple(config.get("roles_permitidos", ["lider", "gestor", "administrador"]))
+        # T-545 R1/R3/R4: la compuerta entrega estos valores ya expandidos (R7b); aquí se validan al construir.
+        limites_cfg = acceso_cfg.get("limites") or {}
+        self._ventana_min = _entero_config(limites_cfg.get("ventana_min", 15), 1, "acceso.limites.ventana_min")
+        self._por_correo = _entero_config(limites_cfg.get("por_correo", 3), 1, "acceso.limites.por_correo")
+        self._por_ip = _entero_config(limites_cfg.get("por_ip", 10), 1, "acceso.limites.por_ip")
+        self._proxies_confiables = _entero_config(
+            acceso_cfg.get("proxies_confiables", 1), 0, "acceso.proxies_confiables"
+        )
+
+    @property
+    def proxies_confiables(self) -> int:
+        """T-545 R4: proxies de confianza delante del panel."""
+        return self._proxies_confiables
 
     @property
     def sal_efimera(self) -> bool:
@@ -82,18 +135,47 @@ class GestorSesiones:
     def _hash_token(self, token: str) -> str:
         return hashlib.sha256(token.encode("utf-8")).hexdigest()
 
-    def solicitar_codigo(self, correo: str) -> dict[str, Any]:
+    def _clave(self, texto: str) -> str:
+        return hmac.new(self._clave_codigo, texto.encode("utf-8"), hashlib.sha256).hexdigest()
+
+    def _purgar_si_toca(self, ahora: datetime) -> None:
+        """T-545 R6: como mucho una vez por minuto y por instancia; un fallo no impide pedir el código."""
+        if self._ultima_purga is not None and ahora - self._ultima_purga < timedelta(minutes=1):
+            return
+        self._ultima_purga = ahora
+        try:
+            self._persistencia.purgar_codigos(ahora, ahora - timedelta(minutes=self._ventana_min))
+        except Exception as exc:  # noqa: BLE001 - la purga es de mantenimiento; se registra la clase y se sigue
+            if self._observabilidad is not None and hasattr(self._observabilidad, "log"):
+                self._observabilidad.log("WARN", "PURGA_CODIGOS_FALLIDA", error_clase=type(exc).__name__)
+
+    def solicitar_codigo(self, correo: str, *, ip: str | None = None) -> dict[str, Any]:
         """Envía un código de un solo uso por WhatsApp si la cuenta es válida; la respuesta es igual para todos.
 
         T-533: sin WhatsApp falla igual para todos antes de buscar el correo (R1); con cualquier otro correo se
         guarda un código fantasma (R8); un fallo del envío no distingue la cuenta (R1b). La auditoría identifica
         al actor con el HMAC del correo, nunca con el correo ni con un resumen sin clave (A15).
+        T-545: orden formato → límites → WhatsApp → registro → resto; solo cuentan las solicitudes atendidas, y se
+        guardan con las claves HMAC del correo y de la IP, nunca en claro.
         """
+        ahora = self._reloj()
         correo_normalizado = correo.strip().lower()
         # R8b: el formato se comprueba antes de todo lo demás; no se audita, no se consulta ni se envía nada.
         if not _correo_bien_formado(correo_normalizado):
             raise ErrorSesion("correo_invalido", TEXTO_CORREO_INVALIDO)
-        huella = hmac.new(self._clave_codigo, correo_normalizado.encode("utf-8"), hashlib.sha256).hexdigest()
+        huella = self._clave(correo_normalizado)
+        clave_ip = self._clave(ip) if ip else None
+
+        # T-545 R1/R2: límites antes de consultar la cuenta; la rechazada no envía, no crea fantasma ni se registra.
+        desde = ahora - timedelta(minutes=self._ventana_min)
+        excede_correo = self._persistencia.contar_solicitudes("correo", huella, desde) >= self._por_correo
+        excede_ip = clave_ip is not None and self._persistencia.contar_solicitudes("ip", clave_ip, desde) >= self._por_ip
+        if excede_correo or excede_ip:
+            raise ErrorSesion(
+                "demasiadas_solicitudes",
+                texto_demasiadas_solicitudes(self._ventana_min),
+                reintentar_en_s=self._ventana_min * 60,
+            )
         actor_token = huella[:16]
         respuesta_comun = {"ok": True, "mensaje": "Si el correo está registrado, recibirás un código por WhatsApp."}
 
@@ -110,8 +192,14 @@ class GestorSesiones:
         # R1: un canal que dice no poder enviar corta antes de buscar el correo. Sin envio_disponible, como hoy.
         envio_disponible = getattr(self._canal, "envio_disponible", None) if self._canal is not None else None
         if callable(envio_disponible) and not envio_disponible():
-            _auditar("desconocido", "whatsapp_no_disponible", datetime.now(timezone.utc))
+            _auditar("desconocido", "whatsapp_no_disponible", ahora)
             raise ErrorSesion("whatsapp_no_disponible", TEXTO_WHATSAPP_NO_DISPONIBLE_ACCESO)
+
+        # T-545 R5/R6: la solicitud queda atendida; se purga si toca y se registra con las claves HMAC.
+        self._purgar_si_toca(ahora)
+        self._persistencia.registrar_solicitud("correo", huella, ahora)
+        if clave_ip is not None:
+            self._persistencia.registrar_solicitud("ip", clave_ip, ahora)
 
         usuario: Mapping[str, Any] | None = None
         if self._seguridad is not None and hasattr(self._seguridad, "obtener_usuario_por_correo"):
@@ -128,7 +216,6 @@ class GestorSesiones:
         codigo_hash = self._hash_codigo(codigo_num)
         codigo_id = secrets.token_hex(16)
 
-        ahora = datetime.now(timezone.utc)
         expira_en = ahora + timedelta(minutes=self._validez_min)
 
         if not es_valido or usuario is None:
@@ -182,7 +269,7 @@ class GestorSesiones:
         if not registro_codigo:
             raise ErrorSesion("codigo_expirado", "El código ha expirado o no existe.")
 
-        ahora = datetime.now(timezone.utc)
+        ahora = self._reloj()
         if ahora > registro_codigo["expira_en"]:
             raise ErrorSesion("codigo_expirado", "El código ha expirado.")
 
@@ -242,7 +329,7 @@ class GestorSesiones:
         if not datos or datos.get("cerrada_en") is not None:
             raise ErrorSesion("sesion_invalida", "Sesión inválida o cerrada.")
 
-        ahora = datetime.now(timezone.utc)
+        ahora = self._reloj()
         if ahora > datos["expira_en"]:
             raise ErrorSesion("sesion_expirada", "La sesión ha expirado.")
 
@@ -258,7 +345,7 @@ class GestorSesiones:
         """Cierra la sesión actual y revoca los dispositivos del usuario (RF-PAN-11)."""
         sesion_hash = self._hash_token(cookie_token)
         datos = self._persistencia.obtener_sesion(sesion_hash)
-        ahora = datetime.now(timezone.utc)
+        ahora = self._reloj()
         self._persistencia.cerrar_sesion(sesion_hash, ahora)
         if datos and "usuario_id" in datos:
             self._persistencia.revocar_dispositivos_de_usuario(datos["usuario_id"], ahora)

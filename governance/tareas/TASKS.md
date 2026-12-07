@@ -15,11 +15,12 @@
 4. **Contratos congelados.** Las firmas de las compuertas `*_service.py` quedaron fijadas en la fase 0 (TASK-000). Una tarea de sala puede **añadir** métodos a su propia compuerta, nunca cambiar ni quitar los existentes.
 5. **Dobles de prueba propios.** Las pruebas de una sala no importan los `Fake*` de otra sala: cada sala escribe sus propios dobles en `tests/<sala>/dobles.py` contra la interfaz de la compuerta (DPD: duplicar para delegar). Los `Fake*` de ejecución (`fake_internal.py`) viven en la sala dueña y los usa `app_core` en beta.
 6. **Rutas reservadas al coordinador** (solo tareas `T-x10`, `T-x11` y de infraestructura en Olas 9 a 12): `app_core/**`, `compose.yaml`, `compose.production.yaml`, `Dockerfile`, `infra/**`, `.env.example`, `pyproject.toml`, `.github/**`, `scripts/arnes_glamping.py`, `scripts/verificar_secretos.py`, `tests/conftest.py`, `tests/test_*.py` (raíz), `tests/integracion/**`, `tests/app_core/**`, `governance/**`, `docs/PRD.md`, `docs/spec/**`, `docs/ARQUITECTURA.md`, `docs/FRONTEND.md`, `docs/adr/**`, `README.md`, `CLAUDE.md`.
-7. **Una tarea abierta por sala a la vez.** Las tareas sobre la misma sala están ubicadas en olas distintas y encadenadas secuencialmente por `depende_de` (`ola(dep) < ola(tarea)`). **Excepción (decisión del CTO Glamping, 2026-12-07):** las olas 10 a 12 son las tandas de comprobación de la Etapa II (§1 y §4.5) y pueden llevar varias fichas de `pasillo_central` a la vez, con dos condiciones: propiedad exclusiva por ficha (`test_sin_colisiones_de_rutas_dentro_de_cada_ola`) y a lo sumo una ficha por ola sobre `app_core/` (`test_a_lo_sumo_una_tarea_sobre_app_core_por_ola` y su mutante `test_mutante_app_core_dos_fichas_disjuntas_en_la_misma_ola`, en `tests/test_tareas_sin_colision.py`). **Adelanto por seguridad:** T-551 (ola 46) se trabaja antes que T-540 (ola 44) y T-545 (ola 45), del mismo panel; esas dos entran cuando T-551 esté sellada y parten del main que la contenga.
+7. **Una tarea abierta por sala a la vez.** Las tareas sobre la misma sala están ubicadas en olas distintas y encadenadas secuencialmente por `depende_de` (`ola(dep) < ola(tarea)`). **Excepción (decisión del CTO Glamping, 2026-12-07):** las olas 10 a 12 son las tandas de comprobación de la Etapa II (§1 y §4.5) y pueden llevar varias fichas de `pasillo_central` a la vez, con dos condiciones: propiedad exclusiva por ficha (`test_sin_colisiones_de_rutas_dentro_de_cada_ola`) y a lo sumo una ficha por ola sobre `app_core/` (`test_a_lo_sumo_una_tarea_sobre_app_core_por_ola` y su mutante `test_mutante_app_core_dos_fichas_disjuntas_en_la_misma_ola`, en `tests/test_tareas_sin_colision.py`). **Ampliación (decisión del CTO Glamping, 2026-12-07):** en las olas 10 a 12 también caben fichas coordinadoras cuya única propiedad sean líneas de `.env.example`, con las mismas dos condiciones. La motivó T-558 (ola 12), que lleva a `.env.example` variables que T-422 (ola 20) y T-423 (ola 21) referencian, sin otra ola anterior con hueco. **Adelanto por seguridad:** T-551 (ola 46) se trabaja antes que T-540 (ola 44) y T-545 (ola 45), del mismo panel; esas dos entran cuando T-551 esté sellada y parten del main que la contenga.
 8. **Sellado individual.** Cada tarea termina con `ejecutar_arnes_glamping` en Exit Code 0 sobre todo el repositorio, huellas `¦` consolidadas a `¤` y su bloque de este archivo en `estado = "sellada"`.
 9. **Integración y nube son trabajo del coordinador (Olas 9 a 12).** Las pruebas que levantan varias salas juntas o verifican plataformas de nube viven en `tests/integracion/` y pertenecen a las Olas 10 a 12; una tarea de sala no las escribe.
 10. **Evaluaciones.** Cada sala con suite expone `evaluar(...)` en su compuerta y es dueña de su archivo de casos en `evals/`. `scripts/run_evals.py` (sala `observabilidad`) solo despacha a esas compuertas y aplica los umbrales de `config_observabilidad.yaml`.
 11. **Toda tarea traduce la especificación.** Una tarea implementa los contratos de `docs/spec/contratos/`, las tablas de su esquema en `docs/spec/esquema.sql` y los escenarios de `docs/spec/features/` con las etiquetas de sus `requisitos`. La matriz está en `docs/spec/TRAZABILIDAD.md`.
+12. **Variables nuevas, con su coordinador.** Toda ficha que añada una `${VAR}` a un `config_*.yaml` (o a `app_core/config_app.yaml`) nombra en su especificación la ficha coordinadora (pasillo o infraestructura) que la lleva a `.env.example`, y depende de ella; esa ficha la nombra en su límite de `.env.example`. Las de contacto o de secreto van vacías (T-542 A4). Sin eso, `tests/test_compose.py::test_env_example_cubre_las_variables_referenciadas` cae en el PR de la tanda (PR #64 con T-535; T-548). Decisión del CTO Glamping, 2026-12-07; norma sin árbitro propio.
 
 ## 2. Matriz de propiedad por sala (constante en todas las olas)
 
@@ -63,7 +64,7 @@
 | **Ola 9** | `T-110` (`webhook_router`) · `T-210` (`compose` + RAG arnés) · `T-310` (`worker` + `panel_crm_router`) · `T-510` (`contenedor` + `.env.example`) | Ensamblaje modular completo en `pasillo_central` (`app_core`) |
 | **Ola 10** | `T-111` (Meta WhatsApp Cloud API) · `T-211` (Gemini en Vertex AI + RAG Corpus Real) · `T-311` (PostgreSQL RLS + Multi-propiedad) · `T-410` (Carga 200 msg/min + `agent-net`) | TASK-001, TASK-002, TASK-003, TASK-004 y carga beta |
 | **Ola 11** | `T-610` (Respaldos y restauración en Cloud SQL) | TASK-005, TASK-006, producción en Google Cloud y terminal móvil |
-| **Ola 12** | `T-611` (Proveedor CRM Cloud Real + Cierre Producción) · `T-524` (`panel_operativo`, caché del Service Worker) · `T-810` (HTTPS de Cloud Run + claves VAPID) | TASK-007 y TASK-008; la versión de la caché del panel sale del contenido precargado |
+| **Ola 12** | `T-611` (Proveedor CRM Cloud Real + Cierre Producción) · `T-524` (`panel_operativo`, caché del Service Worker) · `T-810` (HTTPS de Cloud Run + claves VAPID) · `T-558` (pasillo, `.env.example` de privacidad y rotación) | TASK-007 y TASK-008; la versión de la caché del panel sale del contenido precargado |
 | **Ola 13** | `T-901` (C1, pasillo) · `T-439` (`panel_operativo`) · `T-453` (`comisiones`) · `T-462` (`seguridad`) | Fail-fast del montaje; sal de sesión; comisiones autoriza de verdad; identificador con clave |
 | **Ola 14** | `T-902` (C2 — Profundizar pruebas de contrato dobles vs compuertas) · `T-437` (C4, `panel_operativo`) · `T-467` (`seguridad`) · `T-470` (`pms_conector`) | Contratos tipados y mutantes muertos; períodos del panel desde el reloj; teléfonos internacionales; remitente en la reserva |
 | **Ola 15** | `T-903` (C3 — Árbitro real de escritura conforme y casos sintéticos) · `T-434` (C4, `arm_jarvis`) · `T-435` (C4, `herramientas_glamping`) · `T-436` (C4, `pms_conector`) | Escritura conforme; reloj inyectable y pruebas sin fecha fija |
@@ -94,15 +95,16 @@
 | **Ola 40** | `T-498` (`seguridad`) · `T-517` (`web_huespedes`) · `T-461` (`panel_operativo`) · `T-530` (`infraestructura`) | Aviso ampliado; pie del sitio |
 | **Ola 41** | `T-518` (`seguridad`) · `T-519` (`agente`) · `T-520` (`pms_conector`) · `T-521` (`arm_jarvis`) | Plazo de 12 meses en las salas |
 | **Ola 42** | `T-522` (pasillo) · `T-464` (`panel_operativo`) · `T-499` (`seguridad`) · `T-556` (`infraestructura`) | Purga programada con el plazo de 12 meses; alta de anfitrión que falla cerrada; contacto de emergencia en `.env.example` |
-| **Ola 43** | `T-533` (`panel_operativo`) · `T-534` (`canal_whatsapp`) · `T-535` (`pms_conector`) · `T-536` (`agente`) | WhatsApp caído o incierto; contactos de emergencia y humano sin números inventados |
+| **Ola 43** | `T-533` (`panel_operativo`) · `T-534` (`canal_whatsapp`) · `T-535` (`pms_conector`) · `T-557` (`infraestructura`) | WhatsApp caído o incierto; contacto de emergencia sin número inventado; variables nuevas en `.env.example` |
 | **Ola 44** | `T-537` (`crm_conector`) · `T-538` (`web_huespedes`) · `T-540` (`panel_operativo`) · `T-541` (`seguridad`) | Contacto de escalamiento y WhatsApp público sin números inventados; Service Worker sin precarga a medias; diario de supresiones |
-| **Ola 45** | `T-542` (`infraestructura`) · `T-544` (pasillo) · `T-545` (`panel_operativo`) · `T-546` (`arm_jarvis`) | Bucket del diario, restauración en cuatro pasos y variables nuevas; producción sin sal ni diario efímeros; límite de /sesion/codigo; nombre del vendedor en las plantillas |
+| **Ola 45** | `T-544` (pasillo) · `T-545` (`panel_operativo`) · `T-546` (`arm_jarvis`) | Bucket del diario, restauración en cuatro pasos y variables nuevas; producción sin sal ni diario efímeros; límite de /sesion/codigo; nombre del vendedor en las plantillas |
 | **Ola 46** | `T-547` (pasillo) · `T-548` (`web_huespedes`) · `T-549` (`infraestructura`) · `T-551` (`panel_operativo`) | El adaptador del ARM sin relleno «Vendedor»; IP del cliente de la web pública desde la derecha; certificado en el artefacto de CI; XSS almacenado del panel |
-| **Ola 47** | `T-526` (`panel_operativo`) | Textos del tablero de comisiones, sobre el panel ya escapado |
-| **Ola 48** | `T-539` (`panel_operativo`) | «Con el equipo» en lugar de «Handoffs» |
+| **Ola 47** | `T-526` (`panel_operativo`) · `T-536` (`agente`) · `T-559` (`web_huespedes`) | Textos del tablero de comisiones, sobre el panel ya escapado; contacto humano sin número inventado; N=0 probado en la web |
+| **Ola 48** | `T-539` (`panel_operativo`) · `T-542` (`infraestructura`) | «Con el equipo» en lugar de «Handoffs»; bucket del diario, restauración y variables nuevas |
 | **Ola 49** | `T-550` (`panel_operativo`) | Errores del panel en la página, sin alert() |
 | **Ola 50** | `T-553` (`panel_operativo`) · `T-552` (pasillo) | Resolver incidencia sin 500 por el aviso; CSP del panel |
 | **Ola 51** | `T-554` (`panel_operativo`) | La notificación solo abre rutas del panel |
+| **Ola 52** | `T-560` (`panel_operativo`) | Proxies del panel: N=0 y N negativo, probados |
 
 Estados: `pendiente` → `boceto` → `sellada` · `bloqueada`.
 
@@ -1039,6 +1041,27 @@ comando_arbitro = "pytest tests/integracion/test_terminal_movil_despliegue.py"
 ```
 Entregables: Cloud Run termina TLS y no se despliega proxy propio; se conserva `Cache-Control: no-store`; las claves VAPID viven en Secret Manager (las declara `T-441`); el envío cifrado lo entrega `T-444`; prueba en `tests/integracion/test_terminal_movil_despliegue.py`. **Estado:** Pendiente de verificación bajo el dominio HTTPS de producción (validada con servidor de pruebas local).
 
+### T-558 — Pasillo central: `.env.example` declara `PRIVACIDAD_URL` y `PII_VAULT_KEY_ANTERIOR` antes que seguridad las use
+`¤pasillo-central`
+```toml
+id = "T-558"
+ola = 12
+fase = 9
+estado = "pendiente"
+sala = "pasillo_central"
+rol = "¤¤devops-engineer"
+requisitos = ["RF-PRIV-01", "RNF-08"]
+depende_de = []
+bloqueada_por = []
+propiedad = [".env.example"]
+crea = []
+consume = []
+arbitro = "tests/test_compose.py::test_env_example_cubre_las_variables_referenciadas; arnés Exit Code 0"
+[limites]
+".env.example" = "Solo las líneas PRIVACIDAD_URL=https://example.com/privacidad y PII_VAULT_KEY_ANTERIOR= (vacía), con sus comentarios."
+```
+Entregables: `.env.example` cubre las variables que añaden T-422 y T-423 antes de que lleguen; T-509 deja de tocar `.env.example`.
+
 ---
 
 ## Ola 13 — Tanda 13 Corrección C1 Pasillo Central
@@ -1856,7 +1879,7 @@ estado = "pendiente"
 sala = "seguridad"
 rol = "¤¤security-engineer"
 requisitos = ["RF-PRIV-01", "RF-SEC-05"]
-depende_de = ["S-3"]
+depende_de = ["S-3", "T-558"]
 bloqueada_por = []
 propiedad = [
   "features/seguridad/consentimiento_internal.py",
@@ -1964,13 +1987,12 @@ estado = "pendiente"
 sala = "pasillo_central"
 rol = "¤¤solutions-architect"
 requisitos = ["RF-PRIV-01", "RF-GW-06", "RF-SEC-01", "RF-AG-05"]
-depende_de = ["T-421", "T-422", "T-508"]
+depende_de = ["T-421", "T-422", "T-508", "T-558"]
 bloqueada_por = []
 propiedad = [
   "app_core/lazo_huesped.py",
   "app_core/contenedor.py",
   "tests/app_core/test_contenedor.py",
-  ".env.example",
   "infra/gcp/cloudrun.yaml",
   "docs/modulos/app_core.md",
   "tests/app_core/test_lazo_huesped.py",
@@ -1988,7 +2010,6 @@ arbitro = "tests/app_core/test_lazo_huesped.py; tests/app_core/test_contenedor.p
 [limites]
 "app_core/contenedor.py" = "Solo la línea que registra el receptor de huéspedes."
 "tests/app_core/test_contenedor.py" = "Solo la aserción del receptor de huéspedes."
-".env.example" = "Solo la línea PRIVACIDAD_URL."
 "infra/gcp/cloudrun.yaml" = "Solo la variable PRIVACIDAD_URL en env, sin secretKeyRef."
 "docs/modulos/app_core.md" = "Solo la sección del lazo del huésped."
 ```
@@ -2004,7 +2025,7 @@ estado = "pendiente"
 sala = "seguridad"
 rol = "¤¤security-engineer"
 requisitos = ["RF-SEC-05", "RF-SEC-08"]
-depende_de = ["T-412", "S-3", "T-422"]
+depende_de = ["T-412", "S-3", "T-422", "T-558"]
 bloqueada_por = []
 propiedad = [
   "features/seguridad/rotacion_internal.py",
@@ -4658,33 +4679,26 @@ arbitro = "tests/pms_conector/test_t535_contacto_emergencia.py; tests/pms_conect
 ```
 Entregables: el adaptador real deja de dar al huésped el número fijo `+593994445566` como contacto de emergencia; el valor sale de la configuración por propiedad y, sin él, el campo va vacío.
 
-### T-536 — Agente: el contacto humano del escalamiento llega por configuración y nunca es un número inventado
-`¤agente`
+### T-557 — Infraestructura: `.env.example` declara las variables nuevas de la tanda I y de T-541
+`¤infra-hibrida`
 ```toml
-id = "T-536"
+id = "T-557"
 ola = 43
 fase = 9
-estado = "pendiente"
-sala = "agente"
-rol = "¤¤ai-engineer"
-requisitos = ["RF-AG-05"]
+estado = "sellada"
+sala = "infraestructura"
+rol = "¤¤devops-engineer"
+requisitos = ["RNF-08"]
 depende_de = []
 bloqueada_por = []
-propiedad = [
-  "tests/agente/test_degradacion.py",
-  "features/agente/bucle_herramientas_internal.py",
-  "features/agente/config_agente.yaml",
-  "tests/agente/test_t536_contacto_humano.py",
-]
-crea = ["tests/agente/test_t536_contacto_humano.py"]
+propiedad = [".env.example"]
+crea = []
 consume = []
-arbitro = "tests/agente/test_t536_contacto_humano.py; tests/agente; arnés Exit Code 0"
+arbitro = "tests/test_compose.py::test_env_example_cubre_las_variables_referenciadas; arnés Exit Code 0"
 [limites]
-"features/agente/bucle_herramientas_internal.py" = "Solo cómo se obtiene contacto_humano (con su auxiliar privado que resuelve ${VAR:-}) y los textos que lo interpolan en la respuesta de escalamiento."
-"features/agente/config_agente.yaml" = "Solo contacto_humano de cada propiedad y contacto_humano_defecto."
-"tests/agente/test_degradacion.py" = "Solo la aserción de :182, que pasa a poner CONTACTO_HUMANO_GLAMPING con monkeypatch y afirmar ese valor."
+".env.example" = "Solo las diez líneas de T-536, T-537, T-541, T-545 y T-548 (docs/spec/tareas/T-557.md), con sus comentarios; las de contacto y DIARIO_SUPRESIONES_URI vacías."
 ```
-Entregables: el escalamiento no entrega al huésped un número fijo: `contacto_humano` llega por variable de entorno y, sin él, el texto omite el número.
+Entregables: `.env.example` cubre las variables que añaden T-536, T-537, T-541, T-545 y T-548; `test_compose` no cae con ninguna.
 
 ---
 
@@ -4700,7 +4714,7 @@ estado = "pendiente"
 sala = "crm_conector"
 rol = "¤¤backend-developer"
 requisitos = ["RF-MCP-06"]
-depende_de = []
+depende_de = ["T-557"]
 bloqueada_por = []
 propiedad = [
   "features/crm_conector/crm_conector_service.py",
@@ -4776,7 +4790,7 @@ estado = "pendiente"
 sala = "seguridad"
 rol = "¤¤security-engineer"
 requisitos = ["RF-PRIV-04", "RNF-15"]
-depende_de = ["T-493"]
+depende_de = ["T-493", "T-557"]
 bloqueada_por = []
 propiedad = [
   "features/seguridad/diario_supresiones_internal.py",
@@ -4800,35 +4814,6 @@ Entregables: cada criptoborrado escribe antes su entrada en el diario (falla cer
 ---
 
 ## Ola 45 — Diario de supresiones en la nube y restauración
-
-### T-542 — Infraestructura: bucket del diario de supresiones, procedimiento de restauración y variables nuevas
-`¤infra-hibrida`
-```toml
-id = "T-542"
-ola = 45
-fase = 9
-estado = "pendiente"
-sala = "infraestructura"
-rol = "¤¤devops-engineer"
-requisitos = ["RNF-15", "RF-PRIV-04"]
-depende_de = ["T-541", "T-535", "T-536", "T-537", "T-538", "T-522"]
-bloqueada_por = []
-propiedad = [
-  "infra/gcp/setup_diario_supresiones.sh",
-  "infra/gcp/cloudrun.yaml",
-  "infra/backups/README.md",
-  ".env.example",
-  "tests/test_t542_diario_supresiones_infra.py",
-]
-crea = ["infra/gcp/setup_diario_supresiones.sh", "tests/test_t542_diario_supresiones_infra.py"]
-consume = ["seguridad_service"]
-arbitro = "tests/test_t542_diario_supresiones_infra.py; tests/test_t492_rotacion_copias.py; arnés Exit Code 0"
-[limites]
-"infra/gcp/cloudrun.yaml" = "Solo las nueve variables nuevas, con secretKeyRef."
-"infra/backups/README.md" = "Solo añadir los cuatro pasos a la sección 4, sin quitar ninguna frase."
-".env.example" = "Solo las seis variables que faltan de T-536, T-537 y T-541, sin valor (CONTACTO_EMERGENCIA_GLAMPING_IMBABURA la añade T-556)."
-```
-Entregables: script del bucket con retención bloqueada (lo corre Antigravity por brief del CTO), procedimiento de restauración en cuatro pasos y las variables nuevas declaradas sin valor. ADR-0028 (Aceptado).
 
 ### T-544 — Pasillo central: producción no arranca con la sal de IP ni el diario de supresiones efímeros
 `¤pasillo-central`
@@ -4866,11 +4851,11 @@ Entregables: en producción, sin secreto de IP de la web pública o sin diario d
 id = "T-545"
 ola = 45
 fase = 9
-estado = "pendiente"
+estado = "sellada"
 sala = "panel_operativo"
 rol = "¤¤backend-developer"
 requisitos = ["RF-PAN-01"]
-depende_de = ["T-533"]
+depende_de = ["T-533", "T-557"]
 bloqueada_por = []
 propiedad = [
   "features/panel_operativo/panel_operativo_service.py",
@@ -4900,7 +4885,7 @@ Entregables: como mucho 3 códigos por correo y 10 por IP cada 15 minutos, igual
 id = "T-546"
 ola = 45
 fase = 9
-estado = "pendiente"
+estado = "sellada"
 sala = "arm_jarvis"
 rol = "¤¤backend-developer"
 requisitos = ["RF-ARM-06"]
@@ -4910,6 +4895,7 @@ propiedad = [
   "features/arm_jarvis/notificador_internal.py",
   "features/arm_jarvis/dobles_internal.py",
   "tests/arm_jarvis/test_t546_nombre_en_plantillas.py",
+  "tests/arm_jarvis/test_t543_notificador_sin_falso_envio.py",
 ]
 crea = ["tests/arm_jarvis/test_t546_nombre_en_plantillas.py"]
 consume = []
@@ -4917,6 +4903,7 @@ arbitro = "tests/arm_jarvis/test_t546_nombre_en_plantillas.py; tests/arm_jarvis;
 [limites]
 "features/arm_jarvis/notificador_internal.py" = "Solo los parámetros de enviar_plantilla y el nombre en enviar."
 "features/arm_jarvis/dobles_internal.py" = "Solo el argumento nombre de DobleCanalWhatsApp.enviar."
+"tests/arm_jarvis/test_t543_notificador_sin_falso_envio.py" = "Solo añadir *, nombre: str | None = None a la firma de enviar del canal falso."
 ```
 Entregables: las plantillas del ARM llevan el nombre del vendedor como primera variable y enviar lo recibe por palabra clave. Prioridad media.
 
@@ -4954,11 +4941,11 @@ Entregables: el adaptador pone el nombre del vendedor como primera variable y ya
 id = "T-548"
 ola = 46
 fase = 9
-estado = "pendiente"
+estado = "sellada"
 sala = "web_huespedes"
 rol = "¤¤backend-developer"
 requisitos = ["RF-WEB-05"]
-depende_de = ["T-538"]
+depende_de = ["T-538", "T-557"]
 bloqueada_por = []
 propiedad = [
   "features/web_huespedes/rutas.py",
@@ -4982,7 +4969,7 @@ Entregables: el límite por IP de la web pública no se esquiva cambiando la pri
 id = "T-549"
 ola = 46
 fase = 9
-estado = "pendiente"
+estado = "sellada"
 sala = "infraestructura"
 rol = "¤¤devops-engineer"
 requisitos = ["RNF-12", "RF-OBS-04"]
@@ -5060,6 +5047,55 @@ arbitro = "tests/panel_operativo/test_t438b_tablero_textos.py; tests/panel_opera
 ```
 Entregables: el tablero distingue «sin ventas» de «sin fuente de ventas», muestra la comisión pendiente en «Por validar», arma el selector de período con `periodo_id` y rotula el modal como R9 de T-438. Textos de UXUI Glamping (`briefs\2026-12-06_UXUI_revision_T-438.md`). Dueña: UXUI Glamping.
 
+### T-536 — Agente: el contacto humano del escalamiento llega por configuración y nunca es un número inventado
+`¤agente`
+```toml
+id = "T-536"
+ola = 47
+fase = 9
+estado = "pendiente"
+sala = "agente"
+rol = "¤¤ai-engineer"
+requisitos = ["RF-AG-05"]
+depende_de = ["T-557"]
+bloqueada_por = []
+propiedad = [
+  "tests/agente/test_degradacion.py",
+  "features/agente/bucle_herramientas_internal.py",
+  "features/agente/config_agente.yaml",
+  "tests/agente/test_t536_contacto_humano.py",
+]
+crea = ["tests/agente/test_t536_contacto_humano.py"]
+consume = []
+arbitro = "tests/agente/test_t536_contacto_humano.py; tests/agente; arnés Exit Code 0"
+[limites]
+"features/agente/bucle_herramientas_internal.py" = "Solo cómo se obtiene contacto_humano (con su auxiliar privado que resuelve ${VAR:-}) y los textos que lo interpolan en la respuesta de escalamiento."
+"features/agente/config_agente.yaml" = "Solo contacto_humano de cada propiedad y contacto_humano_defecto."
+"tests/agente/test_degradacion.py" = "Solo la aserción de :182, que pasa a poner CONTACTO_HUMANO_GLAMPING con monkeypatch y afirmar ese valor."
+```
+Entregables: el escalamiento no entrega al huésped un número fijo: `contacto_humano` llega por variable de entorno y, sin él, el texto omite el número.
+
+### T-559 — Web de huéspedes: con N=0 la IP sale de client.host, nunca de X-Forwarded-For (prueba)
+`¤web-huespedes`
+```toml
+id = "T-559"
+ola = 47
+fase = 9
+estado = "pendiente"
+sala = "web_huespedes"
+rol = "¤¤qa-engineer"
+requisitos = ["RF-WEB-05"]
+depende_de = ["T-548"]
+bloqueada_por = []
+propiedad = ["tests/web_huespedes/test_t559_sin_proxy.py"]
+crea = ["tests/web_huespedes/test_t559_sin_proxy.py"]
+consume = []
+arbitro = "tests/web_huespedes/test_t559_sin_proxy.py; arnés Exit Code 0"
+[limites]
+"tests/web_huespedes/test_t559_sin_proxy.py" = "Solo A3b y A3c; las pruebas pasan sobre el código de T-548 y deben matar m3b y m3c."
+```
+Entregables: la prueba de N=0 que le faltaba a T-548; su exigencia es que muera la mutación, no un rojo que falle. Prioridad media.
+
 ---
 
 ## Ola 48 — «Con el equipo» en lugar de «Handoffs»
@@ -5096,6 +5132,35 @@ arbitro = "features/panel_operativo/ui/tests/textos/con_el_equipo.spec.ts; humo 
 "features/panel_operativo/componentes_internal.py" = "Solo el texto del enlace handoffs de la barra (:439)."
 ```
 Entregables: «Handoffs» desaparece de lo que ve el equipo: título de P-08 «Conversaciones con el equipo por zona», chip de P-13 y barra de P-12 «Con el equipo» (o «Atención» si no cabe a 360 px). Textos de UXUI Glamping; ficha hija de T-526. Dueña: UXUI Glamping.
+
+### T-542 — Infraestructura: bucket del diario de supresiones, procedimiento de restauración y variables nuevas
+`¤infra-hibrida`
+```toml
+id = "T-542"
+ola = 48
+fase = 9
+estado = "pendiente"
+sala = "infraestructura"
+rol = "¤¤devops-engineer"
+requisitos = ["RNF-15", "RF-PRIV-04"]
+depende_de = ["T-541", "T-535", "T-536", "T-537", "T-538", "T-522", "T-557"]
+bloqueada_por = []
+propiedad = [
+  "infra/gcp/setup_diario_supresiones.sh",
+  "infra/gcp/cloudrun.yaml",
+  "infra/backups/README.md",
+  ".env.example",
+  "tests/test_t542_diario_supresiones_infra.py",
+]
+crea = ["infra/gcp/setup_diario_supresiones.sh", "tests/test_t542_diario_supresiones_infra.py"]
+consume = ["seguridad_service"]
+arbitro = "tests/test_t542_diario_supresiones_infra.py; tests/test_t492_rotacion_copias.py; arnés Exit Code 0"
+[limites]
+"infra/gcp/cloudrun.yaml" = "Solo las nueve variables nuevas, con secretKeyRef."
+"infra/backups/README.md" = "Solo añadir los cuatro pasos a la sección 4, sin quitar ninguna frase."
+".env.example" = "Solo la línea CONTACTO_EMERGENCIA_DEPARTAMENTO_CENTRO=, sin valor (las demás las añaden T-556 y T-557)."
+```
+Entregables: script del bucket con retención bloqueada (lo corre Antigravity por brief del CTO), procedimiento de restauración en cuatro pasos y las variables nuevas declaradas sin valor. ADR-0028 (Aceptado).
 
 ---
 
@@ -5203,6 +5268,31 @@ arbitro = "features/panel_operativo/ui/tests/seguridad/ruta_push.spec.ts; tests/
 ```
 Entregables: la notificación solo abre rutas del propio panel. Prioridad media.
 
+
+---
+
+## Ola 52 — Proxies del panel: N=0 y N negativo, probados
+
+### T-560 — Panel operativo: con N=0 la IP sale de client.host y N negativo no arranca (pruebas)
+`¤panel-operativo`
+```toml
+id = "T-560"
+ola = 52
+fase = 9
+estado = "pendiente"
+sala = "panel_operativo"
+rol = "¤¤qa-engineer"
+requisitos = ["RF-PAN-01"]
+depende_de = ["T-545"]
+bloqueada_por = []
+propiedad = ["tests/panel_operativo/test_t560_sin_proxy.py"]
+crea = ["tests/panel_operativo/test_t560_sin_proxy.py"]
+consume = []
+arbitro = "tests/panel_operativo/test_t560_sin_proxy.py; arnés Exit Code 0"
+[limites]
+"tests/panel_operativo/test_t560_sin_proxy.py" = "Solo A6b y A6c; las pruebas pasan sobre el código de T-545 y deben matar m6b y m6c."
+```
+Entregables: las pruebas de N=0 y N negativo que le faltaban a T-545; su exigencia es que mueran las mutaciones, no un rojo que falle. Prioridad media.
 ---
 
 ## 4. Cómo tomar una tanda en paralelo

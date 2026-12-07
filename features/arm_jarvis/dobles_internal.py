@@ -160,10 +160,11 @@ class DobleCanalWhatsApp:
         self.plantillas_enviadas: list[dict[str, Any]] = []
 
     # ¤arm-jarvis
-    def enviar(self, destinatario: str, texto: str) -> ResultadoEnvioDoble:
+    def enviar(self, destinatario: str, texto: str, *, nombre: str | None = None) -> ResultadoEnvioDoble:
         if self.simular_fallo:
             raise RuntimeError("Error al enviar mensaje WhatsApp")
-        self.mensajes_enviados.append({"destinatario": destinatario, "texto": texto})
+        # T-546 R3: el doble guarda el nombre junto al envío.
+        self.mensajes_enviados.append({"destinatario": destinatario, "texto": texto, "nombre": nombre})
         return ResultadoEnvioDoble(mensaje_id=f"doble-{len(self.mensajes_enviados)}")
 
     # ¤arm-jarvis

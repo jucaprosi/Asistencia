@@ -3,12 +3,13 @@
 # © 2026 Juan Carlos Proaño. Todos los derechos reservados.
 """Persistencia interna para la sala panel_operativo (tablas del esquema panel).
 
-Gestiona codigos_acceso, dispositivos, acciones_idempotentes y sesiones.
+Gestiona codigos_acceso, solicitudes_codigo, dispositivos, acciones_idempotentes y sesiones.
 """
 from __future__ import annotations
 
 import json
 import sqlite3
+import uuid
 from datetime import datetime, timezone
 from typing import Any, Mapping, Sequence
 
@@ -38,6 +39,20 @@ class PersistenciaPanel:
                     usado_en TEXT
                 );
                 """
+            )
+            # T-545 R8: mismas columnas que docs/spec/migraciones/202612070002_panel_operativo_solicitudes_codigo.sql.
+            self._con.execute(
+                """
+                CREATE TABLE IF NOT EXISTS solicitudes_codigo (
+                    solicitud_id TEXT PRIMARY KEY,
+                    tipo TEXT NOT NULL CHECK (tipo IN ('correo','ip')),
+                    clave_hash TEXT NOT NULL,
+                    creado_en TEXT NOT NULL
+                );
+                """
+            )
+            self._con.execute(
+                "CREATE INDEX IF NOT EXISTS solicitudes_codigo_clave_idx ON solicitudes_codigo (tipo, clave_hash, creado_en);"
             )
             self._con.execute(
                 """
@@ -167,6 +182,42 @@ class PersistenciaPanel:
                 """,
                 (usado_str, codigo_id),
             )
+
+    # Solicitudes de código (T-545): solo claves HMAC, nunca el correo ni la IP.
+    def contar_solicitudes(self, tipo: str, clave_hash: str, desde: datetime) -> int:
+        """Solicitudes atendidas de esa clave con ``creado_en`` posterior a ``desde``."""
+        cursor = self._con.execute(
+            """
+            SELECT COUNT(*) FROM solicitudes_codigo
+            WHERE tipo = ? AND clave_hash = ? AND creado_en > ?;
+            """,
+            (tipo, clave_hash, desde.astimezone(timezone.utc).isoformat()),
+        )
+        fila = cursor.fetchone()
+        return int(fila[0]) if fila else 0
+
+    def registrar_solicitud(self, tipo: str, clave_hash: str, creado_en: datetime) -> None:
+        with self._con:
+            self._con.execute(
+                """
+                INSERT INTO solicitudes_codigo (solicitud_id, tipo, clave_hash, creado_en)
+                VALUES (?, ?, ?, ?);
+                """,
+                (uuid.uuid4().hex, tipo, clave_hash, creado_en.astimezone(timezone.utc).isoformat()),
+            )
+
+    def purgar_codigos(self, ahora: datetime, solicitudes_antes_de: datetime) -> int:
+        """T-545 R6: borra los códigos vencidos y las solicitudes anteriores a la ventana; devuelve las filas borradas."""
+        with self._con:
+            codigos = self._con.execute(
+                "DELETE FROM codigos_acceso WHERE expira_en < ?;",
+                (ahora.astimezone(timezone.utc).isoformat(),),
+            )
+            solicitudes = self._con.execute(
+                "DELETE FROM solicitudes_codigo WHERE creado_en < ?;",
+                (solicitudes_antes_de.astimezone(timezone.utc).isoformat(),),
+            )
+            return max(codigos.rowcount, 0) + max(solicitudes.rowcount, 0)
 
     # Sesiones
     def guardar_sesion(

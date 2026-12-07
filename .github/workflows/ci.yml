@@ -75,12 +75,18 @@ jobs:
           TEST_DATABASE_URL: postgresql://postgres@localhost:5432/postgres
         run: pytest tests/observabilidad/test_k1_cuota_postgresql.py -v -p no:cacheprovider
 
+      - name: Comprobar certificado
+        if: always()
+        run: python scripts/comprobar_certificado.py governance/artefactos/data/.test_verdict.json
+
       - name: Publicar certificado
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: test_verdict
           path: governance/artefactos/data/
+          include-hidden-files: true
+          if-no-files-found: error
 
       - name: Alerta al canal del administrador en caso de fallo (RF-OBS-04)
         if: failure()
