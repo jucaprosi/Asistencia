@@ -1047,7 +1047,7 @@ Entregables: Cloud Run termina TLS y no se despliega proxy propio; se conserva `
 id = "T-558"
 ola = 12
 fase = 9
-estado = "pendiente"
+estado = "sellada"
 sala = "pasillo_central"
 rol = "¤¤devops-engineer"
 requisitos = ["RF-PRIV-01", "RNF-08"]
@@ -4710,7 +4710,7 @@ Entregables: `.env.example` cubre las variables que añaden T-536, T-537, T-541,
 id = "T-537"
 ola = 44
 fase = 9
-estado = "pendiente"
+estado = "sellada"
 sala = "crm_conector"
 rol = "¤¤backend-developer"
 requisitos = ["RF-MCP-06"]
@@ -5053,7 +5053,7 @@ Entregables: el tablero distingue «sin ventas» de «sin fuente de ventas», mu
 id = "T-536"
 ola = 47
 fase = 9
-estado = "pendiente"
+estado = "sellada"
 sala = "agente"
 rol = "¤¤ai-engineer"
 requisitos = ["RF-AG-05"]
@@ -5081,7 +5081,7 @@ Entregables: el escalamiento no entrega al huésped un número fijo: `contacto_h
 id = "T-559"
 ola = 47
 fase = 9
-estado = "pendiente"
+estado = "sellada"
 sala = "web_huespedes"
 rol = "¤¤qa-engineer"
 requisitos = ["RF-WEB-05"]
@@ -5306,7 +5306,7 @@ Entregables: la notificación solo abre rutas del propio panel. Prioridad media.
 id = "T-560"
 ola = 52
 fase = 9
-estado = "pendiente"
+estado = "sellada"
 sala = "panel_operativo"
 rol = "¤¤qa-engineer"
 requisitos = ["RF-PAN-01"]
