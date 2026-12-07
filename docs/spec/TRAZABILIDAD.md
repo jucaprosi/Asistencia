@@ -7,7 +7,7 @@ Archivo generado por `scripts/generar_trazabilidad.py`. No se edita a mano.
 | :--- | :--- | :--- |
 | RF-GW-01 | T-101, T-110 | ingesta_mensajes.feature: Un mensaje válido queda persistido antes de responder a Meta<br>ingesta_mensajes.feature: Una firma inválida se rechaza sin procesar<br>ingesta_mensajes.feature: Un reintento de Meta no duplica el mensaje |
 | RF-GW-02 | T-101, T-440, T-534 | plataforma.feature: Envío con reintentos y estados |
-| RF-GW-03 | T-101 | checkin.feature: Fuera de la ventana de 24 horas<br>plataforma.feature: Texto libre fuera de ventana |
+| RF-GW-03 | T-101, T-547 | checkin.feature: Fuera de la ventana de 24 horas<br>plataforma.feature: Texto libre fuera de ventana |
 | RF-GW-04 | T-101 | plataforma.feature: Plantilla con variables incorrectas o sin aprobar |
 | RF-GW-05 | T-101, T-425, T-426, T-432, T-427, T-440, T-446 | plataforma.feature: Medio recibido |
 | RF-GW-06 | T-503, T-510, T-509 | plataforma.feature: Canales separados |
@@ -46,7 +46,7 @@ Archivo generado por `scripts/generar_trazabilidad.py`. No se edita a mano.
 | RF-ARM-03 | T-502 | plataforma.feature: Transición inválida<br>ventas.feature: Validar una venta<br>ventas.feature: Rechazar una venta<br>ventas.feature: Una venta validada no se edita |
 | RF-ARM-04 | T-502 | plataforma.feature: Validaciones concurrentes del mismo vendedor |
 | RF-ARM-05 | T-502 | plataforma.feature: Tickets bajo concurrencia<br>ventas.feature: Venta completa |
-| RF-ARM-06 | T-502, T-510, T-543 | ventas.feature: Rechazar una venta |
+| RF-ARM-06 | T-502, T-510, T-543, T-546, T-547 | ventas.feature: Rechazar una venta |
 | RF-ARM-07 | T-502, T-434 | comisiones.feature: Consulta propia<br>comisiones.feature: Consulta ajena |
 | RF-ARM-08 | T-602, T-438, T-450, T-526 | comisiones.feature: Tablero que cuadra |
 | RF-ARM-09 | T-502, T-434 | administracion.feature: Pregunta al asistente<br>administracion.feature: Cambio de configuración acotado<br>administracion.feature: Cambio reservado |
@@ -82,7 +82,7 @@ Archivo generado por `scripts/generar_trazabilidad.py`. No se edita a mano.
 | RF-MCP-07 | T-203 | plataforma.feature: Herramientas internas de CRM |
 | RF-MCP-08 | T-504 | plataforma.feature: El vendedor no se declara en la entrada |
 | RF-MCP-09 | T-504, T-435 | plataforma.feature: Consulta sin período |
-| RF-PAN-01 | T-303, T-901, T-439, T-448, T-533 | seguridad.feature: Acceso al panel<br>seguridad.feature: Correo no registrado<br>seguridad.feature: Demasiados intentos |
+| RF-PAN-01 | T-303, T-901, T-439, T-448, T-533, T-545 | seguridad.feature: Acceso al panel<br>seguridad.feature: Correo no registrado<br>seguridad.feature: Demasiados intentos |
 | RF-PAN-02 | T-505 | ventas.feature: Validar una venta<br>ventas.feature: Conflicto entre dos usuarios |
 | RF-PAN-03 | T-505 | plataforma.feature: Detalle de venta<br>plataforma.feature: Desglose de comisión |
 | RF-PAN-04 | T-604, T-437, T-438, T-451, T-526 | comisiones.feature: Tablero que cuadra<br>plataforma.feature: Estado de cuenta por vendedor |
