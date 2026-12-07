@@ -72,7 +72,7 @@ Archivo generado por `scripts/generar_trazabilidad.py`. No se edita a mano.
 | RF-OBS-01 | T-103 | plataforma.feature: Logs sin datos personales |
 | RF-OBS-02 | T-103, T-414, T-459 | plataforma.feature: Traza por mensaje |
 | RF-OBS-03 | T-402, T-416, T-413, T-531, T-532 | plataforma.feature: Evaluación bajo umbral |
-| RF-OBS-04 | T-402, T-447, T-455, T-452, T-443, T-528, T-549 | plataforma.feature: Alertas |
+| RF-OBS-04 | T-402, T-447, T-455, T-443, T-528, T-452, T-549 | plataforma.feature: Alertas |
 | RF-MCP-01 | T-203 | reservas.feature: Consulta con disponibilidad<br>reservas.feature: Consulta sin disponibilidad |
 | RF-MCP-02 | T-203 | reservas.feature: Consulta con disponibilidad |
 | RF-MCP-03 | T-203 | reservas.feature: Reserva preliminar<br>reservas.feature: Reintento idempotente |
@@ -92,7 +92,7 @@ Archivo generado por `scripts/generar_trazabilidad.py`. No se edita a mano.
 | RF-PAN-08 | T-303, T-533, T-553 | plataforma.feature: Resolver incidencia |
 | RF-PAN-09 | T-404, T-604, T-420, T-449, T-454, T-459, T-475, T-523, T-702, T-457, T-458, T-461 | administracion.feature: Administrar usuarios<br>administracion.feature: Reglas por versión<br>administracion.feature: Solo el administrador entra |
 | RF-PAN-10 | T-404, T-551, T-550, T-552 | plataforma.feature: Calidad del panel |
-| RF-PAN-11 | T-801, T-810, T-524, T-525, T-444, T-448, T-540, T-550 | plataforma.feature: Instalar la terminal móvil |
+| RF-PAN-11 | T-801, T-524, T-810, T-525, T-444, T-448, T-540, T-550 | plataforma.feature: Instalar la terminal móvil |
 | RF-PAN-12 | T-801, T-810, T-444, T-554 | plataforma.feature: Aviso de venta por validar |
 | RF-PAN-13 | T-801, T-533, T-539 | plataforma.feature: Sin red |
 | RF-PAN-14 | T-801 | plataforma.feature: Doble toque con red inestable |
