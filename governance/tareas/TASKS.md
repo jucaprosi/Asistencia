@@ -96,7 +96,7 @@
 | **Ola 42** | `T-522` (pasillo) · `T-464` (`panel_operativo`) · `T-539` (`panel_operativo`) | Purga programada con el plazo de 12 meses; «Con el equipo» en lugar de «Handoffs» |
 | **Ola 43** | `T-533` (`panel_operativo`) · `T-534` (`canal_whatsapp`) · `T-535` (`pms_conector`) · `T-536` (`agente`) | WhatsApp caído o incierto; contactos de emergencia y humano sin números inventados |
 | **Ola 44** | `T-537` (`crm_conector`) · `T-538` (`web_huespedes`) · `T-540` (`panel_operativo`) · `T-541` (`seguridad`) | Contacto de escalamiento y WhatsApp público sin números inventados; Service Worker sin precarga a medias; diario de supresiones |
-| **Ola 45** | `T-542` (`infraestructura`) | Bucket del diario, restauración en cuatro pasos y variables nuevas |
+| **Ola 45** | `T-542` (`infraestructura`) · `T-544` (pasillo) | Bucket del diario, restauración en cuatro pasos y variables nuevas; producción sin sal ni diario efímeros |
 
 Estados: `pendiente` → `boceto` → `sellada` · `bloqueada`.
 
@@ -2617,6 +2617,7 @@ requisitos = ["RF-PMS-02", "RF-CRM-02", "RNF-10"]
 depende_de = ["T-430", "T-456", "T-462"]
 bloqueada_por = []
 propiedad = [
+  "tests/app_core/test_vendedores_app.py",
   "app_core/contenedor.py",
   "docs/modulos/app_core.md",
   "tests/app_core/test_o1_entorno_cuota.py",
@@ -2631,6 +2632,7 @@ arbitro = "tests/app_core/test_produccion_sin_dobles.py; arnés Exit Code 0"
 "docs/modulos/app_core.md" = "Solo la sección del arranque productivo."
 "tests/app_core/test_o1_entorno_cuota.py" = "Solo añadir al entorno de los casos de éxito PMS_PROVEEDOR, CRM_PROVEEDOR, CRM_EVENTS_SECRET, CRM_URL, CRM_TOKEN, CRM_INBOUND_WEBHOOK_URL e ID_USUARIO_KEY."
 "tests/app_core/test_inferencia_obligatoria_en_produccion.py" = "Solo añadir al entorno de los casos de éxito PMS_PROVEEDOR, CRM_PROVEEDOR, CRM_EVENTS_SECRET, CRM_URL, CRM_TOKEN, CRM_INBOUND_WEBHOOK_URL e ID_USUARIO_KEY."
+"tests/app_core/test_vendedores_app.py" = "Solo la aserción de :233 (A14): una entrada de rechazo en lugar de cero."
 ```
 Entregables: arranque productivo sin dobles.
 
@@ -3781,6 +3783,7 @@ requisitos = ["RF-ARM-06"]
 depende_de = []
 bloqueada_por = []
 propiedad = [
+  "tests/arm_jarvis/test_notificacion.py",
   "features/arm_jarvis/notificador_internal.py",
   "features/arm_jarvis/dobles_internal.py",
   "tests/arm_jarvis/test_t543_notificador_sin_falso_envio.py",
@@ -3789,7 +3792,8 @@ crea = ["tests/arm_jarvis/test_t543_notificador_sin_falso_envio.py"]
 consume = []
 arbitro = "tests/arm_jarvis/test_t543_notificador_sin_falso_envio.py; tests/arm_jarvis; arnés Exit Code 0"
 [limites]
-"features/arm_jarvis/dobles_internal.py" = "Solo lo que devuelven enviar y enviar_plantilla de DobleCanalWhatsApp."
+"features/arm_jarvis/dobles_internal.py" = "Solo lo que devuelven enviar y enviar_plantilla de DobleCanalWhatsApp y la clase nueva ResultadoEnvioDoble."
+"tests/arm_jarvis/test_notificacion.py" = "Solo la aserción de :121, que pasa a error == excepcion y error_clase no vacío."
 ```
 Entregables: `notificar_validacion` y `notificar_rechazo` devuelven `True` solo si el canal devolvió un resultado con `estado` `sent`, `delivered` o `read`; `None`, `failed`, un resultado sin `estado` o un canal sin método de envío acaban en `notificaciones_fallidas` sin texto del error y emiten el evento `NOTIFICACION_FALLIDA` sin destinatario. Prioridad media, antes del tráfico real.
 
@@ -4545,20 +4549,23 @@ requisitos = ["RF-PAN-05", "RF-PAN-13"]
 depende_de = ["T-526"]
 bloqueada_por = []
 propiedad = [
+  "tests/panel_operativo/test_t539_textos_con_el_equipo.py",
+  "features/panel_operativo/componentes_internal.py",
   "features/panel_operativo/ui/p08_handoffs.ts",
   "features/panel_operativo/ui/p12_terminal_movil.ts",
   "features/panel_operativo/ui/p13_inbox_huespedes.ts",
   "features/panel_operativo/estaticos/app.js",
   "features/panel_operativo/ui/tests/textos/con_el_equipo.spec.ts",
 ]
-crea = ["features/panel_operativo/ui/tests/textos/con_el_equipo.spec.ts"]
+crea = ["features/panel_operativo/ui/tests/textos/con_el_equipo.spec.ts", "tests/panel_operativo/test_t539_textos_con_el_equipo.py"]
 consume = []
 arbitro = "features/panel_operativo/ui/tests/textos/con_el_equipo.spec.ts; humo Playwright; arnés Exit Code 0"
 [limites]
 "features/panel_operativo/ui/p08_handoffs.ts" = "Solo el título de la vista."
-"features/panel_operativo/ui/p12_terminal_movil.ts" = "Solo el texto del enlace handoffs de la barra inferior."
-"features/panel_operativo/ui/p13_inbox_huespedes.ts" = "Solo el texto del chip del filtro handoff."
+"features/panel_operativo/ui/p12_terminal_movil.ts" = "Solo el texto del enlace handoffs de la barra inferior y la descripción de los avisos (:70)."
+"features/panel_operativo/ui/p13_inbox_huespedes.ts" = "Solo el texto del chip del filtro handoff y el del chip de estado (:42)."
 "features/panel_operativo/estaticos/app.js" = "Solo el título de la vista de handoffs."
+"features/panel_operativo/componentes_internal.py" = "Solo el texto del enlace handoffs de la barra (:439)."
 ```
 Entregables: «Handoffs» desaparece de lo que ve el equipo: título de P-08 «Conversaciones con el equipo por zona», chip de P-13 y barra de P-12 «Con el equipo» (o «Atención» si no cabe a 360 px). Textos de UXUI Glamping; ficha hija de T-526. Dueña: UXUI Glamping.
 
@@ -4579,6 +4586,7 @@ requisitos = ["RF-PAN-01", "RF-PAN-05", "RF-PAN-08", "RF-PAN-13"]
 depende_de = ["T-440"]
 bloqueada_por = []
 propiedad = [
+  "docs/modulos/panel_operativo.md",
   "features/panel_operativo/sesiones_internal.py",
   "features/panel_operativo/panel_operativo_service.py",
   "features/panel_operativo/bff_internal.py",
@@ -4594,11 +4602,12 @@ crea = [
 consume = ["canal_whatsapp_service"]
 arbitro = "tests/panel_operativo/test_t533_whatsapp_no_disponible.py; tests/panel_operativo; tests/e2e; humo Playwright; arnés Exit Code 0"
 [limites]
-"features/panel_operativo/sesiones_internal.py" = "Solo solicitar_codigo y verificar_codigo."
+"features/panel_operativo/sesiones_internal.py" = "Solo solicitar_codigo y verificar_codigo (con su actor_token de auditoría)."
 "features/panel_operativo/estaticos/app.js" = "Solo los textos del paso del código en renderizarAcceso."
 "features/panel_operativo/ui/tests/acceso/acceso.spec.ts" = "Solo el caso del rechazo del servidor, que pasa a un correo mal formado."
 "features/panel_operativo/panel_operativo_service.py" = "Solo responder, responder_inbox, resolver_incidencia y los valores por defecto de huesped_telefono (registrar_handoff_interno, registrar_conversacion_inbox, registrar_incidencia_interna y las vistas del inbox). No toca registrar_anfitrion (T-464)."
 "features/panel_operativo/bff_internal.py" = "Solo los endpoints POST /sesion/codigo y POST /incidencias/{incidencia_id}/resolver."
+"docs/modulos/panel_operativo.md" = "Solo el tipo de codigos_acceso.usuario_id (text)."
 ```
 Entregables: pedir y verificar el código responden igual con cuenta y sin ella (código fantasma); con WhatsApp caído el login dice lo mismo a todos y se queda en el paso del correo, y responder y responder_inbox rechazan sin guardar el mensaje; resolver_incidencia resuelve y dice que el huésped no fue avisado; ninguna conversación sin número envía a `+593990000000`. Textos de UXUI Glamping. Tanda G con T-440: T-440 no se fusiona sin esta ficha. Se adelanta en la práctica a T-464 (ola 42), que parte del código que deje esta.
 
@@ -4624,7 +4633,7 @@ crea = ["tests/canal_whatsapp/test_t534_envio_incierto.py"]
 consume = []
 arbitro = "tests/canal_whatsapp/test_t534_envio_incierto.py; tests/canal_whatsapp; arnés Exit Code 0"
 [limites]
-"features/canal_whatsapp/envio_internal.py" = "Solo la rama de _ejecutar_con_reintentos que corta por reintentable=False."
+"features/canal_whatsapp/envio_internal.py" = "Solo la rama de _ejecutar_con_reintentos que corta por reintentable=False, su firma (destinatario, canal, tipo y plantilla por palabra clave), sus dos llamadas en enviar y enviar_plantilla y el método nuevo _registrar_incierto."
 "features/canal_whatsapp/persistencia_internal.py" = "Solo el CHECK de estado de canal.mensajes_meta y la consulta de conciliación."
 "features/canal_whatsapp/canal_whatsapp_service.py" = "Solo actualizar_estado y la lectura de recipient_id del estado del webhook."
 ```
@@ -4643,6 +4652,7 @@ requisitos = ["RF-PMS-03"]
 depende_de = []
 bloqueada_por = []
 propiedad = [
+  "features/pms_conector/fake_internal.py",
   "features/pms_conector/plataforma_internal.py",
   "features/pms_conector/pms_conector_service.py",
   "features/pms_conector/config_pms_conector.yaml",
@@ -4652,9 +4662,10 @@ crea = ["tests/pms_conector/test_t535_contacto_emergencia.py"]
 consume = []
 arbitro = "tests/pms_conector/test_t535_contacto_emergencia.py; tests/pms_conector; arnés Exit Code 0"
 [limites]
-"features/pms_conector/plataforma_internal.py" = "Solo el valor de contacto_emergencia en las instrucciones de check-in y el parámetro que lo recibe."
+"features/pms_conector/plataforma_internal.py" = "Solo el valor de contacto_emergencia en las instrucciones de check-in, el parámetro que lo recibe, propiedad_id en su SELECT y el aviso PMS_CONTACTO_EMERGENCIA_NO_CONFIGURADO."
 "features/pms_conector/pms_conector_service.py" = "Solo pasar a PlataformaPMS los contactos de emergencia de la configuración."
 "features/pms_conector/config_pms_conector.yaml" = "Solo la clave contactos_emergencia."
+"features/pms_conector/fake_internal.py" = "Solo los dos contactos de emergencia de :372 y :382, que pasan a vacío."
 ```
 Entregables: el adaptador real deja de dar al huésped el número fijo `+593994445566` como contacto de emergencia; el valor sale de la configuración por propiedad y, sin él, el campo va vacío.
 
@@ -4671,6 +4682,7 @@ requisitos = ["RF-AG-05"]
 depende_de = []
 bloqueada_por = []
 propiedad = [
+  "tests/agente/test_degradacion.py",
   "features/agente/bucle_herramientas_internal.py",
   "features/agente/config_agente.yaml",
   "tests/agente/test_t536_contacto_humano.py",
@@ -4679,8 +4691,9 @@ crea = ["tests/agente/test_t536_contacto_humano.py"]
 consume = []
 arbitro = "tests/agente/test_t536_contacto_humano.py; tests/agente; arnés Exit Code 0"
 [limites]
-"features/agente/bucle_herramientas_internal.py" = "Solo cómo se obtiene contacto_humano y los textos que lo interpolan en la respuesta de escalamiento."
+"features/agente/bucle_herramientas_internal.py" = "Solo cómo se obtiene contacto_humano (con su auxiliar privado que resuelve ${VAR:-}) y los textos que lo interpolan en la respuesta de escalamiento."
 "features/agente/config_agente.yaml" = "Solo contacto_humano de cada propiedad y contacto_humano_defecto."
+"tests/agente/test_degradacion.py" = "Solo la aserción de :182, que pasa a poner CONTACTO_HUMANO_GLAMPING con monkeypatch y afirmar ese valor."
 ```
 Entregables: el escalamiento no entrega al huésped un número fijo: `contacto_humano` llega por variable de entorno y, sin él, el texto omite el número.
 
@@ -4709,7 +4722,7 @@ crea = ["tests/crm_conector/test_t537_contacto_escalamiento.py"]
 consume = []
 arbitro = "tests/crm_conector/test_t537_contacto_escalamiento.py; tests/crm_conector; arnés Exit Code 0"
 [limites]
-"features/crm_conector/crm_conector_service.py" = "Solo la obtención de contacto_humano_escalamiento en solicitar_humano sin bandeja."
+"features/crm_conector/crm_conector_service.py" = "Solo la obtención de contacto_humano_escalamiento en solicitar_humano sin bandeja y los logs escalamiento_sin_contacto y escalamiento_sin_bandeja, sin número."
 "features/crm_conector/config_crm_conector.yaml" = "Solo contacto_humano_escalamiento."
 ```
 Entregables: sin bandeja activa, `solicitar_humano` no entrega `+593999999999`: el contacto llega por variable de entorno y, sin él, la respuesta lo omite y queda un aviso.
@@ -4734,7 +4747,7 @@ crea = ["tests/web_huespedes/test_t538_whatsapp_numero.py"]
 consume = []
 arbitro = "tests/web_huespedes/test_t538_whatsapp_numero.py; tests/web_huespedes; arnés Exit Code 0"
 [limites]
-"features/web_huespedes/web_huespedes_service.py" = "Solo la lectura de whatsapp_numero e ip_hmac_secreto en el constructor y crear_enlace_contacto."
+"features/web_huespedes/web_huespedes_service.py" = "Solo la lectura de whatsapp_numero e ip_hmac_secreto en el constructor, sal_ip_efimera y crear_enlace_contacto."
 ```
 Entregables: la web pública no arma enlaces `wa.me/593999999999`: sin `WEB_WHATSAPP_NUMERO`, `crear_enlace_contacto` falla cerrada con `ErrorWebHuespedes` y la ruta muestra su mensaje; sin `WEB_IP_HMAC_SECRET`, el servicio falla cerrada en lugar de usar una sal escrita en el código.
 
@@ -4748,7 +4761,7 @@ estado = "pendiente"
 sala = "panel_operativo"
 rol = "¤¤frontend-developer"
 requisitos = ["RF-PAN-11"]
-depende_de = ["T-524"]
+depende_de = ["T-524", "T-525"]
 bloqueada_por = []
 propiedad = [
   "features/panel_operativo/estaticos/sw.js",
@@ -4787,7 +4800,7 @@ consume = []
 arbitro = "tests/seguridad/test_t541_diario_supresiones.py; tests/seguridad; arnés Exit Code 0"
 [limites]
 "features/seguridad/titulares_internal.py" = "Solo ejecutar_criptoborrado y la reaplicación del borrado sin volver a escribir el diario."
-"features/seguridad/seguridad_service.py" = "Solo reaplicar_supresiones, la construcción del diario y el punto de entrada de línea de órdenes."
+"features/seguridad/seguridad_service.py" = "Solo reaplicar_supresiones, la construcción del diario (con el parámetro diario y el diario efímero), la expansión de DIARIO_SUPRESIONES_URI en cargar_config, la clave diario_supresiones_efimero de estado() y el punto de entrada de línea de órdenes."
 "features/seguridad/config_seguridad.yaml" = "Solo la clave diario_supresiones."
 "docs/modulos/seguridad.md" = "Solo la sección nueva del diario de supresiones."
 ```
@@ -4807,7 +4820,7 @@ estado = "pendiente"
 sala = "infraestructura"
 rol = "¤¤devops-engineer"
 requisitos = ["RNF-15", "RF-PRIV-04"]
-depende_de = ["T-541", "T-535", "T-536", "T-537", "T-538"]
+depende_de = ["T-541", "T-535", "T-536", "T-537", "T-538", "T-522"]
 bloqueada_por = []
 propiedad = [
   "infra/gcp/setup_diario_supresiones.sh",
@@ -4820,11 +4833,41 @@ crea = ["infra/gcp/setup_diario_supresiones.sh", "tests/test_t542_diario_supresi
 consume = ["seguridad_service"]
 arbitro = "tests/test_t542_diario_supresiones_infra.py; tests/test_t492_rotacion_copias.py; arnés Exit Code 0"
 [limites]
-"infra/gcp/cloudrun.yaml" = "Solo las variables nuevas de T-535 a T-538 y T-541."
-"infra/backups/README.md" = "Solo la regla de restauración de la sección 4."
-".env.example" = "Solo las variables nuevas de T-535 a T-538 y T-541, sin valor."
+"infra/gcp/cloudrun.yaml" = "Solo las nueve variables nuevas, con secretKeyRef."
+"infra/backups/README.md" = "Solo añadir los cuatro pasos a la sección 4, sin quitar ninguna frase."
+".env.example" = "Solo las siete variables que faltan de T-535 a T-537 y T-541, sin valor."
 ```
 Entregables: script del bucket con retención bloqueada (lo corre Antigravity por brief del CTO), procedimiento de restauración en cuatro pasos y las variables nuevas declaradas sin valor. ADR-0028 (Aceptado).
+
+### T-544 — Pasillo central: producción no arranca con la sal de IP ni el diario de supresiones efímeros
+`¤pasillo-central`
+```toml
+id = "T-544"
+ola = 45
+fase = 9
+estado = "pendiente"
+sala = "pasillo_central"
+rol = "¤¤backend-developer"
+requisitos = ["RNF-15", "RF-PRIV-04"]
+depende_de = ["T-538", "T-541", "T-430", "T-442"]
+bloqueada_por = []
+propiedad = [
+  "app_core/contenedor.py",
+  "tests/app_core/test_t544_produccion_sin_efimeros.py",
+  "tests/app_core/test_produccion_sin_dobles.py",
+  "tests/app_core/test_o1_entorno_cuota.py",
+  "tests/app_core/test_inferencia_obligatoria_en_produccion.py",
+]
+crea = ["tests/app_core/test_t544_produccion_sin_efimeros.py"]
+consume = ["web_huespedes_service", "seguridad_service"]
+arbitro = "tests/app_core/test_t544_produccion_sin_efimeros.py; tests/app_core; tests/integracion; arnés Exit Code 0"
+[limites]
+"app_core/contenedor.py" = "Solo las dos comprobaciones nuevas del arranque productivo."
+"tests/app_core/test_produccion_sin_dobles.py" = "Solo añadir WEB_IP_HMAC_SECRET y DIARIO_SUPRESIONES_URI (gs://) al entorno de los casos de éxito."
+"tests/app_core/test_o1_entorno_cuota.py" = "Solo añadir WEB_IP_HMAC_SECRET y DIARIO_SUPRESIONES_URI (gs://) al entorno de los casos de éxito."
+"tests/app_core/test_inferencia_obligatoria_en_produccion.py" = "Solo añadir WEB_IP_HMAC_SECRET y DIARIO_SUPRESIONES_URI (gs://) al entorno de los casos de éxito."
+```
+Entregables: en producción, sin secreto de IP de la web pública o sin diario de supresiones en Cloud Storage, el arranque se niega con un mensaje fijo.
 
 ---
 
