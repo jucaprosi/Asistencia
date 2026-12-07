@@ -80,8 +80,8 @@
 | **Ola 26** | `T-441` (`infraestructura`) · `T-442` (pasillo) · `T-444` (`panel_operativo`) · `T-452` (`infraestructura`) | Manifiestos completos; producción sin dobles; Web Push; alertas sin sondeo por minuto |
 | **Ola 27** | `T-443` (pasillo) · `T-459` (`observabilidad`) · `T-460` (`crm_conector`) · `T-526` (`panel_operativo`) | Tareas programadas; «CRM no conectado»; métricas con muestra; CRM sin envíos fingidos; textos del tablero |
 | **Ola 28** | `T-448` (pasillo) · `T-446` (`canal_whatsapp`) · `T-527` (`seguridad`) · `T-528` (`observabilidad`) | Arranque del panel en producción; salud sin cifras fijas; medios en Cloud Storage; evaluación PII sin la bóveda; alertas sin bloque |
-| **Ola 29** | `T-463` (`seguridad`) · `T-469` (pasillo) · `T-529` (`herramientas_glamping`) | Identificadores de usuario sin la terminación; token del remitente con clave; retención de medios; id de respaldo de 5 dígitos |
-| **Ola 30** | `T-466` (`arm_jarvis`) · `T-473` (pasillo) · `T-474` (`seguridad`) | Token del anfitrión; el ARM reconoce al vendedor tras el cambio; plazos de medios; identificadores sin escritura |
+| **Ola 29** | `T-463` (`seguridad`) · `T-469` (pasillo) · `T-529` (`herramientas_glamping`) · `T-531` (`conocimiento`) | Identificadores de usuario sin la terminación; token del remitente con clave; retención de medios; id de respaldo de 5 dígitos; P95 de la evaluación RAG |
+| **Ola 30** | `T-466` (`arm_jarvis`) · `T-473` (pasillo) · `T-474` (`seguridad`) · `T-532` (`observabilidad`) | Token del anfitrión; el ARM reconoce al vendedor tras el cambio; plazos de medios; identificadores sin escritura; rojo por latencia aparte |
 | **Ola 31** | `T-475` (`panel_operativo`) · `T-487` (`infraestructura`) · `T-489` (`canal_whatsapp`) · `T-490` (`observabilidad`) | Borrado a pedido; red de Cloud Run; retención de eventos y de trazas |
 | **Ola 32** | `T-476` (`seguridad`) · `T-477` (`agente`) · `T-478` (`canal_whatsapp`) · `T-479` (`pms_conector`) | Aviso con la voz; borrado de memoria, canal y reservas |
 | **Ola 33** | `T-480` (`arm_jarvis`) · `T-482` (`seguridad`) · `T-484` (`inferencia`) · `T-523` (`panel_operativo`) | Ventas con identidad tributaria; bóveda; embeddings de Vertex; auditoría del panel con su actor |
@@ -3024,6 +3024,30 @@ arbitro = "tests/herramientas_glamping/test_t419_incidencia_id.py; arnés Exit C
 ```
 Entregables: el id de respaldo es `I-<año UTC>-NNNNN`, que el pattern de T-419 ya admite; la prueba de T-419 exige variedad, año UTC, el documento completo y que nada más cambie (precisiones de QA del 2026-12-07).
 
+### T-531 — Conocimiento: el P95 de la evaluación RAG es el mejor de tres pasadas
+`¤conocimiento-rag`
+```toml
+id = "T-531"
+ola = 29
+fase = 9
+estado = "pendiente"
+sala = "conocimiento"
+rol = "¤¤data-engineer"
+requisitos = ["RF-RAG-04", "RF-OBS-03"]
+depende_de = []
+bloqueada_por = []
+propiedad = [
+  "features/conocimiento/evaluador_internal.py",
+  "tests/conocimiento/test_t531_p95_mejor_de_tres.py",
+]
+crea = ["tests/conocimiento/test_t531_p95_mejor_de_tres.py"]
+consume = []
+arbitro = "tests/conocimiento/test_t531_p95_mejor_de_tres.py; tests/conocimiento; arnés Exit Code 0"
+[limites]
+"features/conocimiento/evaluador_internal.py" = "Solo la medición de latencia de evaluar_archivo y sus métricas nuevas."
+```
+Entregables: cada pregunta se mide tres veces con `time.perf_counter` y cuenta la menor; el P95 sale de esas mínimas y la evaluación informa también el P95 de CPU. La calidad no cambia.
+
 ## Ola 30 — Token del anfitrión y reconocimiento del vendedor
 
 ### T-466 — ARM Jarvis: reconoce al vendedor tras el cambio de token
@@ -3105,6 +3129,30 @@ arbitro = "tests/app_core/test_t473_plazos_medios.py; arnés Exit Code 0"
 "tests/app_core/test_purga_medios.py" = "Solo las afirmaciones sobre checkout_de y sobre la limitación documentada."
 ```
 Entregables: la purga programada consulta el check-out de cada remitente.
+
+### T-532 — Observabilidad: un rojo por latencia se distingue de un rojo por calidad
+`¤observabilidad`
+```toml
+id = "T-532"
+ola = 30
+fase = 9
+estado = "pendiente"
+sala = "observabilidad"
+rol = "¤¤devops-engineer"
+requisitos = ["RF-OBS-03"]
+depende_de = ["T-531", "T-431"]
+bloqueada_por = []
+propiedad = [
+  "scripts/run_evals.py",
+  "tests/observabilidad/test_t532_rojo_por_latencia.py",
+]
+crea = ["tests/observabilidad/test_t532_rojo_por_latencia.py"]
+consume = ["conocimiento_service"]
+arbitro = "tests/observabilidad/test_t532_rojo_por_latencia.py; arnés Exit Code 0"
+[limites]
+"scripts/run_evals.py" = "Solo la rama rag de evaluar_suite."
+```
+Entregables: `FALLO_LATENCIA` aparte de `FALLO_UMBRAL`, con el P95 de pared y el de CPU en el resumen; el límite de 150 ms y la salida con código 1 no cambian.
 
 ## Ola 31 — Borrado a pedido del titular desde el panel
 
