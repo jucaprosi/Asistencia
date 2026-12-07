@@ -99,11 +99,12 @@
 | **Ola 44** | `T-537` (`crm_conector`) · `T-538` (`web_huespedes`) · `T-540` (`panel_operativo`) · `T-541` (`seguridad`) | Contacto de escalamiento y WhatsApp público sin números inventados; Service Worker sin precarga a medias; diario de supresiones |
 | **Ola 45** | `T-544` (pasillo) · `T-545` (`panel_operativo`) · `T-546` (`arm_jarvis`) | Bucket del diario, restauración en cuatro pasos y variables nuevas; producción sin sal ni diario efímeros; límite de /sesion/codigo; nombre del vendedor en las plantillas |
 | **Ola 46** | `T-547` (pasillo) · `T-548` (`web_huespedes`) · `T-549` (`infraestructura`) · `T-551` (`panel_operativo`) | El adaptador del ARM sin relleno «Vendedor»; IP del cliente de la web pública desde la derecha; certificado en el artefacto de CI; XSS almacenado del panel |
-| **Ola 47** | `T-526` (`panel_operativo`) · `T-536` (`agente`) | Textos del tablero de comisiones, sobre el panel ya escapado; contacto humano sin número inventado |
+| **Ola 47** | `T-526` (`panel_operativo`) · `T-536` (`agente`) · `T-559` (`web_huespedes`) | Textos del tablero de comisiones, sobre el panel ya escapado; contacto humano sin número inventado; N=0 probado en la web |
 | **Ola 48** | `T-539` (`panel_operativo`) · `T-542` (`infraestructura`) | «Con el equipo» en lugar de «Handoffs»; bucket del diario, restauración y variables nuevas |
 | **Ola 49** | `T-550` (`panel_operativo`) | Errores del panel en la página, sin alert() |
 | **Ola 50** | `T-553` (`panel_operativo`) · `T-552` (pasillo) | Resolver incidencia sin 500 por el aviso; CSP del panel |
 | **Ola 51** | `T-554` (`panel_operativo`) | La notificación solo abre rutas del panel |
+| **Ola 52** | `T-560` (`panel_operativo`) | Proxies del panel: N=0 y N negativo, probados |
 
 Estados: `pendiente` → `boceto` → `sellada` · `bloqueada`.
 
@@ -5074,6 +5075,27 @@ arbitro = "tests/agente/test_t536_contacto_humano.py; tests/agente; arnés Exit 
 ```
 Entregables: el escalamiento no entrega al huésped un número fijo: `contacto_humano` llega por variable de entorno y, sin él, el texto omite el número.
 
+### T-559 — Web de huéspedes: con N=0 la IP sale de client.host, nunca de X-Forwarded-For (prueba)
+`¤web-huespedes`
+```toml
+id = "T-559"
+ola = 47
+fase = 9
+estado = "pendiente"
+sala = "web_huespedes"
+rol = "¤¤qa-engineer"
+requisitos = ["RF-WEB-05"]
+depende_de = ["T-548"]
+bloqueada_por = []
+propiedad = ["tests/web_huespedes/test_t559_sin_proxy.py"]
+crea = ["tests/web_huespedes/test_t559_sin_proxy.py"]
+consume = []
+arbitro = "tests/web_huespedes/test_t559_sin_proxy.py; arnés Exit Code 0"
+[limites]
+"tests/web_huespedes/test_t559_sin_proxy.py" = "Solo A3b; la prueba pasa sobre el código de T-548 y debe matar m3b."
+```
+Entregables: la prueba de N=0 que le faltaba a T-548; su exigencia es que muera la mutación, no un rojo que falle. Prioridad media.
+
 ---
 
 ## Ola 48 — «Con el equipo» en lugar de «Handoffs»
@@ -5246,6 +5268,31 @@ arbitro = "features/panel_operativo/ui/tests/seguridad/ruta_push.spec.ts; tests/
 ```
 Entregables: la notificación solo abre rutas del propio panel. Prioridad media.
 
+
+---
+
+## Ola 52 — Proxies del panel: N=0 y N negativo, probados
+
+### T-560 — Panel operativo: con N=0 la IP sale de client.host y N negativo no arranca (pruebas)
+`¤panel-operativo`
+```toml
+id = "T-560"
+ola = 52
+fase = 9
+estado = "pendiente"
+sala = "panel_operativo"
+rol = "¤¤qa-engineer"
+requisitos = ["RF-PAN-01"]
+depende_de = ["T-545"]
+bloqueada_por = []
+propiedad = ["tests/panel_operativo/test_t560_sin_proxy.py"]
+crea = ["tests/panel_operativo/test_t560_sin_proxy.py"]
+consume = []
+arbitro = "tests/panel_operativo/test_t560_sin_proxy.py; arnés Exit Code 0"
+[limites]
+"tests/panel_operativo/test_t560_sin_proxy.py" = "Solo A6b y A6c; las pruebas pasan sobre el código de T-545 y deben matar m6b y m6c."
+```
+Entregables: las pruebas de N=0 y N negativo que le faltaban a T-545; su exigencia es que mueran las mutaciones, no un rojo que falle. Prioridad media.
 ---
 
 ## 4. Cómo tomar una tanda en paralelo
