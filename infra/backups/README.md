@@ -28,8 +28,9 @@ Salida:
 
 ## 4. Rotación y regla de restauración
 - Las copias no se editan: se generan una vez y solo se leen o se borran.
-- Las copias cifradas caducan a los 7 días: `backup.sh` borra de su destino las que superan 7 días.
-- Tras restaurar una copia, se repiten los borrados (solicitudes de supresión de datos) antes de atender.
+- Las copias cifradas caducan a los 7 días: `backup.sh` borra de su destino las que superan 7 días y, con cada una, su `.sha256`; ningún otro archivo.
+- Si la instancia ya existe, la retención se aplica con `gcloud sql instances patch <instancia> --retained-backups-count=7 --retained-transaction-log-days=7`, por brief a Antigravity; T-610 guarda la evidencia.
+- Tras restaurar una copia, y antes de atender, se vuelven a aplicar los borrados hechos después de la fecha de la copia: las supresiones atendidas a pedido del titular (criptoborrado) y las purgas por plazo de retención. Es decir, se repiten los borrados antes de atender.
 
 ## 5. Registro de Ensayos de Recuperación
 Conforme a `RNF-15`, cada hito de producción documenta la prueba de restauración en `governance/artefactos/`.
