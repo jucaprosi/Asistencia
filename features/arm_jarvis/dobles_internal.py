@@ -16,6 +16,7 @@ __all__ = [
     "DobleSeguridad",
     "DobleObservabilidad",
     "ComisionSimulada",
+    "ResultadoEnvioDoble",
 ]
 
 
@@ -141,6 +142,15 @@ class DobleCrm:
 
 
 # ¤arm-jarvis
+@dataclass(frozen=True)
+class ResultadoEnvioDoble:
+    """T-543 R5: lo que devuelve el doble del canal; se lee por atributo, como el ResultadoEnvio real."""
+
+    mensaje_id: str
+    estado: str = "sent"
+
+
+# ¤arm-jarvis
 class DobleCanalWhatsApp:
     """Doble de prueba para canal_whatsapp_service."""
 
@@ -150,13 +160,14 @@ class DobleCanalWhatsApp:
         self.plantillas_enviadas: list[dict[str, Any]] = []
 
     # ¤arm-jarvis
-    def enviar(self, destinatario: str, texto: str) -> None:
+    def enviar(self, destinatario: str, texto: str) -> ResultadoEnvioDoble:
         if self.simular_fallo:
             raise RuntimeError("Error al enviar mensaje WhatsApp")
         self.mensajes_enviados.append({"destinatario": destinatario, "texto": texto})
+        return ResultadoEnvioDoble(mensaje_id=f"doble-{len(self.mensajes_enviados)}")
 
     # ¤arm-jarvis
-    def enviar_plantilla(self, destinatario: str, plantilla: str, parametros: Sequence[str]) -> None:
+    def enviar_plantilla(self, destinatario: str, plantilla: str, parametros: Sequence[str]) -> ResultadoEnvioDoble:
         if self.simular_fallo:
             raise RuntimeError("Error al enviar plantilla WhatsApp")
         self.plantillas_enviadas.append({
@@ -164,6 +175,7 @@ class DobleCanalWhatsApp:
             "plantilla": plantilla,
             "parametros": tuple(parametros),
         })
+        return ResultadoEnvioDoble(mensaje_id=f"doble-plantilla-{len(self.plantillas_enviadas)}")
 
 
 # ¤arm-jarvis

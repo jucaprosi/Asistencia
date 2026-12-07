@@ -117,4 +117,5 @@ def test_fallo_de_envio_se_registra_para_reintento() -> None:
     assert len(servicio._notificador.notificaciones_fallidas) == 1
     fallida = servicio._notificador.notificaciones_fallidas[0]
     assert fallida["venta_id"] == venta.venta_id
-    assert "Error al enviar mensaje WhatsApp" in fallida["error"]
+    assert fallida["error"] == "excepcion"
+    assert fallida["error_clase"]
