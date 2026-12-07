@@ -97,7 +97,9 @@
 | **Ola 43** | `T-533` (`panel_operativo`) · `T-534` (`canal_whatsapp`) · `T-535` (`pms_conector`) · `T-536` (`agente`) | WhatsApp caído o incierto; contactos de emergencia y humano sin números inventados |
 | **Ola 44** | `T-537` (`crm_conector`) · `T-538` (`web_huespedes`) · `T-540` (`panel_operativo`) · `T-541` (`seguridad`) | Contacto de escalamiento y WhatsApp público sin números inventados; Service Worker sin precarga a medias; diario de supresiones |
 | **Ola 45** | `T-542` (`infraestructura`) · `T-544` (pasillo) · `T-545` (`panel_operativo`) · `T-546` (`arm_jarvis`) | Bucket del diario, restauración en cuatro pasos y variables nuevas; producción sin sal ni diario efímeros; límite de /sesion/codigo; nombre del vendedor en las plantillas |
-| **Ola 46** | `T-547` (pasillo) · `T-548` (`web_huespedes`) · `T-549` (`infraestructura`) · `T-550` (`panel_operativo`) | El adaptador del ARM sin relleno «Vendedor»; IP del cliente de la web pública desde la derecha; certificado en el artefacto de CI; errores del panel en la página |
+| **Ola 46** | `T-547` (pasillo) · `T-548` (`web_huespedes`) · `T-549` (`infraestructura`) · `T-551` (`panel_operativo`) | El adaptador del ARM sin relleno «Vendedor»; IP del cliente de la web pública desde la derecha; certificado en el artefacto de CI; XSS almacenado del panel |
+| **Ola 47** | `T-550` (`panel_operativo`) | Errores del panel en la página, sin alert() |
+| **Ola 48** | `T-552` (pasillo) | CSP del panel |
 
 Estados: `pendiente` → `boceto` → `sellada` · `bloqueada`.
 
@@ -5011,17 +5013,48 @@ arbitro = "tests/test_t549_ci_certificado.py; arnés Exit Code 0"
 ```
 Entregables: el artefacto test_verdict de CI contiene .test_verdict.json y CI falla si el certificado falta o no trae veredicto. Prioridad media.
 
+### T-551 — Panel operativo: todo dato del servidor se pinta escapado (XSS almacenado)
+`¤panel-operativo`
+```toml
+id = "T-551"
+ola = 46
+fase = 9
+estado = "pendiente"
+sala = "panel_operativo"
+rol = "¤¤security-engineer"
+requisitos = ["RF-PAN-10", "RNF-07"]
+depende_de = ["T-533", "T-539"]
+bloqueada_por = []
+propiedad = [
+  "features/panel_operativo/estaticos/app.js",
+  "features/panel_operativo/estaticos/index.html",
+  "features/panel_operativo/ui/tests/seguridad/xss_panel.spec.ts",
+  "tests/panel_operativo/test_t551_sin_interpolacion_cruda.py",
+]
+crea = ["features/panel_operativo/ui/tests/seguridad/xss_panel.spec.ts", "tests/panel_operativo/test_t551_sin_interpolacion_cruda.py"]
+consume = []
+arbitro = "tests/panel_operativo/test_t551_sin_interpolacion_cruda.py; features/panel_operativo/ui/tests/seguridad/xss_panel.spec.ts; tests/panel_operativo; humo Playwright; arnés Exit Code 0"
+[limites]
+"features/panel_operativo/estaticos/app.js" = "Solo escaparHtml, las interpolaciones del inventario, todos los atributos on…= (pasan a data-* con addEventListener) y las clases cerradas."
+"features/panel_operativo/estaticos/index.html" = "Solo el onclick de cerrar sesión, que pasa a data-accion."
+```
+Entregables: ningún dato del servidor se ejecuta en el panel; ids en data-* con listeners; guarda de fuente sin interpolaciones crudas. Prioridad alta; condición del CTO: no hay tráfico real de WhatsApp sin esta ficha en main.
+
+---
+
+## Ola 47 — Errores del panel en la página
+
 ### T-550 — Panel operativo: los errores se muestran en la página, no con alert()
 `¤panel-operativo`
 ```toml
 id = "T-550"
-ola = 46
+ola = 47
 fase = 9
 estado = "pendiente"
 sala = "panel_operativo"
 rol = "¤¤frontend-developer"
 requisitos = ["RF-PAN-10", "RF-PAN-11"]
-depende_de = ["T-533", "T-539"]
+depende_de = ["T-533", "T-539", "T-551"]
 bloqueada_por = []
 propiedad = [
   "features/panel_operativo/estaticos/app.js",
@@ -5037,6 +5070,31 @@ arbitro = "tests/panel_operativo/test_t550_sin_alert.py; features/panel_operativ
 "features/panel_operativo/ui/tests/acceso/whatsapp_no_disponible.spec.ts" = "Solo el caso lo escrito no se borra, que lee el aviso de la página en lugar del diálogo."
 ```
 Entregables: ningún alert() en el panel; cada error se ve junto al control que falló, con role alert, y los informativos con role status. Prioridad media.
+
+---
+
+## Ola 48 — CSP del panel
+
+### T-552 — Pasillo: el panel se sirve con Content-Security-Policy
+`¤panel-operativo`
+```toml
+id = "T-552"
+ola = 48
+fase = 9
+estado = "pendiente"
+sala = "pasillo_central"
+rol = "¤¤backend-developer"
+requisitos = ["RF-PAN-10", "RNF-07"]
+depende_de = ["T-550", "T-551"]
+bloqueada_por = []
+propiedad = ["app_core/panel_crm_router.py", "tests/app_core/test_t552_csp_panel.py"]
+crea = ["tests/app_core/test_t552_csp_panel.py"]
+consume = ["panel_operativo_service"]
+arbitro = "tests/app_core/test_t552_csp_panel.py; tests/app_core; humo Playwright; arnés Exit Code 0"
+[limites]
+"app_core/panel_crm_router.py" = "Solo la cabecera Content-Security-Policy en /panel, /panel/ y /panel/estaticos."
+```
+Entregables: CSP con script-src 'self' sin unsafe-inline en todo lo que sirve el panel. Prioridad alta; defensa en profundidad de T-551.
 
 ---
 
