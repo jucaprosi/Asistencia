@@ -1495,7 +1495,7 @@ Entregables (T1-a, O1 del QA): `K_SERVICE` manda: si está, `construir` exige Po
 id = "T-407"
 ola = 17
 fase = 5
-estado = "pendiente"
+estado = "sellada"
 sala = "agente"
 rol = "¤¤machine-learning-engineer"
 requisitos = ["RF-AG-04", "RF-SEC-05", "INV_PII_FUERA_DEL_MODELO"]
@@ -1531,7 +1531,7 @@ Entregables (A1 y A2): justo antes de anexar el resultado al historial, `bucle_h
 id = "T-413"
 ola = 17
 fase = 5
-estado = "pendiente"
+estado = "sellada"
 sala = "seguridad"
 rol = "¤¤security-engineer"
 requisitos = ["RF-SEC-05", "RF-OBS-03"]
@@ -1776,7 +1776,7 @@ Entregables: en `features/web_huespedes/templates/base.html`, el token `--aviso`
 id = "T-419"
 ola = 19
 fase = 5
-estado = "pendiente"
+estado = "sellada"
 sala = "herramientas_glamping"
 rol = "¤¤backend-developer"
 requisitos = ["RF-SEC-05", "INV_PII_FUERA_DEL_MODELO"]
@@ -2029,7 +2029,7 @@ Entregables: La bóveda se cifra siempre con `PII_VAULT_KEY` y se descifra con e
 id = "T-438"
 ola = 21
 fase = 9
-estado = "pendiente"
+estado = "sellada"
 sala = "panel_operativo"
 rol = "¤¤frontend-developer"
 requisitos = ["RF-PAN-04", "RF-ARM-08"]
@@ -2090,7 +2090,7 @@ Entregables: `CRM_PROVEEDOR=ninguno` persiste sin reintentar y no finge éxito.
 id = "T-425"
 ola = 22
 fase = 5
-estado = "pendiente"
+estado = "sellada"
 sala = "inferencia"
 rol = "¤¤integration-engineer"
 requisitos = ["RF-GW-05 (medios: recibe audio)", "RF-PRIV-01", "RF-PRIV-02"]
@@ -2209,7 +2209,7 @@ Entregables: `nombres_vendedores`. Bloquea pagar comisiones desde el tablero.
 id = "T-432"
 ola = 23
 fase = 5
-estado = "pendiente"
+estado = "sellada"
 sala = "canal_whatsapp"
 rol = "¤¤integration-engineer"
 requisitos = ["RF-GW-05"]
@@ -2551,7 +2551,7 @@ Entregables: alta y baja de vendedor completas; sin ellas el tablero no tiene no
 id = "T-455"
 ola = 25
 fase = 9
-estado = "pendiente"
+estado = "sellada"
 sala = "observabilidad"
 rol = "¤¤devops-engineer"
 requisitos = ["RF-OBS-04"]
@@ -2761,7 +2761,7 @@ Entregables: `metricas_medidas`.
 id = "T-460"
 ola = 27
 fase = 9
-estado = "pendiente"
+estado = "sellada"
 sala = "crm_conector"
 rol = "¤¤integration-engineer"
 requisitos = ["RF-CRM-04"]
@@ -3833,7 +3833,7 @@ Entregables: un solo compose, el de desarrollo local.
 id = "T-492"
 ola = 36
 fase = 9
-estado = "pendiente"
+estado = "sellada"
 sala = "infraestructura"
 rol = "¤¤devops-engineer"
 requisitos = ["RNF-15"]
@@ -3929,7 +3929,7 @@ Entregables: el inventario dice quién trata hoy los datos.
 id = "T-500"
 ola = 37
 fase = 9
-estado = "pendiente"
+estado = "sellada"
 sala = "infraestructura"
 rol = "¤¤devops-engineer"
 requisitos = ["RNF-15"]
