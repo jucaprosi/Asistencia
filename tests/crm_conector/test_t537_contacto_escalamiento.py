@@ -22,8 +22,14 @@ RAIZ = Path(__file__).resolve().parents[2]
 CONFIG_CRM = RAIZ / "features" / "crm_conector" / "config_crm_conector.yaml"
 NUMERO_PRUEBA = "593000000537"
 MOVIL_EC = re.compile(r"\+?5939\d{8}")
-# Nueve o más dígitos seguidos: un teléfono, y no los grupos de un UUID como conversacion_id.
+# Nueve o más dígitos seguidos: un teléfono. Antes se quitan los UUID, como conversacion_id: su último grupo tiene
+# doce caracteres hexadecimales y a veces son todos dígitos (p. ej. ...-297353013716), lo que daría un falso positivo.
 TELEFONO = re.compile(r"\+?\d{9,}")
+UUID = re.compile(r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}")
+
+
+def _hay_telefono(valor: Any) -> bool:
+    return bool(TELEFONO.search(UUID.sub("<uuid>", repr(valor))))
 
 
 @pytest.fixture(autouse=True)
@@ -50,13 +56,13 @@ def test_r1_por_variable(monkeypatch: pytest.MonkeyPatch) -> None:
 def test_r2_sin_valor_se_omite() -> None:
     respuesta, observabilidad = _solicitar()
     assert "contacto_humano" not in respuesta, f"la respuesta trae contacto sin variable: {respuesta}"
-    assert not TELEFONO.search(repr(respuesta)), f"número en la respuesta: {respuesta}"
+    assert not _hay_telefono(respuesta), f"número en la respuesta: {respuesta}"
     avisos = [log for log in observabilidad.logs if log["evento"] == "escalamiento_sin_contacto"]
     assert len(avisos) == 1, f"avisos escalamiento_sin_contacto: {len(avisos)}"
     assert avisos[0]["nivel"] == "WARN" and avisos[0]["campos"] == {}, avisos[0]
     for log in observabilidad.logs:
         if log["evento"] in ("escalamiento_sin_contacto", "escalamiento_sin_bandeja"):
-            assert not TELEFONO.search(repr(log)), f"número en el log {log['evento']}: {log}"
+            assert not _hay_telefono(log), f"número en el log {log['evento']}: {log}"
 
 
 def test_r3_sin_literal() -> None:
