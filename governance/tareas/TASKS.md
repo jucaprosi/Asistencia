@@ -98,7 +98,7 @@
 | **Ola 44** | `T-537` (`crm_conector`) · `T-538` (`web_huespedes`) · `T-540` (`panel_operativo`) · `T-541` (`seguridad`) | Contacto de escalamiento y WhatsApp público sin números inventados; Service Worker sin precarga a medias; diario de supresiones |
 | **Ola 45** | `T-542` (`infraestructura`) · `T-544` (pasillo) · `T-545` (`panel_operativo`) · `T-546` (`arm_jarvis`) | Bucket del diario, restauración en cuatro pasos y variables nuevas; producción sin sal ni diario efímeros; límite de /sesion/codigo; nombre del vendedor en las plantillas |
 | **Ola 46** | `T-547` (pasillo) · `T-548` (`web_huespedes`) · `T-549` (`infraestructura`) · `T-551` (`panel_operativo`) | El adaptador del ARM sin relleno «Vendedor»; IP del cliente de la web pública desde la derecha; certificado en el artefacto de CI; XSS almacenado del panel |
-| **Ola 47** | `T-550` (`panel_operativo`) · `T-553` (`panel_operativo`) | Errores del panel en la página, sin alert(); resolver incidencia sin 500 por el aviso |
+| **Ola 47** | `T-550` (`panel_operativo`) · `T-553` (`panel_operativo`) · `T-554` (`panel_operativo`) | Errores del panel en la página, sin alert(); resolver incidencia sin 500 por el aviso; la notificación solo abre rutas del panel |
 | **Ola 48** | `T-552` (pasillo) | CSP del panel |
 
 Estados: `pendiente` → `boceto` → `sellada` · `bloqueada`.
@@ -5093,6 +5093,31 @@ arbitro = "tests/panel_operativo/test_t553_resolver_sin_500.py; tests/panel_oper
 "features/panel_operativo/panel_operativo_service.py" = "Solo resolver_incidencia: el PMS primero, cualquier fallo del aviso como huesped_avisado False con AVISO_INCIDENCIA_FALLIDO, y el reintento sin efectos."
 ```
 Entregables: resolver nunca da 500 por el aviso una vez cerrada en el PMS; el reintento no vuelve al PMS. Prioridad media.
+
+### T-554 — Panel operativo: el aviso al teléfono solo abre rutas del panel
+`¤panel-operativo`
+```toml
+id = "T-554"
+ola = 47
+fase = 9
+estado = "pendiente"
+sala = "panel_operativo"
+rol = "¤¤security-engineer"
+requisitos = ["RF-PAN-12", "RNF-07"]
+depende_de = ["T-540", "T-551"]
+bloqueada_por = []
+propiedad = [
+  "features/panel_operativo/estaticos/sw.js",
+  "features/panel_operativo/ui/tests/seguridad/ruta_push.spec.ts",
+  "tests/panel_operativo/test_t554_ruta_push.py",
+]
+crea = ["features/panel_operativo/ui/tests/seguridad/ruta_push.spec.ts", "tests/panel_operativo/test_t554_ruta_push.py"]
+consume = []
+arbitro = "features/panel_operativo/ui/tests/seguridad/ruta_push.spec.ts; tests/panel_operativo/test_t554_ruta_push.py; tests/panel_operativo; humo Playwright; arnés Exit Code 0"
+[limites]
+"features/panel_operativo/estaticos/sw.js" = "Solo rutaSegura y su uso en push y notificationclick."
+```
+Entregables: la notificación solo abre rutas del propio panel. Prioridad media.
 
 ---
 
