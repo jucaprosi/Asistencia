@@ -20,6 +20,7 @@ from features.agente.tipos import (
     TimeoutModelo,
     TopeIteraciones,
 )
+from features.herramientas_glamping.herramientas_glamping_service import EntradaInvalida
 
 __all__ = ["BucleHerramientas", "HERRAMIENTAS_CON_PROPIEDAD_OBLIGATORIA"]
 
@@ -247,6 +248,7 @@ class BucleHerramientas:
                 t_inicio = time.monotonic()
 
                 # Ejecutar compuerta de herramientas
+                error_entrada: EntradaInvalida | None = None
                 try:
                     resultado_h = self._herramientas_service.ejecutar(
                         nombre_h,
@@ -254,6 +256,9 @@ class BucleHerramientas:
                         identidad,
                         conversacion_id,
                     )
+                except EntradaInvalida as exc:
+                    # T-415 R1, R5: solo la entrada inválida vuelve al modelo; el resto sigue degradando.
+                    error_entrada = exc
                 except Exception as exc:
                     self._observabilidad.log(
                         "ERROR",
@@ -281,6 +286,50 @@ class BucleHerramientas:
                     duracion_ms = getattr(resultado_h, "duracion_ms", 0) if "resultado_h" in locals() and resultado_h else 0
                     if (duracion_s >= self._acuse_si_tarda_s or duracion_ms >= 3000) and not timer_disparado[0]:
                         _emitir_acuse_espera()
+
+                if error_entrada is not None:
+                    # T-415 R7: el log no lleva el mensaje, los argumentos ni str(exc).
+                    self._observabilidad.log(
+                        "WARNING",
+                        "argumentos_invalidos",
+                        herramienta=nombre_h,
+                        traza_id=traza_id,
+                    )
+                    # T-415 R2, R3: el texto del error nombra el campo y pasa por tokenizar_estructura.
+                    try:
+                        error_tokenizado = self._seguridad.tokenizar_estructura(
+                            {"error": "entrada_invalida", "mensaje": error_entrada.mensaje_usuario},
+                            conversacion_id,
+                            titular_hash=getattr(identidad, "numero_hash", None) if identidad is not None else None,
+                        )
+                    except Exception as exc_tokenizar:
+                        # T-415 R6: falla cerrado; el mensaje sin tokenizar no se anexa ni se registra.
+                        self._observabilidad.log(
+                            "ERROR",
+                            "error_entrada_no_tokenizado",
+                            herramienta=nombre_h,
+                            tipo_error=type(exc_tokenizar).__name__,
+                            traza_id=traza_id,
+                        )
+                        return self._generar_degradacion(
+                            motivo="herramienta_caida",
+                            detalle=f"No se pudo tokenizar el error de entrada de {nombre_h}.",
+                            propiedad_id=propiedad_id,
+                            herramientas_usadas=herramientas_usadas,
+                            tokens_in=total_tokens_in,
+                            tokens_out=total_tokens_out,
+                            costo=costo_total,
+                            modelo=ultimo_modelo,
+                            acuse_emitido=hubo_acuse[0],
+                        )
+                    # T-415 R4, R8: una vuelta más del modelo, dentro del tope; las demás llamadas siguen.
+                    mensajes.append({
+                        "role": "tool",
+                        "id": llamada.id,
+                        "name": nombre_h,
+                        "content": json.dumps(error_tokenizado),
+                    })
+                    continue
 
                 # Si la herramienta reportó error (ej. PMS caído o RAG inaccesible)
                 if resultado_h.error:
