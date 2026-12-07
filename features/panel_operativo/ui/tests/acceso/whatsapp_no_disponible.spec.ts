@@ -94,7 +94,13 @@ test.describe("T-533 WhatsApp no disponible", () => {
     await cuadro.fill("Sí, puede llegar a las 11.");
     await page.getByRole("button", { name: "Enviar por WhatsApp" }).click();
 
-    await expect.poll(() => avisos).toEqual([TEXTO_RESPUESTA]);
+    // T-550 A7: el texto va en un aviso de la página encima del cuadro, sin diálogo de ventana.
+    const aviso = page.getByRole("alert").filter({ hasText: TEXTO_RESPUESTA });
+    await expect(aviso).toBeVisible();
+    const cajaAviso = await aviso.boundingBox();
+    const cajaCuadro = await cuadro.boundingBox();
+    expect(cajaAviso && cajaCuadro && cajaAviso.y + cajaAviso.height <= cajaCuadro.y, "el aviso no está encima del cuadro").toBe(true);
+    expect(avisos, "se abrió un diálogo de ventana").toEqual([]);
     await expect(cuadro).toHaveValue("Sí, puede llegar a las 11.");
     const envios = llamadas.filter((l) => l.method() === "POST" && l.url().endsWith("/responder"));
     expect(envios).toHaveLength(1);
