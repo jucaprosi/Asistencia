@@ -68,6 +68,11 @@ function celdaConteo(valor: number | null): string {
   return valor === null ? SIN_DATOS : `${valor}`;
 }
 
+function subtituloVentas(valor: number | null): string {
+  if (valor === null) return "Sin datos de ventas";
+  return valor === 1 ? "1 venta registrada" : `${valor} ventas registradas`;
+}
+
 export function renderP05Tablero(
   metricas: MetricaTablero,
   ventasMes: VentaPorMes[],
@@ -123,7 +128,7 @@ export function renderP05Tablero(
         <div class="tarjeta tarjeta-metrica">
           <span class="metrica-titulo">Ventas del Período</span>
           <strong class="metrica-valor">${celdaMonto(metricas.ventas_mes)}</strong>
-          <p class="metrica-subtitulo">${celdaConteo(metricas.numero_ventas)} reservas registradas</p>
+          <p class="metrica-subtitulo">${subtituloVentas(metricas.numero_ventas)}</p>
         </div>
         <div class="tarjeta tarjeta-metrica variante-exito">
           <span class="metrica-titulo">Comisiones Validadas</span>
