@@ -10,3 +10,5 @@ limites:
   por_ip_minuto: 30
   retencion_h: 24
   ip_hmac_secreto: ${WEB_IP_HMAC_SECRET:-}
+  # T-548: proxies de confianza delante de la web (Cloud Run añade 1); la IP se toma desde la derecha.
+  proxies_confiables: ${WEB_PROXIES_CONFIABLES:-1}

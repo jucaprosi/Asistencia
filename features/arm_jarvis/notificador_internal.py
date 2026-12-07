@@ -56,7 +56,7 @@ class NotificadorVendedor:
                 return self._canal.enviar_plantilla(
                     destinatario=telefono,
                     plantilla="comision_validada",
-                    parametros=(venta.ticket, comision_txt),
+                    parametros=(vendedor.nombre, venta.ticket, comision_txt),
                 )
         elif hasattr(self._canal, "enviar"):
             texto = (
@@ -67,7 +67,8 @@ class NotificadorVendedor:
             )
 
             def envio() -> Any:
-                return self._canal.enviar(destinatario=telefono, texto=texto)
+                # T-546 R2: el nombre acompaña al texto para que el pasillo lo use si lo convierte en plantilla.
+                return self._canal.enviar(destinatario=telefono, texto=texto, nombre=vendedor.nombre)
 
         return self._enviar(envio, venta, vendedor, {"tipo": "validacion"})
 
@@ -88,7 +89,7 @@ class NotificadorVendedor:
                 return self._canal.enviar_plantilla(
                     destinatario=telefono,
                     plantilla="venta_rechazada",
-                    parametros=(venta.ticket, motivo),
+                    parametros=(vendedor.nombre, venta.ticket, motivo),
                 )
         elif hasattr(self._canal, "enviar"):
             texto = (
@@ -97,7 +98,8 @@ class NotificadorVendedor:
             )
 
             def envio() -> Any:
-                return self._canal.enviar(destinatario=telefono, texto=texto)
+                # T-546 R2: el nombre acompaña al texto para que el pasillo lo use si lo convierte en plantilla.
+                return self._canal.enviar(destinatario=telefono, texto=texto, nombre=vendedor.nombre)
 
         return self._enviar(envio, venta, vendedor, {"tipo": "rechazo", "motivo": motivo})
 
