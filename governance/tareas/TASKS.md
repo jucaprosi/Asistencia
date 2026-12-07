@@ -5165,10 +5165,10 @@ rol = "¤¤backend-developer"
 requisitos = ["RF-PAN-10", "RNF-07"]
 depende_de = ["T-550", "T-551"]
 bloqueada_por = []
-propiedad = ["app_core/panel_crm_router.py", "tests/app_core/test_t552_csp_panel.py"]
-crea = ["tests/app_core/test_t552_csp_panel.py"]
+propiedad = ["app_core/panel_crm_router.py", "tests/app_core/test_t552_csp_panel.py", "tests/e2e/test_t552_csp_panel_navegador.py"]
+crea = ["tests/app_core/test_t552_csp_panel.py", "tests/e2e/test_t552_csp_panel_navegador.py"]
 consume = ["panel_operativo_service"]
-arbitro = "tests/app_core/test_t552_csp_panel.py; tests/app_core; humo Playwright; arnés Exit Code 0"
+arbitro = "tests/app_core/test_t552_csp_panel.py; tests/e2e/test_t552_csp_panel_navegador.py; tests/app_core; humo Playwright; arnés Exit Code 0"
 [limites]
 "app_core/panel_crm_router.py" = "Solo la cabecera Content-Security-Policy en /panel, /panel/ y /panel/estaticos."
 ```
