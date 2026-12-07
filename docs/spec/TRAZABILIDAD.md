@@ -29,7 +29,7 @@ Archivo generado por `scripts/generar_trazabilidad.py`. No se edita a mano.
 | RF-RAG-06 | T-201 | plataforma.feature: Evaluación bajo umbral |
 | RF-PMS-01 | T-202 | plataforma.feature: Contrato del conector PMS |
 | RF-PMS-02 | T-202, T-212, T-442 | plataforma.feature: Escritura deshabilitada |
-| RF-PMS-03 | T-202, T-535 | plataforma.feature: Errores del PMS |
+| RF-PMS-03 | T-202, T-556, T-535 | plataforma.feature: Errores del PMS |
 | RF-PMS-04 | T-202 | plataforma.feature: Sin clientes de OTA |
 | RF-PMS-05 | T-202 | reservas.feature: Una reserva preliminar sin pago expira |
 | RF-PMS-06 | T-202 | plataforma.feature: Validar al titular sin llamar al PMS |
@@ -72,7 +72,7 @@ Archivo generado por `scripts/generar_trazabilidad.py`. No se edita a mano.
 | RF-OBS-01 | T-103 | plataforma.feature: Logs sin datos personales |
 | RF-OBS-02 | T-103, T-414, T-459 | plataforma.feature: Traza por mensaje |
 | RF-OBS-03 | T-402, T-416, T-413, T-531, T-532 | plataforma.feature: Evaluación bajo umbral |
-| RF-OBS-04 | T-402, T-447, T-455, T-452, T-443, T-528, T-549 | plataforma.feature: Alertas |
+| RF-OBS-04 | T-402, T-447, T-455, T-443, T-528, T-452, T-549 | plataforma.feature: Alertas |
 | RF-MCP-01 | T-203 | reservas.feature: Consulta con disponibilidad<br>reservas.feature: Consulta sin disponibilidad |
 | RF-MCP-02 | T-203 | reservas.feature: Consulta con disponibilidad |
 | RF-MCP-03 | T-203 | reservas.feature: Reserva preliminar<br>reservas.feature: Reintento idempotente |
@@ -86,20 +86,20 @@ Archivo generado por `scripts/generar_trazabilidad.py`. No se edita a mano.
 | RF-PAN-02 | T-505 | ventas.feature: Validar una venta<br>ventas.feature: Conflicto entre dos usuarios |
 | RF-PAN-03 | T-505 | plataforma.feature: Detalle de venta<br>plataforma.feature: Desglose de comisión |
 | RF-PAN-04 | T-604, T-437, T-438, T-451, T-526 | comisiones.feature: Tablero que cuadra<br>plataforma.feature: Estado de cuenta por vendedor |
-| RF-PAN-05 | T-604, T-437, T-449, T-539, T-533 | comisiones.feature: Cierre de período |
+| RF-PAN-05 | T-604, T-437, T-449, T-533, T-539 | comisiones.feature: Cierre de período |
 | RF-PAN-06 | T-505 | administracion.feature: Pregunta al asistente |
 | RF-PAN-07 | T-303, T-701 | incidencias_handoff.feature: Bandeja por zona<br>incidencias_handoff.feature: Devolver al asistente |
-| RF-PAN-08 | T-303, T-533 | plataforma.feature: Resolver incidencia |
+| RF-PAN-08 | T-303, T-533, T-553 | plataforma.feature: Resolver incidencia |
 | RF-PAN-09 | T-404, T-604, T-420, T-449, T-454, T-459, T-475, T-523, T-702, T-457, T-458, T-461 | administracion.feature: Administrar usuarios<br>administracion.feature: Reglas por versión<br>administracion.feature: Solo el administrador entra |
 | RF-PAN-10 | T-404, T-551, T-550, T-552 | plataforma.feature: Calidad del panel |
-| RF-PAN-11 | T-801, T-810, T-524, T-525, T-444, T-448, T-540, T-550 | plataforma.feature: Instalar la terminal móvil |
-| RF-PAN-12 | T-801, T-810, T-444 | plataforma.feature: Aviso de venta por validar |
-| RF-PAN-13 | T-801, T-539, T-533 | plataforma.feature: Sin red |
+| RF-PAN-11 | T-801, T-524, T-810, T-525, T-444, T-448, T-540, T-550 | plataforma.feature: Instalar la terminal móvil |
+| RF-PAN-12 | T-801, T-810, T-444, T-554 | plataforma.feature: Aviso de venta por validar |
+| RF-PAN-13 | T-801, T-533, T-539 | plataforma.feature: Sin red |
 | RF-PAN-14 | T-801 | plataforma.feature: Doble toque con red inestable |
 | RF-WEB-01 | T-105, T-418 | web_publica.feature: Ver el catálogo sin datos del PMS |
 | RF-WEB-02 | T-205 | web_publica.feature: Buscar por fechas<br>web_publica.feature: El PMS no responde durante la búsqueda |
 | RF-WEB-03 | T-205, T-538 | web_publica.feature: Comparar propiedades |
-| RF-WEB-04 | T-105, T-205 | web_publica.feature: Pasar a WhatsApp con contexto<br>web_publica.feature: La web no reserva |
+| RF-WEB-04 | T-105, T-205, T-555 | web_publica.feature: Pasar a WhatsApp con contexto<br>web_publica.feature: La web no reserva |
 | RF-WEB-05 | T-105, T-548 | web_publica.feature: Exceso de consultas |
 | RF-WEB-06 | T-105 | web_publica.feature: Calidad pública |
 | RF-ANF-01 | T-305, T-404, T-464 | anfitriones.feature: Alta de un anfitrión<br>anfitriones.feature: Alta sin términos aceptados |
@@ -116,8 +116,8 @@ Archivo generado por `scripts/generar_trazabilidad.py`. No se edita a mano.
 | RNF-04 | T-201 | por árbitro de la tabla del PRD |
 | RNF-05 | T-410, T-452 | por árbitro de la tabla del PRD |
 | RNF-06 | T-410, T-411 | por árbitro de la tabla del PRD |
-| RNF-07 | T-401, T-551, T-552 | por árbitro de la tabla del PRD |
-| RNF-08 | T-110, T-902, T-903 | por árbitro de la tabla del PRD |
+| RNF-07 | T-401, T-551, T-552, T-554 | por árbitro de la tabla del PRD |
+| RNF-08 | T-110, T-902, T-903, T-555, T-556 | por árbitro de la tabla del PRD |
 | RNF-09 | T-601, T-611 | por árbitro de la tabla del PRD |
 | RNF-10 | T-210, T-410, T-411, T-611, T-902, T-441, T-442, T-448, T-487 | por árbitro de la tabla del PRD |
 | RNF-11 | T-110 | por árbitro de la tabla del PRD |

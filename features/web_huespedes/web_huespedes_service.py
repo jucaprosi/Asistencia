@@ -45,6 +45,10 @@ class ErrorWebHuespedes(Exception):
         self.detalle_tecnico = detalle_tecnico
 
 
+# T-538 R2: texto de UXUI Glamping cuando falta el número público de WhatsApp.
+TEXTO_CONTACTO_NO_CONFIGURADO = "El contacto por WhatsApp no está disponible en este momento. Inténtalo más tarde."
+
+
 # ¤web-huespedes
 def cargar_config(ruta: Path = RUTA_CONFIG) -> Mapping[str, Any]:
     return yaml.safe_load(ruta.read_text(encoding="utf-8"))
@@ -84,16 +88,16 @@ class WebHuespedesService:
         # Configuración de límites y seguridad
         limites_cfg = config.get("limites", {})
         self._limite_ip_minuto = int(limites_cfg.get("por_ip_minuto", 30))
+        # T-538 R4: sin secreto configurado, sal aleatoria por instancia; nunca un literal.
         secreto_cfg = limites_cfg.get("ip_hmac_secreto", "")
-        self._secreto_hmac = _resolver_valor_config(secreto_cfg, "glamping_default_ip_salt_2026")
-        if not self._secreto_hmac:
-            self._secreto_hmac = "glamping_default_ip_salt_2026"
+        secreto = _resolver_valor_config(secreto_cfg)
+        self._sal_ip_efimera = not secreto
+        self._secreto_hmac: bytes = secreto.encode("utf-8") if secreto else secrets.token_bytes(32)
 
         self._validez_h = int(config.get("enlace_contacto_validez_h", 72))
         raw_whatsapp = config.get("whatsapp_numero", "")
-        self._whatsapp_numero = _resolver_valor_config(raw_whatsapp, "593999999999")
-        if not self._whatsapp_numero:
-            self._whatsapp_numero = "593999999999"
+        # T-538 R1: sin WEB_WHATSAPP_NUMERO el número queda vacío; nunca uno inventado.
+        self._whatsapp_numero = _resolver_valor_config(raw_whatsapp)
 
         # Cargar catálogo de propiedades
         self._fichas: dict[str, FichaPropiedad] = {}
@@ -400,9 +404,18 @@ class WebHuespedesService:
 
         return tuple(opciones)
 
+    def sal_ip_efimera(self) -> bool:
+        """T-538 R4: True si el hash de IP usa una sal aleatoria de esta instancia por falta de WEB_IP_HMAC_SECRET."""
+        return self._sal_ip_efimera
+
     def crear_enlace_contacto(self, propiedad_id: str, busqueda: Busqueda | None = None) -> str:
         """Genera un código W-XXXXXXXX, lo guarda con contexto y devuelve el enlace a WhatsApp (RF-WEB-04)."""
         propiedad = self.ficha(propiedad_id)
+
+        # T-538 R2: sin número configurado falla cerrada antes de guardar nada.
+        numero_limpio = re.sub(r"\D", "", self._whatsapp_numero)
+        if not numero_limpio:
+            raise ErrorWebHuespedes("contacto_no_configurado", TEXTO_CONTACTO_NO_CONFIGURADO)
 
         # Generar código con secrets que cumpla ^W-[A-Z0-9]{8}$
         codigo_aleatorio = "".join(secrets.choice(ALFABETO_CODIGO) for _ in range(8))
@@ -434,7 +447,6 @@ class WebHuespedesService:
             )
 
         # Construir enlace de WhatsApp sin PII
-        numero_limpio = re.sub(r"\D", "", self._whatsapp_numero)
         mensaje = f"Hola, me interesa reservar {propiedad.nombre}. Mi código de consulta es {codigo}."
         texto_codificado = urllib.parse.quote(mensaje)
         return f"https://wa.me/{numero_limpio}?text={texto_codificado}"
@@ -446,7 +458,7 @@ class WebHuespedesService:
     def verificar_limite_ip(self, ip: str) -> tuple[bool, int, str]:
         """Calcula el HMAC de la IP y valida la cuota por minuto (RF-WEB-05, INV_WEB_LIMITE_POR_IP)."""
         ip_hash = hmac.new(
-            self._secreto_hmac.encode("utf-8"),
+            self._secreto_hmac,
             ip.encode("utf-8"),
             hashlib.sha256,
         ).hexdigest()

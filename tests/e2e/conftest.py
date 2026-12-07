@@ -23,6 +23,8 @@ ENTORNO_TEST = {
     "CRM_PROVEEDOR": "doble",
     "SECRETO_HMAC": "secreto-test-playwright-32-bytes-minimo!!",
     "LLM_PROVEEDOR": "doble",
+    # T-555: número ficticio; tras 593 un nacional que empieza por 0 no se asigna a nadie en Ecuador.
+    "WEB_WHATSAPP_NUMERO": "593000000000",
 }
 
 

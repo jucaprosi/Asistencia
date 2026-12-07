@@ -14,3 +14,6 @@ escrituras_habilitadas:
   calendario: false
 cache_propiedades_s: 300
 db_url: ${DATABASE_URL:-}
+# T-535: contacto de emergencia por propiedad; lo pone el propietario por variable de entorno, sin valor por omisión.
+contactos_emergencia:
+  glamping_imbabura: ${CONTACTO_EMERGENCIA_GLAMPING_IMBABURA:-}

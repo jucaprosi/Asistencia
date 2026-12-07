@@ -10,13 +10,17 @@ import re
 import urllib.parse
 from datetime import date, datetime, timedelta, timezone
 from unittest.mock import MagicMock
+
+import pytest
 from fastapi.testclient import TestClient
 
 from features.web_huespedes.tipos import Busqueda, EnlaceContacto
 from features.web_huespedes.web_huespedes_service import WebHuespedesService, cargar_config
 
 
-def test_crear_enlace_contacto_formato_codigo_y_sin_pii() -> None:
+def test_crear_enlace_contacto_formato_codigo_y_sin_pii(monkeypatch: pytest.MonkeyPatch) -> None:
+    # T-538 R2: sin número el contacto falla cerrado; la prueba fija uno ficticio.
+    monkeypatch.setenv("WEB_WHATSAPP_NUMERO", "593000000000")
     # Dado una opción elegida
     config = dict(cargar_config())
     servicio = WebHuespedesService(config)
@@ -71,7 +75,9 @@ def test_resolver_contacto_inexistente_o_expirado() -> None:
     assert servicio.resolver_contacto(codigo) is None
 
 
-def test_post_contacto_redirige_a_whatsapp_con_contexto() -> None:
+def test_post_contacto_redirige_a_whatsapp_con_contexto(monkeypatch: pytest.MonkeyPatch) -> None:
+    # T-538 R2: sin número el contacto falla cerrado; la prueba fija uno ficticio.
+    monkeypatch.setenv("WEB_WHATSAPP_NUMERO", "593000000000")
     config = dict(cargar_config())
     servicio = WebHuespedesService(config)
     client = TestClient(servicio.crear_app())
