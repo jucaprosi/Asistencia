@@ -20,6 +20,7 @@
 9. **Integración y nube son trabajo del coordinador (Olas 9 a 12).** Las pruebas que levantan varias salas juntas o verifican plataformas de nube viven en `tests/integracion/` y pertenecen a las Olas 10 a 12; una tarea de sala no las escribe.
 10. **Evaluaciones.** Cada sala con suite expone `evaluar(...)` en su compuerta y es dueña de su archivo de casos en `evals/`. `scripts/run_evals.py` (sala `observabilidad`) solo despacha a esas compuertas y aplica los umbrales de `config_observabilidad.yaml`.
 11. **Toda tarea traduce la especificación.** Una tarea implementa los contratos de `docs/spec/contratos/`, las tablas de su esquema en `docs/spec/esquema.sql` y los escenarios de `docs/spec/features/` con las etiquetas de sus `requisitos`. La matriz está en `docs/spec/TRAZABILIDAD.md`.
+12. **Variables nuevas, con su coordinador.** Toda ficha que añada una `${VAR}` a un `config_*.yaml` (o a `app_core/config_app.yaml`) nombra en su especificación la ficha coordinadora (pasillo o infraestructura) que la lleva a `.env.example`, y depende de ella; esa ficha la nombra en su límite de `.env.example`. Las de contacto o de secreto van vacías (T-542 A4). Sin eso, `tests/test_compose.py::test_env_example_cubre_las_variables_referenciadas` cae en el PR de la tanda (PR #64 con T-535; T-548). Decisión del CTO Glamping, 2026-12-07; norma sin árbitro propio.
 
 ## 2. Matriz de propiedad por sala (constante en todas las olas)
 
@@ -94,12 +95,12 @@
 | **Ola 40** | `T-498` (`seguridad`) · `T-517` (`web_huespedes`) · `T-461` (`panel_operativo`) · `T-530` (`infraestructura`) | Aviso ampliado; pie del sitio |
 | **Ola 41** | `T-518` (`seguridad`) · `T-519` (`agente`) · `T-520` (`pms_conector`) · `T-521` (`arm_jarvis`) | Plazo de 12 meses en las salas |
 | **Ola 42** | `T-522` (pasillo) · `T-464` (`panel_operativo`) · `T-499` (`seguridad`) · `T-556` (`infraestructura`) | Purga programada con el plazo de 12 meses; alta de anfitrión que falla cerrada; contacto de emergencia en `.env.example` |
-| **Ola 43** | `T-533` (`panel_operativo`) · `T-534` (`canal_whatsapp`) · `T-535` (`pms_conector`) · `T-536` (`agente`) | WhatsApp caído o incierto; contactos de emergencia y humano sin números inventados |
+| **Ola 43** | `T-533` (`panel_operativo`) · `T-534` (`canal_whatsapp`) · `T-535` (`pms_conector`) · `T-557` (`infraestructura`) | WhatsApp caído o incierto; contacto de emergencia sin número inventado; variables nuevas en `.env.example` |
 | **Ola 44** | `T-537` (`crm_conector`) · `T-538` (`web_huespedes`) · `T-540` (`panel_operativo`) · `T-541` (`seguridad`) | Contacto de escalamiento y WhatsApp público sin números inventados; Service Worker sin precarga a medias; diario de supresiones |
-| **Ola 45** | `T-542` (`infraestructura`) · `T-544` (pasillo) · `T-545` (`panel_operativo`) · `T-546` (`arm_jarvis`) | Bucket del diario, restauración en cuatro pasos y variables nuevas; producción sin sal ni diario efímeros; límite de /sesion/codigo; nombre del vendedor en las plantillas |
+| **Ola 45** | `T-544` (pasillo) · `T-545` (`panel_operativo`) · `T-546` (`arm_jarvis`) | Bucket del diario, restauración en cuatro pasos y variables nuevas; producción sin sal ni diario efímeros; límite de /sesion/codigo; nombre del vendedor en las plantillas |
 | **Ola 46** | `T-547` (pasillo) · `T-548` (`web_huespedes`) · `T-549` (`infraestructura`) · `T-551` (`panel_operativo`) | El adaptador del ARM sin relleno «Vendedor»; IP del cliente de la web pública desde la derecha; certificado en el artefacto de CI; XSS almacenado del panel |
-| **Ola 47** | `T-526` (`panel_operativo`) | Textos del tablero de comisiones, sobre el panel ya escapado |
-| **Ola 48** | `T-539` (`panel_operativo`) | «Con el equipo» en lugar de «Handoffs» |
+| **Ola 47** | `T-526` (`panel_operativo`) · `T-536` (`agente`) | Textos del tablero de comisiones, sobre el panel ya escapado; contacto humano sin número inventado |
+| **Ola 48** | `T-539` (`panel_operativo`) · `T-542` (`infraestructura`) | «Con el equipo» en lugar de «Handoffs»; bucket del diario, restauración y variables nuevas |
 | **Ola 49** | `T-550` (`panel_operativo`) | Errores del panel en la página, sin alert() |
 | **Ola 50** | `T-553` (`panel_operativo`) · `T-552` (pasillo) | Resolver incidencia sin 500 por el aviso; CSP del panel |
 | **Ola 51** | `T-554` (`panel_operativo`) | La notificación solo abre rutas del panel |
@@ -3731,7 +3732,7 @@ Entregables: ninguna tabla de seguridad permite recuperar un número probando.
 id = "T-543"
 ola = 35
 fase = 9
-estado = "pendiente"
+estado = "sellada"
 sala = "arm_jarvis"
 rol = "¤¤backend-developer"
 requisitos = ["RF-ARM-06"]
@@ -4522,7 +4523,7 @@ Entregables: el inventario dice quién trata hoy los datos.
 id = "T-555"
 ola = 37
 fase = 9
-estado = "pendiente"
+estado = "sellada"
 sala = "pasillo_central"
 rol = "¤¤qa-engineer"
 requisitos = ["RF-WEB-04", "RNF-08"]
@@ -4543,7 +4544,7 @@ Entregables: ENTORNO_TEST con un número ficticio (593000000000) para que la web
 id = "T-556"
 ola = 42
 fase = 9
-estado = "pendiente"
+estado = "sellada"
 sala = "infraestructura"
 rol = "¤¤devops-engineer"
 requisitos = ["RF-PMS-03", "RNF-08"]
@@ -4634,7 +4635,7 @@ Entregables: un fallo no reintentable deja una fila `incierto` con el destinatar
 id = "T-535"
 ola = 43
 fase = 9
-estado = "pendiente"
+estado = "sellada"
 sala = "pms_conector"
 rol = "¤¤backend-developer"
 requisitos = ["RF-PMS-03"]
@@ -4658,33 +4659,26 @@ arbitro = "tests/pms_conector/test_t535_contacto_emergencia.py; tests/pms_conect
 ```
 Entregables: el adaptador real deja de dar al huésped el número fijo `+593994445566` como contacto de emergencia; el valor sale de la configuración por propiedad y, sin él, el campo va vacío.
 
-### T-536 — Agente: el contacto humano del escalamiento llega por configuración y nunca es un número inventado
-`¤agente`
+### T-557 — Infraestructura: `.env.example` declara las variables nuevas de la tanda I y de T-541
+`¤infra-hibrida`
 ```toml
-id = "T-536"
+id = "T-557"
 ola = 43
 fase = 9
 estado = "pendiente"
-sala = "agente"
-rol = "¤¤ai-engineer"
-requisitos = ["RF-AG-05"]
+sala = "infraestructura"
+rol = "¤¤devops-engineer"
+requisitos = ["RNF-08"]
 depende_de = []
 bloqueada_por = []
-propiedad = [
-  "tests/agente/test_degradacion.py",
-  "features/agente/bucle_herramientas_internal.py",
-  "features/agente/config_agente.yaml",
-  "tests/agente/test_t536_contacto_humano.py",
-]
-crea = ["tests/agente/test_t536_contacto_humano.py"]
+propiedad = [".env.example"]
+crea = []
 consume = []
-arbitro = "tests/agente/test_t536_contacto_humano.py; tests/agente; arnés Exit Code 0"
+arbitro = "tests/test_compose.py::test_env_example_cubre_las_variables_referenciadas; arnés Exit Code 0"
 [limites]
-"features/agente/bucle_herramientas_internal.py" = "Solo cómo se obtiene contacto_humano (con su auxiliar privado que resuelve ${VAR:-}) y los textos que lo interpolan en la respuesta de escalamiento."
-"features/agente/config_agente.yaml" = "Solo contacto_humano de cada propiedad y contacto_humano_defecto."
-"tests/agente/test_degradacion.py" = "Solo la aserción de :182, que pasa a poner CONTACTO_HUMANO_GLAMPING con monkeypatch y afirmar ese valor."
+".env.example" = "Solo las once líneas de T-536, T-537, T-541, T-545 y T-548 (docs/spec/tareas/T-557.md), con sus comentarios; las de contacto y DIARIO_SUPRESIONES_URI vacías."
 ```
-Entregables: el escalamiento no entrega al huésped un número fijo: `contacto_humano` llega por variable de entorno y, sin él, el texto omite el número.
+Entregables: `.env.example` cubre las variables que añaden T-536, T-537, T-541, T-545 y T-548; `test_compose` no cae con ninguna.
 
 ---
 
@@ -4700,7 +4694,7 @@ estado = "pendiente"
 sala = "crm_conector"
 rol = "¤¤backend-developer"
 requisitos = ["RF-MCP-06"]
-depende_de = []
+depende_de = ["T-557"]
 bloqueada_por = []
 propiedad = [
   "features/crm_conector/crm_conector_service.py",
@@ -4722,7 +4716,7 @@ Entregables: sin bandeja activa, `solicitar_humano` no entrega `+593999999999`: 
 id = "T-538"
 ola = 44
 fase = 9
-estado = "pendiente"
+estado = "sellada"
 sala = "web_huespedes"
 rol = "¤¤backend-developer"
 requisitos = ["RF-WEB-03"]
@@ -4776,7 +4770,7 @@ estado = "pendiente"
 sala = "seguridad"
 rol = "¤¤security-engineer"
 requisitos = ["RF-PRIV-04", "RNF-15"]
-depende_de = ["T-493"]
+depende_de = ["T-493", "T-557"]
 bloqueada_por = []
 propiedad = [
   "features/seguridad/diario_supresiones_internal.py",
@@ -4800,35 +4794,6 @@ Entregables: cada criptoborrado escribe antes su entrada en el diario (falla cer
 ---
 
 ## Ola 45 — Diario de supresiones en la nube y restauración
-
-### T-542 — Infraestructura: bucket del diario de supresiones, procedimiento de restauración y variables nuevas
-`¤infra-hibrida`
-```toml
-id = "T-542"
-ola = 45
-fase = 9
-estado = "pendiente"
-sala = "infraestructura"
-rol = "¤¤devops-engineer"
-requisitos = ["RNF-15", "RF-PRIV-04"]
-depende_de = ["T-541", "T-535", "T-536", "T-537", "T-538", "T-522"]
-bloqueada_por = []
-propiedad = [
-  "infra/gcp/setup_diario_supresiones.sh",
-  "infra/gcp/cloudrun.yaml",
-  "infra/backups/README.md",
-  ".env.example",
-  "tests/test_t542_diario_supresiones_infra.py",
-]
-crea = ["infra/gcp/setup_diario_supresiones.sh", "tests/test_t542_diario_supresiones_infra.py"]
-consume = ["seguridad_service"]
-arbitro = "tests/test_t542_diario_supresiones_infra.py; tests/test_t492_rotacion_copias.py; arnés Exit Code 0"
-[limites]
-"infra/gcp/cloudrun.yaml" = "Solo las nueve variables nuevas, con secretKeyRef."
-"infra/backups/README.md" = "Solo añadir los cuatro pasos a la sección 4, sin quitar ninguna frase."
-".env.example" = "Solo las seis variables que faltan de T-536, T-537 y T-541, sin valor (CONTACTO_EMERGENCIA_GLAMPING_IMBABURA la añade T-556)."
-```
-Entregables: script del bucket con retención bloqueada (lo corre Antigravity por brief del CTO), procedimiento de restauración en cuatro pasos y las variables nuevas declaradas sin valor. ADR-0028 (Aceptado).
 
 ### T-544 — Pasillo central: producción no arranca con la sal de IP ni el diario de supresiones efímeros
 `¤pasillo-central`
@@ -4870,7 +4835,7 @@ estado = "pendiente"
 sala = "panel_operativo"
 rol = "¤¤backend-developer"
 requisitos = ["RF-PAN-01"]
-depende_de = ["T-533"]
+depende_de = ["T-533", "T-557"]
 bloqueada_por = []
 propiedad = [
   "features/panel_operativo/panel_operativo_service.py",
@@ -4910,6 +4875,7 @@ propiedad = [
   "features/arm_jarvis/notificador_internal.py",
   "features/arm_jarvis/dobles_internal.py",
   "tests/arm_jarvis/test_t546_nombre_en_plantillas.py",
+  "tests/arm_jarvis/test_t543_notificador_sin_falso_envio.py",
 ]
 crea = ["tests/arm_jarvis/test_t546_nombre_en_plantillas.py"]
 consume = []
@@ -4917,6 +4883,7 @@ arbitro = "tests/arm_jarvis/test_t546_nombre_en_plantillas.py; tests/arm_jarvis;
 [limites]
 "features/arm_jarvis/notificador_internal.py" = "Solo los parámetros de enviar_plantilla y el nombre en enviar."
 "features/arm_jarvis/dobles_internal.py" = "Solo el argumento nombre de DobleCanalWhatsApp.enviar."
+"tests/arm_jarvis/test_t543_notificador_sin_falso_envio.py" = "Solo añadir *, nombre: str | None = None a la firma de enviar del canal falso."
 ```
 Entregables: las plantillas del ARM llevan el nombre del vendedor como primera variable y enviar lo recibe por palabra clave. Prioridad media.
 
@@ -4958,7 +4925,7 @@ estado = "pendiente"
 sala = "web_huespedes"
 rol = "¤¤backend-developer"
 requisitos = ["RF-WEB-05"]
-depende_de = ["T-538"]
+depende_de = ["T-538", "T-557"]
 bloqueada_por = []
 propiedad = [
   "features/web_huespedes/rutas.py",
@@ -5007,7 +4974,7 @@ Entregables: el artefacto test_verdict de CI contiene .test_verdict.json y CI fa
 id = "T-551"
 ola = 46
 fase = 9
-estado = "pendiente"
+estado = "sellada"
 sala = "panel_operativo"
 rol = "¤¤security-engineer"
 requisitos = ["RF-PAN-10", "RNF-07"]
@@ -5060,6 +5027,34 @@ arbitro = "tests/panel_operativo/test_t438b_tablero_textos.py; tests/panel_opera
 ```
 Entregables: el tablero distingue «sin ventas» de «sin fuente de ventas», muestra la comisión pendiente en «Por validar», arma el selector de período con `periodo_id` y rotula el modal como R9 de T-438. Textos de UXUI Glamping (`briefs\2026-12-06_UXUI_revision_T-438.md`). Dueña: UXUI Glamping.
 
+### T-536 — Agente: el contacto humano del escalamiento llega por configuración y nunca es un número inventado
+`¤agente`
+```toml
+id = "T-536"
+ola = 47
+fase = 9
+estado = "pendiente"
+sala = "agente"
+rol = "¤¤ai-engineer"
+requisitos = ["RF-AG-05"]
+depende_de = ["T-557"]
+bloqueada_por = []
+propiedad = [
+  "tests/agente/test_degradacion.py",
+  "features/agente/bucle_herramientas_internal.py",
+  "features/agente/config_agente.yaml",
+  "tests/agente/test_t536_contacto_humano.py",
+]
+crea = ["tests/agente/test_t536_contacto_humano.py"]
+consume = []
+arbitro = "tests/agente/test_t536_contacto_humano.py; tests/agente; arnés Exit Code 0"
+[limites]
+"features/agente/bucle_herramientas_internal.py" = "Solo cómo se obtiene contacto_humano (con su auxiliar privado que resuelve ${VAR:-}) y los textos que lo interpolan en la respuesta de escalamiento."
+"features/agente/config_agente.yaml" = "Solo contacto_humano de cada propiedad y contacto_humano_defecto."
+"tests/agente/test_degradacion.py" = "Solo la aserción de :182, que pasa a poner CONTACTO_HUMANO_GLAMPING con monkeypatch y afirmar ese valor."
+```
+Entregables: el escalamiento no entrega al huésped un número fijo: `contacto_humano` llega por variable de entorno y, sin él, el texto omite el número.
+
 ---
 
 ## Ola 48 — «Con el equipo» en lugar de «Handoffs»
@@ -5096,6 +5091,35 @@ arbitro = "features/panel_operativo/ui/tests/textos/con_el_equipo.spec.ts; humo 
 "features/panel_operativo/componentes_internal.py" = "Solo el texto del enlace handoffs de la barra (:439)."
 ```
 Entregables: «Handoffs» desaparece de lo que ve el equipo: título de P-08 «Conversaciones con el equipo por zona», chip de P-13 y barra de P-12 «Con el equipo» (o «Atención» si no cabe a 360 px). Textos de UXUI Glamping; ficha hija de T-526. Dueña: UXUI Glamping.
+
+### T-542 — Infraestructura: bucket del diario de supresiones, procedimiento de restauración y variables nuevas
+`¤infra-hibrida`
+```toml
+id = "T-542"
+ola = 48
+fase = 9
+estado = "pendiente"
+sala = "infraestructura"
+rol = "¤¤devops-engineer"
+requisitos = ["RNF-15", "RF-PRIV-04"]
+depende_de = ["T-541", "T-535", "T-536", "T-537", "T-538", "T-522", "T-557"]
+bloqueada_por = []
+propiedad = [
+  "infra/gcp/setup_diario_supresiones.sh",
+  "infra/gcp/cloudrun.yaml",
+  "infra/backups/README.md",
+  ".env.example",
+  "tests/test_t542_diario_supresiones_infra.py",
+]
+crea = ["infra/gcp/setup_diario_supresiones.sh", "tests/test_t542_diario_supresiones_infra.py"]
+consume = ["seguridad_service"]
+arbitro = "tests/test_t542_diario_supresiones_infra.py; tests/test_t492_rotacion_copias.py; arnés Exit Code 0"
+[limites]
+"infra/gcp/cloudrun.yaml" = "Solo las nueve variables nuevas, con secretKeyRef."
+"infra/backups/README.md" = "Solo añadir los cuatro pasos a la sección 4, sin quitar ninguna frase."
+".env.example" = "Solo la línea CONTACTO_EMERGENCIA_DEPARTAMENTO_CENTRO=, sin valor (las demás las añaden T-556 y T-557)."
+```
+Entregables: script del bucket con retención bloqueada (lo corre Antigravity por brief del CTO), procedimiento de restauración en cuatro pasos y las variables nuevas declaradas sin valor. ADR-0028 (Aceptado).
 
 ---
 
@@ -5165,10 +5189,10 @@ rol = "¤¤backend-developer"
 requisitos = ["RF-PAN-10", "RNF-07"]
 depende_de = ["T-550", "T-551"]
 bloqueada_por = []
-propiedad = ["app_core/panel_crm_router.py", "tests/app_core/test_t552_csp_panel.py"]
-crea = ["tests/app_core/test_t552_csp_panel.py"]
+propiedad = ["app_core/panel_crm_router.py", "tests/app_core/test_t552_csp_panel.py", "tests/e2e/test_t552_csp_panel_navegador.py"]
+crea = ["tests/app_core/test_t552_csp_panel.py", "tests/e2e/test_t552_csp_panel_navegador.py"]
 consume = ["panel_operativo_service"]
-arbitro = "tests/app_core/test_t552_csp_panel.py; tests/app_core; humo Playwright; arnés Exit Code 0"
+arbitro = "tests/app_core/test_t552_csp_panel.py; tests/e2e/test_t552_csp_panel_navegador.py; tests/app_core; humo Playwright; arnés Exit Code 0"
 [limites]
 "app_core/panel_crm_router.py" = "Solo la cabecera Content-Security-Policy en /panel, /panel/ y /panel/estaticos."
 ```
