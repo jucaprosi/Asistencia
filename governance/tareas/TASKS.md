@@ -2412,7 +2412,7 @@ arbitro = "tests/canal_whatsapp/test_t440_falla_cerrada.py; arnés Exit Code 0"
 "tests/integracion/test_fase7.py" = "Solo inyectar el cliente de Meta simulado."
 "tests/integracion/test_terminal_movil_despliegue.py" = "Solo inyectar el cliente de Meta simulado."
 ```
-Entregables: nada marcado `sent` sin envío; registros sin identificadores en claro; solo se reintenta lo que Meta no llegó a recibir (R7 y R8, enmienda del 2026-12-06).
+Entregables: nada marcado `sent` sin envío; registros sin identificadores en claro, tampoco en logs propios del cliente (A13); solo se reintenta lo que Meta no llegó a recibir (R7 y R8, enmienda del 2026-12-06).
 
 ### T-451 — Panel operativo: el tablero muestra el nombre del vendedor
 `¤panel-operativo`
@@ -3019,10 +3019,10 @@ consume = ["pms_conector_service"]
 arbitro = "tests/herramientas_glamping/test_t419_incidencia_id.py; arnés Exit Code 0"
 [limites]
 "features/herramientas_glamping/herramientas_internal.py" = "Solo el id de respaldo de reportar_incidencia."
-"tests/herramientas_glamping/test_t419_incidencia_id.py" = "Solo test_r4: cinco dígitos en vez de cuatro."
+"tests/herramientas_glamping/test_t419_incidencia_id.py" = "Solo test_r4 (cinco dígitos, variedad y año UTC), test_r5 (documento) y un caso nuevo de R8."
 "docs/modulos/herramientas_glamping.md" = "Solo la frase del id de respaldo."
 ```
-Entregables: el id de respaldo es `I-<año UTC>-NNNNN`, que el pattern de T-419 ya admite. Si el propietario confirma que el PMS nunca omite el id, la ficha se cierra sin código.
+Entregables: el id de respaldo es `I-<año UTC>-NNNNN`, que el pattern de T-419 ya admite; la prueba de T-419 exige variedad, año UTC, el documento completo y que nada más cambie (precisiones de QA del 2026-12-07).
 
 ## Ola 30 — Token del anfitrión y reconocimiento del vendedor
 
