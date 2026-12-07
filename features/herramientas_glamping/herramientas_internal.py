@@ -493,7 +493,7 @@ class EjecutorHerramientas:
 
         # Crear entidad Incidencia para pms_conector
         from features.pms_conector.pms_conector_service import Incidencia
-        incidencia_id = f"I-{datetime.now(timezone.utc).year}-{uuid.uuid4().hex[:4]}"
+        incidencia_id = f"I-{datetime.now(timezone.utc).year}-{uuid.uuid4().int % 10000:04d}"
         incidencia = Incidencia(
             incidencia_id=incidencia_id,
             propiedad_id=propiedad_id,

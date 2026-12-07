@@ -33,6 +33,7 @@ R1 = {
     ("solicitar_humano", "asignado_a"): {"x-pii": "nombre"},
     ("reportar_incidencia", "gestor_asignado"): {"x-pii": "nombre"},
     ("crear_reserva_preliminar", "codigo_reserva"): {"x-pii-exento": True},
+    ("reportar_incidencia", "incidencia_id"): {"x-pii-exento": True},
 }
 
 # A8: nodos de salida con pattern en main (14) más codigo_reserva.
