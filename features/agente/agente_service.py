@@ -30,6 +30,7 @@ from features.agente.tipos import (
     ErrorAgente,
     EstadoAsistente,
     HerramientaFallida,
+    MOTIVOS_PAUSA,
     ModoAgente,
     ModeloNoDisponible,
     PropiedadAmbigua,
@@ -127,6 +128,8 @@ class AgenteService:
         self._candado_estado = threading.Lock()
         self._indisponible_desde: datetime | None = None
         self._derivadas = 0
+        # T-420: pausa dinámica ("" sin pausa; si no, el código de la falla del modelo). Bajo _candado_estado.
+        self._pausa = ""
         self._prompts = PromptsManager(config)
         self._enrutador = EnrutadorPropiedad(config)
         # La compuerta de inferencia la construye e inyecta app_core (ADPA §3, ADR-0021); sin ella, falla cerrada.
@@ -349,6 +352,11 @@ class AgenteService:
             canal=self._canal,
         )
 
+        # T-420 R2/R3/R4: solo la respuesta del bucle mueve la pausa; va antes de contar la derivada (R5).
+        motivo_bucle = respuesta_cruda.motivo_degradacion
+        with self._candado_estado:
+            self._pausa = motivo_bucle if motivo_bucle in MOTIVOS_PAUSA else ""
+
         # Actualizar caché semántico si la respuesta no es degradada y cumple INV_CACHE_SIN_PRECIOS
         if not respuesta_cruda.degradada:
             guardado = self._cache.guardar(
@@ -408,6 +416,7 @@ class AgenteService:
             costo_usd=respuesta_cruda.costo_usd,
             degradada=respuesta_cruda.degradada,
             acuse_emitido=respuesta_cruda.acuse_emitido,
+            motivo_degradacion=respuesta_cruda.motivo_degradacion,
         )
 
     # ¤agente-enrutador
@@ -416,8 +425,12 @@ class AgenteService:
         return self._observar_estado(derivada=False)
 
     def _observar_estado(self, derivada: bool) -> EstadoAsistente:
-        disponible, motivo = self._leer_inferencia()
+        configurado, motivo = self._leer_inferencia()
         with self._candado_estado:
+            # T-420 R5: disponible solo con la configuración disponible y sin pausa; la configuración manda.
+            disponible = configurado and not self._pausa
+            if configurado:
+                motivo = self._pausa
             if disponible:
                 self._indisponible_desde = None
                 self._derivadas = 0

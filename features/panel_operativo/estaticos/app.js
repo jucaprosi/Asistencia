@@ -292,17 +292,53 @@ function renderizarHandoffs() {
   `;
 }
 
+// T-550: avisos en la página, junto al control que los produjo (sin diálogos de ventana).
+// Un aviso por control (clave); el texto va siempre con textContent porque viene del servidor; ningún temporizador
+// lo quita. Los errores son role="alert"; los informativos, role="status" (WCAG 2.1, 4.1.3).
+function quitarAviso(clave) {
+  document.querySelectorAll('[data-aviso]').forEach((el) => {
+    if (el.dataset.aviso === clave) el.remove();
+  });
+}
+
+function mostrarAviso(clave, texto, ancla, posicion, opciones = {}) {
+  quitarAviso(clave);
+  const aviso = document.createElement('div');
+  aviso.className = opciones.informativo ? 'alerta' : 'alerta alerta-error';
+  aviso.setAttribute('role', opciones.informativo ? 'status' : 'alert');
+  aviso.dataset.aviso = clave;
+  if (opciones.id) aviso.id = opciones.id;
+  aviso.style.overflowWrap = 'anywhere';
+  aviso.textContent = String(texto ?? '');
+  const destino = ancla || document.getElementById('app');
+  if (destino) destino.insertAdjacentElement(ancla ? posicion : 'afterbegin', aviso);
+  return aviso;
+}
+
+function botonDeAccion(accion, atributo, valor) {
+  return Array.from(document.querySelectorAll('[data-accion="' + accion + '"]')).find((el) => el.dataset[atributo] === valor) || null;
+}
+
+function mensajeDeError(err) {
+  return err && err.message ? err.message : String(err ?? '');
+}
+
 async function tomarHandoff(id) {
+  const clave = 'tomar-' + id;
   try {
     await apiFetch(`/panel/api/handoffs/${encodeURIComponent(id)}/tomar`, { method: 'POST' });
+    quitarAviso(clave);
     navegar('handoffs');
   } catch (err) {
-    alert(err.message);
+    const boton = botonDeAccion('tomar-handoff', 'conversacionId', id);
+    const tarjeta = boton ? boton.closest('article') : null;
+    mostrarAviso(clave, mensajeDeError(err), tarjeta, 'beforeend');
   }
 }
 
-async function verConversacion(id) {
+async function verConversacion(id, opciones = {}) {
   const contenedor = document.getElementById('app');
+  const clave = 'detalle-' + id;
   try {
     conversacionActual = await apiFetch(`/panel/api/handoffs/${encodeURIComponent(id)}`);
     const mensajesHtml = (conversacionActual.mensajes || [])
@@ -338,7 +374,15 @@ async function verConversacion(id) {
       </div>
     `;
   } catch (err) {
-    alert(err.message);
+    if (opciones.recarga) {
+      // Recarga tras un envío correcto: el aviso va arriba de la vista actual, que se queda como está.
+      mostrarAviso(clave, mensajeDeError(err), contenedor, 'afterbegin');
+      return;
+    }
+    // Desde la lista: el aviso va en la tarjeta de ese traspaso y la lista sigue a la vista.
+    const boton = botonDeAccion('ver-conversacion', 'conversacionId', id);
+    const tarjeta = boton ? boton.closest('article') : null;
+    mostrarAviso(clave, mensajeDeError(err), tarjeta, 'beforeend');
   }
 }
 
@@ -353,18 +397,25 @@ async function enviarRespuesta(id) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ texto }),
     });
-    verConversacion(id);
+    quitarAviso('responder');
+    verConversacion(id, { recarga: true });
   } catch (err) {
-    alert(err.message);
+    // Encima del cuadro de respuesta, que conserva lo escrito.
+    const ancla = textarea.closest('.campo') || textarea;
+    mostrarAviso('responder', mensajeDeError(err), ancla, 'beforebegin');
   }
 }
 
 async function devolverAlAsistente(id) {
   try {
     await apiFetch(`/panel/api/handoffs/${encodeURIComponent(id)}/devolver`, { method: 'POST' });
+    quitarAviso('devolver-' + id);
     navegar('handoffs');
   } catch (err) {
-    alert(err.message);
+    // Junto a «Devolver al asistente», debajo de la fila de cabecera para no estrecharla a 360 px.
+    const boton = botonDeAccion('devolver-asistente', 'conversacionId', id);
+    const fila = boton ? boton.parentElement : null;
+    mostrarAviso('devolver-' + id, mensajeDeError(err), fila, 'afterend');
   }
 }
 
@@ -417,9 +468,23 @@ function renderizarIncidencias() {
 async function resolverIncidencia(id) {
   const inputNota = document.getElementById(`nota-${id}`);
   const nota = inputNota ? inputNota.value.trim() : '';
+  const fila = inputNota ? inputNota.parentElement : null;
+  const claveNota = 'nota-' + id;
   if (!nota) {
-    alert('La nota de resolución es obligatoria.');
+    // WCAG 3.3.1: el aviso va junto al campo, que queda inválido, descrito por el aviso y con el foco.
+    const idAviso = 'aviso-nota-' + id;
+    mostrarAviso(claveNota, 'La nota de resolución es obligatoria.', fila, 'afterend', { id: idAviso });
+    if (inputNota) {
+      inputNota.setAttribute('aria-invalid', 'true');
+      inputNota.setAttribute('aria-describedby', idAviso);
+      inputNota.focus();
+    }
     return;
+  }
+  quitarAviso(claveNota);
+  if (inputNota) {
+    inputNota.removeAttribute('aria-invalid');
+    inputNota.removeAttribute('aria-describedby');
   }
   try {
     await apiFetch(`/panel/api/incidencias/${encodeURIComponent(id)}/resolver`, {
@@ -427,9 +492,11 @@ async function resolverIncidencia(id) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ nota }),
     });
+    quitarAviso('resolver-' + id);
     navegar('incidencias');
   } catch (err) {
-    alert(err.message);
+    // Junto al botón de esa incidencia.
+    mostrarAviso('resolver-' + id, mensajeDeError(err), fila, 'afterend');
   }
 }
 
@@ -487,7 +554,14 @@ async function solicitarInstalacionPWA() {
     deferredInstallPrompt = null;
     descartarTarjetaInstalacion();
   } else {
-    alert('Para instalar la terminal móvil, agrega esta página a tu pantalla de inicio desde el menú de tu navegador.');
+    // Informativo, junto a la tarjeta de instalación.
+    mostrarAviso(
+      'instalar-pwa',
+      'Para instalar la terminal móvil, agrega esta página a tu pantalla de inicio desde el menú de tu navegador.',
+      document.getElementById('tarjeta-instalacion-pwa'),
+      'beforeend',
+      { informativo: true },
+    );
   }
 }
 
@@ -496,14 +570,18 @@ function descartarTarjetaInstalacion() {
   if (tarjeta) tarjeta.style.display = 'none';
 }
 
+function avisoDeTarjetaAvisos(texto, opciones = {}) {
+  mostrarAviso('avisos-telefono', texto, document.getElementById('tarjeta-activar-avisos'), 'beforeend', opciones);
+}
+
 async function activarAvisosWebPush() {
   if (typeof Notification === 'undefined') {
-    alert('Tu navegador no soporta notificaciones Web Push.');
+    avisoDeTarjetaAvisos('Tu navegador no soporta notificaciones Web Push.');
     return;
   }
   const permiso = await Notification.requestPermission();
   if (permiso !== 'granted') {
-    alert('No se otorgaron permisos de notificación.');
+    avisoDeTarjetaAvisos('No se otorgaron permisos de notificación.');
     return;
   }
   try {
@@ -525,7 +603,6 @@ async function activarAvisosWebPush() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payloadSub),
     });
-    alert('Avisos al teléfono activados correctamente.');
     const tarjetaAvisos = document.getElementById('tarjeta-activar-avisos');
     if (tarjetaAvisos) {
       tarjetaAvisos.innerHTML = `
@@ -534,8 +611,10 @@ async function activarAvisosWebPush() {
         </div>
       `;
     }
+    // Después de reescribir la tarjeta, para que el aviso no se borre; informativo, role="status".
+    avisoDeTarjetaAvisos('Avisos al teléfono activados correctamente.', { informativo: true });
   } catch (err) {
-    alert('No se pudo activar los avisos: ' + err.message);
+    avisoDeTarjetaAvisos('No se pudo activar los avisos: ' + mensajeDeError(err));
   }
 }
 

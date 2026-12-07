@@ -27,6 +27,18 @@ from features.herramientas_glamping.herramientas_glamping_service import Entrada
 _PATRON_VARIABLE = re.compile(r"\$\{([A-Z][A-Z0-9_]*)(?::-([^}]*))?\}")
 
 
+# T-420: códigos de InferenciaNoDisponible que se distinguen; cualquier otro es modelo_no_disponible.
+_CODIGOS_FALLA_MODELO = frozenset({"tope_diario_alcanzado", "proveedor_no_disponible"})
+
+
+# ¤agente-enrutador
+def _codigo_falla_modelo(exc: BaseException) -> str:
+    """T-420 R1: código cerrado de la falla del modelo, tomado del detalle técnico hasta el primer «:»."""
+    detalle = str(getattr(exc, "detalle_tecnico", None) or "")
+    prefijo = detalle.split(":", 1)[0].strip()
+    return prefijo if prefijo in _CODIGOS_FALLA_MODELO else "modelo_no_disponible"
+
+
 # ¤agente-enrutador
 def _resolver_contacto(valor: Any) -> str:
     """T-536 R1: ``${VAR:-defecto}`` toma la variable de entorno o el defecto (vacío); otro texto, tal cual.
@@ -177,6 +189,7 @@ class BucleHerramientas:
                 )
                 return self._generar_degradacion(
                     motivo="modelo_no_disponible",
+                    codigo=_codigo_falla_modelo(exc),
                     detalle=str(exc),
                     propiedad_id=propiedad_id,
                     herramientas_usadas=herramientas_usadas,
@@ -444,8 +457,12 @@ class BucleHerramientas:
         costo: Decimal,
         modelo: str,
         acuse_emitido: bool = False,
+        codigo: str | None = None,
     ) -> Respuesta:
-        """Entrega el contacto humano configurado y registra motivo en traza (RF-AG-05, RF-MCP-06)."""
+        """Entrega el contacto humano configurado y registra motivo en traza (RF-AG-05, RF-MCP-06).
+
+        T-420: ``motivo`` elige el texto al huésped, como hoy; la respuesta lleva ``codigo or motivo``.
+        """
         propiedades = self._config.get("propiedades", {})
         prop_cfg = propiedades.get(propiedad_id or "glamping", {})
         # T-536 R1/R3: el contacto llega por variable de entorno; sin valor, no hay número.
@@ -481,4 +498,5 @@ class BucleHerramientas:
             costo_usd=costo,
             degradada=True,
             acuse_emitido=acuse_emitido,
+            motivo_degradacion=codigo or motivo,
         )
