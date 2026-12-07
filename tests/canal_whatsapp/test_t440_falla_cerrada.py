@@ -355,3 +355,44 @@ def test_r5_campos_del_fallo_agotado() -> None:
     assert fallidos[0].get("intentos") == 4, f"intentos debe ser el número de llamadas: {fallidos[0].get('intentos')!r}"
     for campo, valor in fallidos[0].items():
         assert texto_error not in str(valor) and HUESPED not in str(valor), f"el campo {campo!r} lleva el texto del error"
+
+
+class _ClienteContado:
+    """Cliente que cuenta cualquier llamada a sus métodos de envío o descarga."""
+
+    def __init__(self) -> None:
+        self.llamadas: list[str] = []
+
+    def descargar(self, *args: Any, **kwargs: Any) -> bytes:
+        self.llamadas.append("descargar")
+        return b""
+
+
+class _ClienteConEnviar(_ClienteContado):
+    def enviar(self, *args: Any, **kwargs: Any) -> dict[str, Any]:
+        self.llamadas.append("enviar")
+        return {"messages": [{"id": "wamid.no_debio_llamarse"}]}
+
+
+class _ClienteConPost(_ClienteContado):
+    def post(self, *args: Any, **kwargs: Any) -> dict[str, Any]:
+        self.llamadas.append("post")
+        return {"messages": [{"id": "wamid.no_debio_llamarse"}]}
+
+
+def test_r9_envio_disponible() -> None:
+    """A15: envio_disponible() dice si hay cliente con enviar o post, sin llamar a Meta."""
+    casos = (
+        ("sin_cliente", lambda: None, False),
+        ("sin_enviar_ni_post", _ClienteContado, False),
+        ("con_enviar", _ClienteConEnviar, True),
+        ("con_post", _ClienteConPost, True),
+    )
+    for nombre, fabrica, esperado in casos:
+        cliente = fabrica()
+        servicio, _, _ = _servicio(cliente)
+        consulta = getattr(servicio, "envio_disponible", None)
+        assert callable(consulta), "CanalWhatsappService no expone envio_disponible()"
+        assert consulta() is esperado, nombre
+        if cliente is not None:
+            assert cliente.llamadas == [], f"{nombre}: envio_disponible() llamó al cliente: {cliente.llamadas}"
