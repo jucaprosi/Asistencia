@@ -3019,7 +3019,7 @@ consume = ["pms_conector_service"]
 arbitro = "tests/herramientas_glamping/test_t419_incidencia_id.py; arnés Exit Code 0"
 [limites]
 "features/herramientas_glamping/herramientas_internal.py" = "Solo el id de respaldo de reportar_incidencia."
-"tests/herramientas_glamping/test_t419_incidencia_id.py" = "Solo test_r4 (cinco dígitos, variedad y año UTC), test_r5 (documento) y un caso nuevo de R8."
+"tests/herramientas_glamping/test_t419_incidencia_id.py" = "Solo test_r4 (cinco dígitos), test_r5 (documento) y dos casos nuevos: test_r3_variedad_y_anio_utc y test_r8_nada_mas_cambia."
 "docs/modulos/herramientas_glamping.md" = "Solo la frase del id de respaldo."
 ```
 Entregables: el id de respaldo es `I-<año UTC>-NNNNN`, que el pattern de T-419 ya admite; la prueba de T-419 exige variedad, año UTC, el documento completo y que nada más cambie (precisiones de QA del 2026-12-07).
