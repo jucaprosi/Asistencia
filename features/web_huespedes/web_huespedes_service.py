@@ -53,7 +53,7 @@ TEXTO_CONTACTO_NO_CONFIGURADO = "El contacto por WhatsApp no está disponible en
 def _proxies_confiables_validos(valor: Any) -> int:
     """T-548 R2: entero mayor o igual que 0; cualquier otra cosa es configuración inválida."""
     texto = _resolver_valor_config(valor, "1").strip()
-    if not texto.isdigit():
+    if not (texto.isascii() and texto.isdigit()):
         raise ErrorWebHuespedes(
             "configuracion_invalida",
             "La web no está disponible en este momento.",
