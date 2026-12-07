@@ -91,7 +91,7 @@ Archivo generado por `scripts/generar_trazabilidad.py`. No se edita a mano.
 | RF-PAN-07 | T-303, T-701 | incidencias_handoff.feature: Bandeja por zona<br>incidencias_handoff.feature: Devolver al asistente |
 | RF-PAN-08 | T-303, T-533 | plataforma.feature: Resolver incidencia |
 | RF-PAN-09 | T-404, T-604, T-420, T-449, T-454, T-459, T-475, T-523, T-702, T-457, T-458, T-461 | administracion.feature: Administrar usuarios<br>administracion.feature: Reglas por versión<br>administracion.feature: Solo el administrador entra |
-| RF-PAN-10 | T-404, T-550 | plataforma.feature: Calidad del panel |
+| RF-PAN-10 | T-404, T-551, T-550, T-552 | plataforma.feature: Calidad del panel |
 | RF-PAN-11 | T-801, T-810, T-524, T-525, T-444, T-448, T-540, T-550 | plataforma.feature: Instalar la terminal móvil |
 | RF-PAN-12 | T-801, T-810, T-444 | plataforma.feature: Aviso de venta por validar |
 | RF-PAN-13 | T-801, T-539, T-533 | plataforma.feature: Sin red |
@@ -116,7 +116,7 @@ Archivo generado por `scripts/generar_trazabilidad.py`. No se edita a mano.
 | RNF-04 | T-201 | por árbitro de la tabla del PRD |
 | RNF-05 | T-410, T-452 | por árbitro de la tabla del PRD |
 | RNF-06 | T-410, T-411 | por árbitro de la tabla del PRD |
-| RNF-07 | T-401 | por árbitro de la tabla del PRD |
+| RNF-07 | T-401, T-551, T-552 | por árbitro de la tabla del PRD |
 | RNF-08 | T-110, T-902, T-903 | por árbitro de la tabla del PRD |
 | RNF-09 | T-601, T-611 | por árbitro de la tabla del PRD |
 | RNF-10 | T-210, T-410, T-411, T-611, T-902, T-441, T-442, T-448, T-487 | por árbitro de la tabla del PRD |
