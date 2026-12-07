@@ -34,7 +34,10 @@ rm -f "${ARCHIVO_DUMP}"
 # 4. Registrar checksum SHA-256
 sha256sum "${ARCHIVO_CIFRADO}" > "${ARCHIVO_CIFRADO}.sha256"
 
-# 5. Rotacion: las copias cifradas de mas de 7 dias caducan (solo las que este script produce)
-find "${DESTINO}" -maxdepth 1 -type f -name 'dump_glamping_*.sql.enc' -mtime +7 -delete
+# 5. Rotacion: las copias cifradas de mas de 7 dias caducan, cada una con su .sha256 (solo las que este script produce)
+find "${DESTINO}" -maxdepth 1 -type f -name 'dump_glamping_*.sql.enc' -mtime +7 -print0 |
+    while IFS= read -r -d '' VENCIDA; do
+        rm -f -- "${VENCIDA}" "${VENCIDA}.sha256"
+    done
 
 echo "[OK] Backup cifrado generado exitosamente en: ${ARCHIVO_CIFRADO}"
