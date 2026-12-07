@@ -210,8 +210,9 @@ class ObservabilidadService:
                         ArmJarvisService,
                         cargar_config as cargar_config_arm,
                     )
+                    from features.seguridad.seguridad_service import SeguridadService
                     if hasattr(ArmJarvisService, "evaluar"):
-                        servicio_arm = ArmJarvisService(cargar_config_arm())
+                        servicio_arm = ArmJarvisService(cargar_config_arm(), seguridad=SeguridadService())
                         resultados["ventas"] = dict(servicio_arm.evaluar(archivo))
                 except Exception:
                     pass
