@@ -11,6 +11,8 @@ import subprocess
 import tempfile
 from pathlib import Path
 
+import pytest
+
 RAIZ = Path(__file__).resolve().parents[1]
 SETUP = RAIZ / "infra" / "gcp" / "setup_cloud_sql.sh"
 BACKUP = RAIZ / "infra" / "backups" / "backup.sh"
@@ -70,10 +72,16 @@ def test_r2_borra_el_sha256_de_cada_copia_vencida() -> None:
 def test_r2_ejecucion_real() -> None:
     """R2 (dinámico, si hay bash y openssl): la copia vieja y su .sha256 se borran; lo nuevo y lo ajeno se quedan."""
     bash = shutil.which("bash")
-    if bash is None or shutil.which("openssl") is None or (os.name == "nt" and "system32" in bash.lower()):
-        return  # sin bash o openssl utilizables rige la reserva estática
-    with tempfile.TemporaryDirectory() as tmp:
+    if bash is None or (os.name == "nt" and "system32" in bash.lower()):
+        pytest.skip("no hay un bash utilizable; rige la reserva estática")
+    if shutil.which("openssl") is None:
+        pytest.skip("no hay openssl; rige la reserva estática")
+    with tempfile.TemporaryDirectory() as tmp, tempfile.TemporaryDirectory() as herramientas:
         destino = Path(tmp)
+        # pg_dump falso: el guion exige pg_dump y DATABASE_URL antes de volcar; así llega a la rotación.
+        falso = Path(herramientas) / "pg_dump"
+        falso.write_bytes(b'#!/bin/sh\necho "SELECT 1;"\n')
+        falso.chmod(0o755)
         vieja = destino / "dump_glamping_20200101_000000Z.sql.enc"
         vieja_sha = destino / "dump_glamping_20200101_000000Z.sql.enc.sha256"
         nueva = destino / "dump_glamping_20990101_000000Z.sql.enc"
@@ -83,16 +91,14 @@ def test_r2_ejecucion_real() -> None:
             ruta.write_text("x", encoding="utf-8")
         for ruta in (vieja, vieja_sha, ajeno):
             os.utime(ruta, (1577836800, 1577836800))  # 2020-01-01
-        entorno = {k: v for k, v in os.environ.items() if k != "DATABASE_URL"}
+        entorno = dict(os.environ)
+        entorno["PATH"] = herramientas + os.pathsep + entorno.get("PATH", "")
+        entorno["DATABASE_URL"] = "postgresql://ficticia.invalid/prueba"
         entorno["BACKUP_ENCRYPTION_KEY"] = "clave-de-prueba"
-        try:
-            ejecucion = subprocess.run(
-                [bash, BACKUP.as_posix(), destino.as_posix()], env=entorno, capture_output=True, text=True, timeout=60
-            )
-        except (OSError, subprocess.SubprocessError):
-            return
-        if ejecucion.returncode != 0:
-            return  # el entorno no puede ejecutar el guion; rige la reserva estática
+        ejecucion = subprocess.run(
+            [bash, BACKUP.as_posix(), destino.as_posix()], env=entorno, capture_output=True, text=True, timeout=60
+        )
+        assert ejecucion.returncode == 0, f"backup.sh salió con {ejecucion.returncode}: {ejecucion.stderr.strip()}"
         assert not vieja.exists(), "la copia vencida sigue en el destino"
         assert not vieja_sha.exists(), "el .sha256 de la copia vencida sigue en el destino"
         assert nueva.exists() and nueva_sha.exists(), "se borró una copia vigente o su .sha256"
