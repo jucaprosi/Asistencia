@@ -46,7 +46,7 @@ Archivo generado por `scripts/generar_trazabilidad.py`. No se edita a mano.
 | RF-ARM-03 | T-502 | plataforma.feature: Transición inválida<br>ventas.feature: Validar una venta<br>ventas.feature: Rechazar una venta<br>ventas.feature: Una venta validada no se edita |
 | RF-ARM-04 | T-502 | plataforma.feature: Validaciones concurrentes del mismo vendedor |
 | RF-ARM-05 | T-502 | plataforma.feature: Tickets bajo concurrencia<br>ventas.feature: Venta completa |
-| RF-ARM-06 | T-502, T-510 | ventas.feature: Rechazar una venta |
+| RF-ARM-06 | T-502, T-510, T-543 | ventas.feature: Rechazar una venta |
 | RF-ARM-07 | T-502, T-434 | comisiones.feature: Consulta propia<br>comisiones.feature: Consulta ajena |
 | RF-ARM-08 | T-602, T-438, T-450, T-526 | comisiones.feature: Tablero que cuadra |
 | RF-ARM-09 | T-502, T-434 | administracion.feature: Pregunta al asistente<br>administracion.feature: Cambio de configuración acotado<br>administracion.feature: Cambio reservado |

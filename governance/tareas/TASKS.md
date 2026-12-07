@@ -86,7 +86,7 @@
 | **Ola 32** | `T-476` (`seguridad`) · `T-477` (`agente`) · `T-478` (`canal_whatsapp`) · `T-479` (`pms_conector`) | Aviso con la voz; borrado de memoria, canal y reservas |
 | **Ola 33** | `T-480` (`arm_jarvis`) · `T-482` (`seguridad`) · `T-484` (`inferencia`) · `T-523` (`panel_operativo`) | Ventas con identidad tributaria; bóveda; embeddings de Vertex; auditoría del panel con su actor |
 | **Ola 34** | `T-481` (`crm_conector`) · `T-486` (`seguridad`) · `T-491` (pasillo) · `T-701` (`panel_operativo`) | Datos locales del CRM; detección sin escritura; retención programada |
-| **Ola 35** | `T-483` (`panel_operativo`) · `T-445` (`conocimiento`) · `T-493` (`seguridad`) | Borrado en todas las salas; embeddings y audiencia; numero_hash con clave |
+| **Ola 35** | `T-483` (`panel_operativo`) · `T-445` (`conocimiento`) · `T-493` (`seguridad`) · `T-543` (`arm_jarvis`) | Borrado en todas las salas; embeddings y audiencia; numero_hash con clave; el notificador del ARM no finge envíos |
 | **Ola 36** | `T-485` (pasillo) · `T-488` (`infraestructura`) · `T-492` (`infraestructura`) · `T-702` (`panel_operativo`) | Embeddings en producción; retirada del compose de producción; rotación de copias |
 | **Ola 37** | `T-499` (`seguridad`) · `T-500` (`infraestructura`) · `T-512` (`crm_conector`) · `T-513` (`seguridad`) | Inventario; respaldo; reintentos del CRM; teléfonos |
 | **Ola 38** | `T-494` (`infraestructura`) · `T-496` (`seguridad`) · `T-457` (`panel_operativo`) · `T-530` (`infraestructura`) | Variables de privacidad; datos sensibles; clave del respaldo solo por el entorno |
@@ -3767,6 +3767,31 @@ arbitro = "tests/seguridad/test_t493_numero_hash_con_clave.py; arnés Exit Code 
 "docs/modulos/seguridad.md" = "Solo la sección nueva de esta ficha."
 ```
 Entregables: ninguna tabla de seguridad permite recuperar un número probando.
+
+### T-543 — ARM: el notificador no da por enviado un mensaje que el canal no envió
+`¤arm-jarvis`
+```toml
+id = "T-543"
+ola = 35
+fase = 9
+estado = "pendiente"
+sala = "arm_jarvis"
+rol = "¤¤backend-developer"
+requisitos = ["RF-ARM-06"]
+depende_de = []
+bloqueada_por = []
+propiedad = [
+  "features/arm_jarvis/notificador_internal.py",
+  "features/arm_jarvis/dobles_internal.py",
+  "tests/arm_jarvis/test_t543_notificador_sin_falso_envio.py",
+]
+crea = ["tests/arm_jarvis/test_t543_notificador_sin_falso_envio.py"]
+consume = []
+arbitro = "tests/arm_jarvis/test_t543_notificador_sin_falso_envio.py; tests/arm_jarvis; arnés Exit Code 0"
+[limites]
+"features/arm_jarvis/dobles_internal.py" = "Solo lo que devuelven enviar y enviar_plantilla de DobleCanalWhatsApp."
+```
+Entregables: `notificar_validacion` y `notificar_rechazo` devuelven `True` solo si el canal devolvió un resultado con `estado` `sent`, `delivered` o `read`; `None`, `failed`, un resultado sin `estado` o un canal sin método de envío acaban en `notificaciones_fallidas` sin texto del error. Prioridad media, antes del tráfico real.
 
 ## Ola 36 — Embeddings en producción
 
