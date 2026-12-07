@@ -4,7 +4,10 @@
 """T-438: el tablero de comisiones muestra solo datos reales (RF-PAN-04, RF-ARM-08). Datos sintéticos."""
 from __future__ import annotations
 
+import json
 import re
+import shutil
+import subprocess
 from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
 from pathlib import Path
@@ -346,3 +349,23 @@ def test_r8_respuesta_endpoint() -> None:
     assert respuesta.status_code >= 400, f"respondió {respuesta.status_code}"
     assert MENSAJE_FALLA in respuesta.text, respuesta.text
     assert "ventas_por_" not in respuesta.text
+
+
+# ¤panel-operativo
+def test_r1_subtitulo_sin_datos() -> None:
+    texto = _pantalla()
+    assert "reservas registradas" not in texto, "el subtítulo cuenta reservas, no ventas"
+    assert not re.search(r"celdaConteo\(metricas\.numero_ventas\)[^`\n]*registradas", texto), "interpola sin comprobar null"
+    funcion = re.search(r"function subtituloVentas\(.*?\n\}", texto, re.DOTALL)
+    assert funcion, "falta subtituloVentas"
+    assert "subtituloVentas(metricas.numero_ventas)" in texto, "la tarjeta no usa subtituloVentas"
+    esperado = ["Sin datos de ventas", "0 ventas registradas", "1 venta registrada", "2 ventas registradas"]
+    node = shutil.which("node")
+    if node is None:
+        for frase in ("Sin datos de ventas", "1 venta registrada", "ventas registradas"):
+            assert frase in funcion[0], f"falta «{frase}»"
+        return
+    codigo = re.sub(r"\(valor: [^)]*\)(: string)?", "(valor)", funcion[0]).replace("export ", "")
+    guion = codigo + "\nconsole.log(JSON.stringify([null, 0, 1, 2].map(subtituloVentas)));"
+    salida = subprocess.run([node, "-e", guion], capture_output=True, text=True, check=True).stdout
+    assert json.loads(salida) == esperado
