@@ -4708,9 +4708,9 @@ crea = ["tests/web_huespedes/test_t538_whatsapp_numero.py"]
 consume = []
 arbitro = "tests/web_huespedes/test_t538_whatsapp_numero.py; tests/web_huespedes; arnés Exit Code 0"
 [limites]
-"features/web_huespedes/web_huespedes_service.py" = "Solo la lectura de whatsapp_numero en el constructor y crear_enlace_contacto."
+"features/web_huespedes/web_huespedes_service.py" = "Solo la lectura de whatsapp_numero e ip_hmac_secreto en el constructor y crear_enlace_contacto."
 ```
-Entregables: la web pública no arma enlaces `wa.me/593999999999`: sin `WEB_WHATSAPP_NUMERO`, `crear_enlace_contacto` falla cerrada con `ErrorWebHuespedes` y la ruta muestra su mensaje.
+Entregables: la web pública no arma enlaces `wa.me/593999999999`: sin `WEB_WHATSAPP_NUMERO`, `crear_enlace_contacto` falla cerrada con `ErrorWebHuespedes` y la ruta muestra su mensaje; sin `WEB_IP_HMAC_SECRET`, el servicio falla cerrada en lugar de usar una sal escrita en el código.
 
 ### T-540 — Panel operativo: el Service Worker no se instala con la precarga a medias
 `¤panel-operativo`
