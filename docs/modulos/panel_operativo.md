@@ -264,6 +264,19 @@ CREATE TABLE panel.codigos_acceso (
   usado_en         timestamptz
 );
 
+-- T-545: solicitudes de código atendidas, solo con claves HMAC (ni correo ni IP en claro).
+CREATE TABLE panel.solicitudes_codigo (
+  solicitud_id  text PRIMARY KEY DEFAULT gen_random_uuid()::text,
+  tipo          text NOT NULL CHECK (tipo IN ('correo','ip')),
+  clave_hash    text NOT NULL,
+  creado_en     timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX solicitudes_codigo_clave_idx ON panel.solicitudes_codigo (tipo, clave_hash, creado_en);
+-- Límite (T-545): una solicitud bien formada se rechaza con 429 si su correo o su IP ya suman
+-- acceso.limites.por_correo o por_ip atendidas en los últimos ventana_min minutos. Solo cuentan las atendidas.
+-- Purga (T-545): como mucho una vez por minuto, solicitar_codigo borra los codigos_acceso con expira_en vencido
+-- y las solicitudes_codigo anteriores a la ventana.
+
 CREATE TABLE panel.dispositivos (
   dispositivo_id   uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   usuario_id       uuid NOT NULL,

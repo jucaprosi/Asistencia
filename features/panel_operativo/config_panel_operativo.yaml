@@ -11,6 +11,13 @@ acceso:
   longitud_codigo: 6
   validez_min: 10
   intentos_max: 5
+  # T-545: N proxies de confianza delante del panel; la IP del cliente es la N-ésima de X-Forwarded-For desde la derecha.
+  proxies_confiables: ${PANEL_PROXIES_CONFIABLES:-1}
+  # T-545: solicitudes de código atendidas por correo y por IP dentro de la ventana (minutos).
+  limites:
+    por_correo: ${PANEL_LIMITE_CODIGOS_POR_CORREO:-3}
+    por_ip: ${PANEL_LIMITE_CODIGOS_POR_IP:-10}
+    ventana_min: ${PANEL_LIMITE_CODIGOS_VENTANA_MIN:-15}
 roles_permitidos: [lider, gestor, administrador, anfitrion]
 paginacion: 25
 tablero:
