@@ -6,7 +6,7 @@ Archivo generado por `scripts/generar_trazabilidad.py`. No se edita a mano.
 | Requisito | Tareas | Escenarios |
 | :--- | :--- | :--- |
 | RF-GW-01 | T-101, T-110 | ingesta_mensajes.feature: Un mensaje válido queda persistido antes de responder a Meta<br>ingesta_mensajes.feature: Una firma inválida se rechaza sin procesar<br>ingesta_mensajes.feature: Un reintento de Meta no duplica el mensaje |
-| RF-GW-02 | T-101, T-440 | plataforma.feature: Envío con reintentos y estados |
+| RF-GW-02 | T-101, T-440, T-534 | plataforma.feature: Envío con reintentos y estados |
 | RF-GW-03 | T-101 | checkin.feature: Fuera de la ventana de 24 horas<br>plataforma.feature: Texto libre fuera de ventana |
 | RF-GW-04 | T-101 | plataforma.feature: Plantilla con variables incorrectas o sin aprobar |
 | RF-GW-05 | T-101, T-425, T-426, T-432, T-427, T-440, T-446 | plataforma.feature: Medio recibido |
@@ -17,7 +17,7 @@ Archivo generado por `scripts/generar_trazabilidad.py`. No se edita a mano.
 | RF-AG-02 | T-104 | plataforma.feature: Prompt por propiedad |
 | RF-AG-03 | T-301 | plataforma.feature: Herramientas expuestas por rol |
 | RF-AG-04 | T-104, T-408, T-407, T-415 | plataforma.feature: Tope de iteraciones |
-| RF-AG-05 | T-104, T-409, T-417, T-420, T-421, T-509, T-702, T-497 | incidencias_handoff.feature: Escalamiento antes de la fase 4<br>reservas.feature: El PMS no responde |
+| RF-AG-05 | T-104, T-409, T-417, T-420, T-421, T-509, T-702, T-497, T-536 | incidencias_handoff.feature: Escalamiento antes de la fase 4<br>reservas.feature: El PMS no responde |
 | RF-AG-06 | T-104 | plataforma.feature: Memoria tras un reinicio |
 | RF-AG-07 | T-403 | plataforma.feature: Caché semántico |
 | RF-AG-08 | T-301, T-443 | plataforma.feature: El planificador se reinicia |
@@ -29,7 +29,7 @@ Archivo generado por `scripts/generar_trazabilidad.py`. No se edita a mano.
 | RF-RAG-06 | T-201 | plataforma.feature: Evaluación bajo umbral |
 | RF-PMS-01 | T-202 | plataforma.feature: Contrato del conector PMS |
 | RF-PMS-02 | T-202, T-212, T-442 | plataforma.feature: Escritura deshabilitada |
-| RF-PMS-03 | T-202 | plataforma.feature: Errores del PMS |
+| RF-PMS-03 | T-202, T-535 | plataforma.feature: Errores del PMS |
 | RF-PMS-04 | T-202 | plataforma.feature: Sin clientes de OTA |
 | RF-PMS-05 | T-202 | reservas.feature: Una reserva preliminar sin pago expira |
 | RF-PMS-06 | T-202 | plataforma.feature: Validar al titular sin llamar al PMS |
@@ -46,7 +46,7 @@ Archivo generado por `scripts/generar_trazabilidad.py`. No se edita a mano.
 | RF-ARM-03 | T-502 | plataforma.feature: Transición inválida<br>ventas.feature: Validar una venta<br>ventas.feature: Rechazar una venta<br>ventas.feature: Una venta validada no se edita |
 | RF-ARM-04 | T-502 | plataforma.feature: Validaciones concurrentes del mismo vendedor |
 | RF-ARM-05 | T-502 | plataforma.feature: Tickets bajo concurrencia<br>ventas.feature: Venta completa |
-| RF-ARM-06 | T-502, T-510 | ventas.feature: Rechazar una venta |
+| RF-ARM-06 | T-502, T-510, T-543 | ventas.feature: Rechazar una venta |
 | RF-ARM-07 | T-502, T-434 | comisiones.feature: Consulta propia<br>comisiones.feature: Consulta ajena |
 | RF-ARM-08 | T-602, T-438, T-450, T-526 | comisiones.feature: Tablero que cuadra |
 | RF-ARM-09 | T-502, T-434 | administracion.feature: Pregunta al asistente<br>administracion.feature: Cambio de configuración acotado<br>administracion.feature: Cambio reservado |
@@ -66,7 +66,7 @@ Archivo generado por `scripts/generar_trazabilidad.py`. No se edita a mano.
 | RF-PRIV-01 | T-102, T-467, T-422, T-509, T-425, T-427, T-476, T-484, T-486, T-513, T-494, T-496, T-495, T-497, T-498, T-517 | privacidad.feature: Aviso en el primer contacto |
 | RF-PRIV-02 | T-102, T-425, T-499 | plataforma.feature: Inventario completo |
 | RF-PRIV-03 | T-401, T-470, T-472, T-443, T-446, T-469, T-473, T-489, T-490, T-491, T-518, T-519, T-520, T-521, T-522 | privacidad.feature: Retención automática |
-| RF-PRIV-04 | T-401, S-3, T-469, T-474, T-475, T-477, T-478, T-479, T-480, T-482, T-481, T-483, T-493 | privacidad.feature: Eliminación por criptoborrado |
+| RF-PRIV-04 | T-401, S-3, T-469, T-474, T-475, T-477, T-478, T-479, T-480, T-482, T-481, T-483, T-493, T-541, T-542 | privacidad.feature: Eliminación por criptoborrado |
 | RF-PRIV-05 | T-401, T-474, T-475, T-483 | privacidad.feature: Conservación por obligación legal |
 | RF-PRIV-06 | T-401, T-499 | plataforma.feature: Inventario completo |
 | RF-OBS-01 | T-103 | plataforma.feature: Logs sin datos personales |
@@ -78,27 +78,27 @@ Archivo generado por `scripts/generar_trazabilidad.py`. No se edita a mano.
 | RF-MCP-03 | T-203 | reservas.feature: Reserva preliminar<br>reservas.feature: Reintento idempotente |
 | RF-MCP-04 | T-203 | checkin.feature: Instrucciones de la propiedad correcta<br>checkin.feature: Un código de reserva ajeno no abre las instrucciones |
 | RF-MCP-05 | T-203 | incidencias_handoff.feature: Registro de incidencia<br>incidencias_handoff.feature: Incidencia crítica |
-| RF-MCP-06 | T-203, T-302, T-421 | incidencias_handoff.feature: Handoff al gestor de la zona<br>incidencias_handoff.feature: Escalamiento antes de la fase 4<br>reservas.feature: Cancelar o cambiar una reserva pasa por una persona |
+| RF-MCP-06 | T-203, T-302, T-421, T-537 | incidencias_handoff.feature: Handoff al gestor de la zona<br>incidencias_handoff.feature: Escalamiento antes de la fase 4<br>reservas.feature: Cancelar o cambiar una reserva pasa por una persona |
 | RF-MCP-07 | T-203 | plataforma.feature: Herramientas internas de CRM |
 | RF-MCP-08 | T-504 | plataforma.feature: El vendedor no se declara en la entrada |
 | RF-MCP-09 | T-504, T-435 | plataforma.feature: Consulta sin período |
-| RF-PAN-01 | T-303, T-901, T-439, T-448 | seguridad.feature: Acceso al panel<br>seguridad.feature: Correo no registrado<br>seguridad.feature: Demasiados intentos |
+| RF-PAN-01 | T-303, T-901, T-439, T-448, T-533 | seguridad.feature: Acceso al panel<br>seguridad.feature: Correo no registrado<br>seguridad.feature: Demasiados intentos |
 | RF-PAN-02 | T-505 | ventas.feature: Validar una venta<br>ventas.feature: Conflicto entre dos usuarios |
 | RF-PAN-03 | T-505 | plataforma.feature: Detalle de venta<br>plataforma.feature: Desglose de comisión |
 | RF-PAN-04 | T-604, T-437, T-438, T-451, T-526 | comisiones.feature: Tablero que cuadra<br>plataforma.feature: Estado de cuenta por vendedor |
-| RF-PAN-05 | T-604, T-437, T-449 | comisiones.feature: Cierre de período |
+| RF-PAN-05 | T-604, T-437, T-449, T-539, T-533 | comisiones.feature: Cierre de período |
 | RF-PAN-06 | T-505 | administracion.feature: Pregunta al asistente |
 | RF-PAN-07 | T-303, T-701 | incidencias_handoff.feature: Bandeja por zona<br>incidencias_handoff.feature: Devolver al asistente |
-| RF-PAN-08 | T-303 | plataforma.feature: Resolver incidencia |
+| RF-PAN-08 | T-303, T-533 | plataforma.feature: Resolver incidencia |
 | RF-PAN-09 | T-404, T-604, T-420, T-449, T-454, T-459, T-475, T-523, T-702, T-457, T-458, T-461 | administracion.feature: Administrar usuarios<br>administracion.feature: Reglas por versión<br>administracion.feature: Solo el administrador entra |
 | RF-PAN-10 | T-404 | plataforma.feature: Calidad del panel |
-| RF-PAN-11 | T-801, T-810, T-524, T-525, T-444, T-448 | plataforma.feature: Instalar la terminal móvil |
+| RF-PAN-11 | T-801, T-810, T-524, T-525, T-444, T-448, T-540 | plataforma.feature: Instalar la terminal móvil |
 | RF-PAN-12 | T-801, T-810, T-444 | plataforma.feature: Aviso de venta por validar |
-| RF-PAN-13 | T-801 | plataforma.feature: Sin red |
+| RF-PAN-13 | T-801, T-539, T-533 | plataforma.feature: Sin red |
 | RF-PAN-14 | T-801 | plataforma.feature: Doble toque con red inestable |
 | RF-WEB-01 | T-105, T-418 | web_publica.feature: Ver el catálogo sin datos del PMS |
 | RF-WEB-02 | T-205 | web_publica.feature: Buscar por fechas<br>web_publica.feature: El PMS no responde durante la búsqueda |
-| RF-WEB-03 | T-205 | web_publica.feature: Comparar propiedades |
+| RF-WEB-03 | T-205, T-538 | web_publica.feature: Comparar propiedades |
 | RF-WEB-04 | T-105, T-205 | web_publica.feature: Pasar a WhatsApp con contexto<br>web_publica.feature: La web no reserva |
 | RF-WEB-05 | T-105 | web_publica.feature: Exceso de consultas |
 | RF-WEB-06 | T-105 | web_publica.feature: Calidad pública |
@@ -124,7 +124,7 @@ Archivo generado por `scripts/generar_trazabilidad.py`. No se edita a mano.
 | RNF-12 | T-110 | por árbitro de la tabla del PRD |
 | RNF-13 | T-402, T-411 | por árbitro de la tabla del PRD |
 | RNF-14 | T-110, T-210, T-610, T-441, T-487, T-488 | por árbitro de la tabla del PRD |
-| RNF-15 | T-610, T-446, T-492, T-500, T-530 | por árbitro de la tabla del PRD |
+| RNF-15 | T-610, T-446, T-492, T-500, T-530, T-541, T-542 | por árbitro de la tabla del PRD |
 | RNF-16 | T-403, T-412, T-414 | por árbitro de la tabla del PRD |
 | RNF-17 | T-401 | por árbitro de la tabla del PRD |
 | RNF-18 | T-102, T-412, T-430 | por árbitro de la tabla del PRD |

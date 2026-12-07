@@ -86,14 +86,17 @@
 | **Ola 32** | `T-476` (`seguridad`) · `T-477` (`agente`) · `T-478` (`canal_whatsapp`) · `T-479` (`pms_conector`) | Aviso con la voz; borrado de memoria, canal y reservas |
 | **Ola 33** | `T-480` (`arm_jarvis`) · `T-482` (`seguridad`) · `T-484` (`inferencia`) · `T-523` (`panel_operativo`) | Ventas con identidad tributaria; bóveda; embeddings de Vertex; auditoría del panel con su actor |
 | **Ola 34** | `T-481` (`crm_conector`) · `T-486` (`seguridad`) · `T-491` (pasillo) · `T-701` (`panel_operativo`) | Datos locales del CRM; detección sin escritura; retención programada |
-| **Ola 35** | `T-483` (`panel_operativo`) · `T-445` (`conocimiento`) · `T-493` (`seguridad`) | Borrado en todas las salas; embeddings y audiencia; numero_hash con clave |
+| **Ola 35** | `T-483` (`panel_operativo`) · `T-445` (`conocimiento`) · `T-493` (`seguridad`) · `T-543` (`arm_jarvis`) | Borrado en todas las salas; embeddings y audiencia; numero_hash con clave; el notificador del ARM no finge envíos |
 | **Ola 36** | `T-485` (pasillo) · `T-488` (`infraestructura`) · `T-492` (`infraestructura`) · `T-702` (`panel_operativo`) | Embeddings en producción; retirada del compose de producción; rotación de copias |
 | **Ola 37** | `T-499` (`seguridad`) · `T-500` (`infraestructura`) · `T-512` (`crm_conector`) · `T-513` (`seguridad`) | Inventario; respaldo; reintentos del CRM; teléfonos |
 | **Ola 38** | `T-494` (`infraestructura`) · `T-496` (`seguridad`) · `T-457` (`panel_operativo`) · `T-530` (`infraestructura`) | Variables de privacidad; datos sensibles; clave del respaldo solo por el entorno |
 | **Ola 39** | `T-495` (`web_huespedes`) · `T-497` (pasillo) · `T-514` (`seguridad`) · `T-458` (`panel_operativo`) | Página de privacidad; derivación; testigo de la clave |
 | **Ola 40** | `T-498` (`seguridad`) · `T-517` (`web_huespedes`) · `T-461` (`panel_operativo`) | Aviso ampliado; pie del sitio |
 | **Ola 41** | `T-518` (`seguridad`) · `T-519` (`agente`) · `T-520` (`pms_conector`) · `T-521` (`arm_jarvis`) | Plazo de 12 meses en las salas |
-| **Ola 42** | `T-522` (pasillo) · `T-464` (`panel_operativo`) | Purga programada con el plazo de 12 meses |
+| **Ola 42** | `T-522` (pasillo) · `T-464` (`panel_operativo`) · `T-539` (`panel_operativo`) | Purga programada con el plazo de 12 meses; «Con el equipo» en lugar de «Handoffs» |
+| **Ola 43** | `T-533` (`panel_operativo`) · `T-534` (`canal_whatsapp`) · `T-535` (`pms_conector`) · `T-536` (`agente`) | WhatsApp caído o incierto; contactos de emergencia y humano sin números inventados |
+| **Ola 44** | `T-537` (`crm_conector`) · `T-538` (`web_huespedes`) · `T-540` (`panel_operativo`) · `T-541` (`seguridad`) | Contacto de escalamiento y WhatsApp público sin números inventados; Service Worker sin precarga a medias; diario de supresiones |
+| **Ola 45** | `T-542` (`infraestructura`) | Bucket del diario, restauración en cuatro pasos y variables nuevas |
 
 Estados: `pendiente` → `boceto` → `sellada` · `bloqueada`.
 
@@ -2344,7 +2347,7 @@ arbitro = "tests/app_core/test_lazo_audio.py; tests/app_core; tests/canal_whatsa
 
 [limites]
 "app_core/lazo_huesped.py" = "Solo el camino del audio (R1 a R7, R12 y R13) y el parámetro audio_activo."
-"app_core/contenedor.py" = "Solo la línea que construye LazoHuesped, para pasarle audio_activo, y la construcción de CanalWhatsappService, para pasarle cliente_http=crear_cliente_meta(...)."
+"app_core/contenedor.py" = "Solo la línea que construye LazoHuesped, para pasarle audio_activo, la construcción de CanalWhatsappService, para pasarle cliente_http=crear_cliente_meta(...), y enviar de _AdaptadorCanalParaArm (R15)."
 ".env.example" = "Solo la línea AUDIO_TRANSCRIPCION."
 "infra/gcp/cloudrun.yaml" = "Solo la variable AUDIO_TRANSCRIPCION en env, sin secretKeyRef."
 "docs/modulos/app_core.md" = "Solo la sección del audio en el lazo del huésped."
@@ -2803,12 +2806,14 @@ propiedad = [
   "features/panel_operativo/panel_operativo_service.py",
   "features/panel_operativo/ui/p05_tablero.ts",
   "tests/panel_operativo/test_t438b_tablero_textos.py",
+  "features/panel_operativo/estaticos/app.js",
 ]
 crea = ["tests/panel_operativo/test_t438b_tablero_textos.py"]
 consume = ["arm_jarvis_service", "comisiones_service"]
 arbitro = "tests/panel_operativo/test_t438b_tablero_textos.py; tests/panel_operativo; arnés Exit Code 0"
 [limites]
 "features/panel_operativo/panel_operativo_service.py" = "Solo la clave ventas_disponibles de tablero_comisiones y la rama sin comisiones de estado_cuenta_vendedor."
+"features/panel_operativo/estaticos/app.js" = "Solo el texto del botón del inicio que navega a handoffs y el texto del error sin_red de apiFetch."
 "features/panel_operativo/ui/p05_tablero.ts" = "Solo los textos de listas vacías, la columna Por validar, el selector de período, el título del modal y las celdas sin dato del estado de cuenta."
 ```
 Entregables: el tablero distingue «sin ventas» de «sin fuente de ventas», muestra la comisión pendiente en «Por validar», arma el selector de período con `periodo_id` y rotula el modal como R9 de T-438. Textos de UXUI Glamping (`briefs\2026-12-06_UXUI_revision_T-438.md`). Dueña: UXUI Glamping.
@@ -3763,6 +3768,31 @@ arbitro = "tests/seguridad/test_t493_numero_hash_con_clave.py; arnés Exit Code 
 ```
 Entregables: ninguna tabla de seguridad permite recuperar un número probando.
 
+### T-543 — ARM: el notificador no da por enviado un mensaje que el canal no envió
+`¤arm-jarvis`
+```toml
+id = "T-543"
+ola = 35
+fase = 9
+estado = "pendiente"
+sala = "arm_jarvis"
+rol = "¤¤backend-developer"
+requisitos = ["RF-ARM-06"]
+depende_de = []
+bloqueada_por = []
+propiedad = [
+  "features/arm_jarvis/notificador_internal.py",
+  "features/arm_jarvis/dobles_internal.py",
+  "tests/arm_jarvis/test_t543_notificador_sin_falso_envio.py",
+]
+crea = ["tests/arm_jarvis/test_t543_notificador_sin_falso_envio.py"]
+consume = []
+arbitro = "tests/arm_jarvis/test_t543_notificador_sin_falso_envio.py; tests/arm_jarvis; arnés Exit Code 0"
+[limites]
+"features/arm_jarvis/dobles_internal.py" = "Solo lo que devuelven enviar y enviar_plantilla de DobleCanalWhatsApp."
+```
+Entregables: `notificar_validacion` y `notificar_rechazo` devuelven `True` solo si el canal devolvió un resultado con `estado` `sent`, `delivered` o `read`; `None`, `failed`, un resultado sin `estado` o un canal sin método de envío acaban en `notificaciones_fallidas` sin texto del error y emiten el evento `NOTIFICACION_FALLIDA` sin destinatario. Prioridad media, antes del tráfico real.
+
 ## Ola 36 — Embeddings en producción
 
 ### T-485 — Pasillo central: el conocimiento recibe el embebedor y el detector
@@ -4501,6 +4531,300 @@ arbitro = "tests/panel_operativo/test_t464_token_anfitrion.py; arnés Exit Code 
 "tests/panel_operativo/dobles.py" = "Solo tokenizar del doble de seguridad."
 ```
 Entregables: alta de anfitrión que falla cerrada.
+
+### T-539 — Panel operativo: «Handoffs» pasa a «Con el equipo» en título, barra y chip
+`¤panel-operativo`
+```toml
+id = "T-539"
+ola = 42
+fase = 9
+estado = "pendiente"
+sala = "panel_operativo"
+rol = "¤¤frontend-developer"
+requisitos = ["RF-PAN-05", "RF-PAN-13"]
+depende_de = ["T-526"]
+bloqueada_por = []
+propiedad = [
+  "features/panel_operativo/ui/p08_handoffs.ts",
+  "features/panel_operativo/ui/p12_terminal_movil.ts",
+  "features/panel_operativo/ui/p13_inbox_huespedes.ts",
+  "features/panel_operativo/estaticos/app.js",
+  "features/panel_operativo/ui/tests/textos/con_el_equipo.spec.ts",
+]
+crea = ["features/panel_operativo/ui/tests/textos/con_el_equipo.spec.ts"]
+consume = []
+arbitro = "features/panel_operativo/ui/tests/textos/con_el_equipo.spec.ts; humo Playwright; arnés Exit Code 0"
+[limites]
+"features/panel_operativo/ui/p08_handoffs.ts" = "Solo el título de la vista."
+"features/panel_operativo/ui/p12_terminal_movil.ts" = "Solo el texto del enlace handoffs de la barra inferior."
+"features/panel_operativo/ui/p13_inbox_huespedes.ts" = "Solo el texto del chip del filtro handoff."
+"features/panel_operativo/estaticos/app.js" = "Solo el título de la vista de handoffs."
+```
+Entregables: «Handoffs» desaparece de lo que ve el equipo: título de P-08 «Conversaciones con el equipo por zona», chip de P-13 y barra de P-12 «Con el equipo» (o «Atención» si no cabe a 360 px). Textos de UXUI Glamping; ficha hija de T-526. Dueña: UXUI Glamping.
+
+---
+
+## Ola 43 — WhatsApp caído o incierto
+
+### T-533 — Panel operativo: un envío por WhatsApp que falla se dice, y nunca va a un número inventado
+`¤panel-operativo`
+```toml
+id = "T-533"
+ola = 43
+fase = 9
+estado = "pendiente"
+sala = "panel_operativo"
+rol = "¤¤frontend-developer"
+requisitos = ["RF-PAN-01", "RF-PAN-05", "RF-PAN-08", "RF-PAN-13"]
+depende_de = ["T-440"]
+bloqueada_por = []
+propiedad = [
+  "features/panel_operativo/sesiones_internal.py",
+  "features/panel_operativo/panel_operativo_service.py",
+  "features/panel_operativo/bff_internal.py",
+  "features/panel_operativo/estaticos/app.js",
+  "features/panel_operativo/ui/tests/acceso/acceso.spec.ts",
+  "tests/panel_operativo/test_t533_whatsapp_no_disponible.py",
+  "features/panel_operativo/ui/tests/acceso/whatsapp_no_disponible.spec.ts",
+]
+crea = [
+  "tests/panel_operativo/test_t533_whatsapp_no_disponible.py",
+  "features/panel_operativo/ui/tests/acceso/whatsapp_no_disponible.spec.ts",
+]
+consume = ["canal_whatsapp_service"]
+arbitro = "tests/panel_operativo/test_t533_whatsapp_no_disponible.py; tests/panel_operativo; tests/e2e; humo Playwright; arnés Exit Code 0"
+[limites]
+"features/panel_operativo/sesiones_internal.py" = "Solo solicitar_codigo y verificar_codigo."
+"features/panel_operativo/estaticos/app.js" = "Solo los textos del paso del código en renderizarAcceso."
+"features/panel_operativo/ui/tests/acceso/acceso.spec.ts" = "Solo el caso del rechazo del servidor, que pasa a un correo mal formado."
+"features/panel_operativo/panel_operativo_service.py" = "Solo responder, responder_inbox, resolver_incidencia y los valores por defecto de huesped_telefono (registrar_handoff_interno, registrar_conversacion_inbox, registrar_incidencia_interna y las vistas del inbox). No toca registrar_anfitrion (T-464)."
+"features/panel_operativo/bff_internal.py" = "Solo los endpoints POST /sesion/codigo y POST /incidencias/{incidencia_id}/resolver."
+```
+Entregables: pedir y verificar el código responden igual con cuenta y sin ella (código fantasma); con WhatsApp caído el login dice lo mismo a todos y se queda en el paso del correo, y responder y responder_inbox rechazan sin guardar el mensaje; resolver_incidencia resuelve y dice que el huésped no fue avisado; ninguna conversación sin número envía a `+593990000000`. Textos de UXUI Glamping. Tanda G con T-440: T-440 no se fusiona sin esta ficha. Se adelanta en la práctica a T-464 (ola 42), que parte del código que deje esta.
+
+### T-534 — Canal WhatsApp: un envío que Meta pudo recibir queda «incierto» y el webhook lo concilia
+`¤canal-whatsapp`
+```toml
+id = "T-534"
+ola = 43
+fase = 9
+estado = "pendiente"
+sala = "canal_whatsapp"
+rol = "¤¤backend-developer"
+requisitos = ["RF-GW-02"]
+depende_de = ["T-440"]
+bloqueada_por = []
+propiedad = [
+  "features/canal_whatsapp/envio_internal.py",
+  "features/canal_whatsapp/persistencia_internal.py",
+  "features/canal_whatsapp/canal_whatsapp_service.py",
+  "tests/canal_whatsapp/test_t534_envio_incierto.py",
+]
+crea = ["tests/canal_whatsapp/test_t534_envio_incierto.py"]
+consume = []
+arbitro = "tests/canal_whatsapp/test_t534_envio_incierto.py; tests/canal_whatsapp; arnés Exit Code 0"
+[limites]
+"features/canal_whatsapp/envio_internal.py" = "Solo la rama de _ejecutar_con_reintentos que corta por reintentable=False."
+"features/canal_whatsapp/persistencia_internal.py" = "Solo el CHECK de estado de canal.mensajes_meta y la consulta de conciliación."
+"features/canal_whatsapp/canal_whatsapp_service.py" = "Solo actualizar_estado y la lectura de recipient_id del estado del webhook."
+```
+Entregables: un fallo no reintentable deja una fila `incierto` con el destinatario tokenizado; el primer estado del webhook con un wamid desconocido para ese destinatario, dentro de 24 h, la concilia. La migración `docs/spec/migraciones/202612070001_canal_whatsapp_estado_incierto.sql` entra con el commit de gobernanza que trae la ficha (ADR-0023) y se aplica antes de desplegar.
+
+### T-535 — PMS: el contacto de emergencia sale de la configuración y nunca es un número inventado
+`¤pms-conector`
+```toml
+id = "T-535"
+ola = 43
+fase = 9
+estado = "pendiente"
+sala = "pms_conector"
+rol = "¤¤backend-developer"
+requisitos = ["RF-PMS-03"]
+depende_de = []
+bloqueada_por = []
+propiedad = [
+  "features/pms_conector/plataforma_internal.py",
+  "features/pms_conector/pms_conector_service.py",
+  "features/pms_conector/config_pms_conector.yaml",
+  "tests/pms_conector/test_t535_contacto_emergencia.py",
+]
+crea = ["tests/pms_conector/test_t535_contacto_emergencia.py"]
+consume = []
+arbitro = "tests/pms_conector/test_t535_contacto_emergencia.py; tests/pms_conector; arnés Exit Code 0"
+[limites]
+"features/pms_conector/plataforma_internal.py" = "Solo el valor de contacto_emergencia en las instrucciones de check-in y el parámetro que lo recibe."
+"features/pms_conector/pms_conector_service.py" = "Solo pasar a PlataformaPMS los contactos de emergencia de la configuración."
+"features/pms_conector/config_pms_conector.yaml" = "Solo la clave contactos_emergencia."
+```
+Entregables: el adaptador real deja de dar al huésped el número fijo `+593994445566` como contacto de emergencia; el valor sale de la configuración por propiedad y, sin él, el campo va vacío.
+
+### T-536 — Agente: el contacto humano del escalamiento llega por configuración y nunca es un número inventado
+`¤agente`
+```toml
+id = "T-536"
+ola = 43
+fase = 9
+estado = "pendiente"
+sala = "agente"
+rol = "¤¤ai-engineer"
+requisitos = ["RF-AG-05"]
+depende_de = []
+bloqueada_por = []
+propiedad = [
+  "features/agente/bucle_herramientas_internal.py",
+  "features/agente/config_agente.yaml",
+  "tests/agente/test_t536_contacto_humano.py",
+]
+crea = ["tests/agente/test_t536_contacto_humano.py"]
+consume = []
+arbitro = "tests/agente/test_t536_contacto_humano.py; tests/agente; arnés Exit Code 0"
+[limites]
+"features/agente/bucle_herramientas_internal.py" = "Solo cómo se obtiene contacto_humano y los textos que lo interpolan en la respuesta de escalamiento."
+"features/agente/config_agente.yaml" = "Solo contacto_humano de cada propiedad y contacto_humano_defecto."
+```
+Entregables: el escalamiento no entrega al huésped un número fijo: `contacto_humano` llega por variable de entorno y, sin él, el texto omite el número.
+
+---
+
+## Ola 44 — Contactos sin números inventados (2)
+
+### T-537 — CRM: el contacto de escalamiento llega por configuración y nunca es un número inventado
+`¤crm-conector`
+```toml
+id = "T-537"
+ola = 44
+fase = 9
+estado = "pendiente"
+sala = "crm_conector"
+rol = "¤¤backend-developer"
+requisitos = ["RF-MCP-06"]
+depende_de = []
+bloqueada_por = []
+propiedad = [
+  "features/crm_conector/crm_conector_service.py",
+  "features/crm_conector/config_crm_conector.yaml",
+  "tests/crm_conector/test_t537_contacto_escalamiento.py",
+]
+crea = ["tests/crm_conector/test_t537_contacto_escalamiento.py"]
+consume = []
+arbitro = "tests/crm_conector/test_t537_contacto_escalamiento.py; tests/crm_conector; arnés Exit Code 0"
+[limites]
+"features/crm_conector/crm_conector_service.py" = "Solo la obtención de contacto_humano_escalamiento en solicitar_humano sin bandeja."
+"features/crm_conector/config_crm_conector.yaml" = "Solo contacto_humano_escalamiento."
+```
+Entregables: sin bandeja activa, `solicitar_humano` no entrega `+593999999999`: el contacto llega por variable de entorno y, sin él, la respuesta lo omite y queda un aviso.
+
+### T-538 — Web de huéspedes: el número de WhatsApp público llega por configuración y nunca es inventado
+`¤web-huespedes`
+```toml
+id = "T-538"
+ola = 44
+fase = 9
+estado = "pendiente"
+sala = "web_huespedes"
+rol = "¤¤backend-developer"
+requisitos = ["RF-WEB-03"]
+depende_de = []
+bloqueada_por = []
+propiedad = [
+  "features/web_huespedes/web_huespedes_service.py",
+  "tests/web_huespedes/test_t538_whatsapp_numero.py",
+]
+crea = ["tests/web_huespedes/test_t538_whatsapp_numero.py"]
+consume = []
+arbitro = "tests/web_huespedes/test_t538_whatsapp_numero.py; tests/web_huespedes; arnés Exit Code 0"
+[limites]
+"features/web_huespedes/web_huespedes_service.py" = "Solo la lectura de whatsapp_numero e ip_hmac_secreto en el constructor y crear_enlace_contacto."
+```
+Entregables: la web pública no arma enlaces `wa.me/593999999999`: sin `WEB_WHATSAPP_NUMERO`, `crear_enlace_contacto` falla cerrada con `ErrorWebHuespedes` y la ruta muestra su mensaje; sin `WEB_IP_HMAC_SECRET`, el servicio falla cerrada en lugar de usar una sal escrita en el código.
+
+### T-540 — Panel operativo: el Service Worker no se instala con la precarga a medias
+`¤panel-operativo`
+```toml
+id = "T-540"
+ola = 44
+fase = 9
+estado = "pendiente"
+sala = "panel_operativo"
+rol = "¤¤frontend-developer"
+requisitos = ["RF-PAN-11"]
+depende_de = ["T-524"]
+bloqueada_por = []
+propiedad = [
+  "features/panel_operativo/estaticos/sw.js",
+  "features/panel_operativo/ui/tests/sw/precarga_fallida.spec.ts",
+]
+crea = ["features/panel_operativo/ui/tests/sw/precarga_fallida.spec.ts"]
+consume = []
+arbitro = "features/panel_operativo/ui/tests/sw/precarga_fallida.spec.ts; features/panel_operativo/ui/tests/sw/precarga.spec.ts; humo Playwright; arnés Exit Code 0"
+[limites]
+"features/panel_operativo/estaticos/sw.js" = "Solo los manejadores install y activate y el mensaje_usuario de la respuesta sin red."
+```
+Entregables: si la precarga falla, la instalación falla y el Service Worker anterior sigue activo; activate solo borra cachés anteriores cuando la nueva está completa; texto sin red de UXUI Glamping. Prioridad media; ficha hija de T-524.
+
+### T-541 — Seguridad: diario de supresiones fuera de la base y su reaplicación tras restaurar
+`¤seguridad-canal`
+```toml
+id = "T-541"
+ola = 44
+fase = 9
+estado = "pendiente"
+sala = "seguridad"
+rol = "¤¤security-engineer"
+requisitos = ["RF-PRIV-04", "RNF-15"]
+depende_de = ["T-493"]
+bloqueada_por = []
+propiedad = [
+  "features/seguridad/diario_supresiones_internal.py",
+  "features/seguridad/titulares_internal.py",
+  "features/seguridad/seguridad_service.py",
+  "features/seguridad/config_seguridad.yaml",
+  "docs/modulos/seguridad.md",
+  "tests/seguridad/test_t541_diario_supresiones.py",
+]
+crea = ["features/seguridad/diario_supresiones_internal.py", "tests/seguridad/test_t541_diario_supresiones.py"]
+consume = []
+arbitro = "tests/seguridad/test_t541_diario_supresiones.py; tests/seguridad; arnés Exit Code 0"
+[limites]
+"features/seguridad/titulares_internal.py" = "Solo ejecutar_criptoborrado y la reaplicación del borrado sin volver a escribir el diario."
+"features/seguridad/seguridad_service.py" = "Solo reaplicar_supresiones, la construcción del diario y el punto de entrada de línea de órdenes."
+"features/seguridad/config_seguridad.yaml" = "Solo la clave diario_supresiones."
+"docs/modulos/seguridad.md" = "Solo la sección nueva del diario de supresiones."
+```
+Entregables: cada criptoborrado escribe antes su entrada en el diario (falla cerrada si no puede) y `reaplicar_supresiones(desde)` vuelve a borrar lo suprimido después de la fecha de una copia restaurada. ADR-0028 (Aceptado).
+
+---
+
+## Ola 45 — Diario de supresiones en la nube y restauración
+
+### T-542 — Infraestructura: bucket del diario de supresiones, procedimiento de restauración y variables nuevas
+`¤infra-hibrida`
+```toml
+id = "T-542"
+ola = 45
+fase = 9
+estado = "pendiente"
+sala = "infraestructura"
+rol = "¤¤devops-engineer"
+requisitos = ["RNF-15", "RF-PRIV-04"]
+depende_de = ["T-541", "T-535", "T-536", "T-537", "T-538"]
+bloqueada_por = []
+propiedad = [
+  "infra/gcp/setup_diario_supresiones.sh",
+  "infra/gcp/cloudrun.yaml",
+  "infra/backups/README.md",
+  ".env.example",
+  "tests/test_t542_diario_supresiones_infra.py",
+]
+crea = ["infra/gcp/setup_diario_supresiones.sh", "tests/test_t542_diario_supresiones_infra.py"]
+consume = ["seguridad_service"]
+arbitro = "tests/test_t542_diario_supresiones_infra.py; tests/test_t492_rotacion_copias.py; arnés Exit Code 0"
+[limites]
+"infra/gcp/cloudrun.yaml" = "Solo las variables nuevas de T-535 a T-538 y T-541."
+"infra/backups/README.md" = "Solo la regla de restauración de la sección 4."
+".env.example" = "Solo las variables nuevas de T-535 a T-538 y T-541, sin valor."
+```
+Entregables: script del bucket con retención bloqueada (lo corre Antigravity por brief del CTO), procedimiento de restauración en cuatro pasos y las variables nuevas declaradas sin valor. ADR-0028 (Aceptado).
 
 ---
 
