@@ -96,7 +96,8 @@
 | **Ola 42** | `T-522` (pasillo) · `T-464` (`panel_operativo`) · `T-539` (`panel_operativo`) | Purga programada con el plazo de 12 meses; «Con el equipo» en lugar de «Handoffs» |
 | **Ola 43** | `T-533` (`panel_operativo`) · `T-534` (`canal_whatsapp`) · `T-535` (`pms_conector`) · `T-536` (`agente`) | WhatsApp caído o incierto; contactos de emergencia y humano sin números inventados |
 | **Ola 44** | `T-537` (`crm_conector`) · `T-538` (`web_huespedes`) · `T-540` (`panel_operativo`) · `T-541` (`seguridad`) | Contacto de escalamiento y WhatsApp público sin números inventados; Service Worker sin precarga a medias; diario de supresiones |
-| **Ola 45** | `T-542` (`infraestructura`) · `T-544` (pasillo) | Bucket del diario, restauración en cuatro pasos y variables nuevas; producción sin sal ni diario efímeros |
+| **Ola 45** | `T-542` (`infraestructura`) · `T-544` (pasillo) · `T-545` (`panel_operativo`) · `T-546` (`arm_jarvis`) | Bucket del diario, restauración en cuatro pasos y variables nuevas; producción sin sal ni diario efímeros; límite de /sesion/codigo; nombre del vendedor en las plantillas |
+| **Ola 46** | `T-547` (pasillo) · `T-548` (`web_huespedes`) · `T-549` (`infraestructura`) | El adaptador del ARM sin relleno «Vendedor»; IP del cliente de la web pública desde la derecha; certificado en el artefacto de CI |
 
 Estados: `pendiente` → `boceto` → `sellada` · `bloqueada`.
 
@@ -4870,6 +4871,142 @@ arbitro = "tests/app_core/test_t544_produccion_sin_efimeros.py; tests/app_core; 
 "tests/app_core/test_inferencia_obligatoria_en_produccion.py" = "Solo añadir WEB_IP_HMAC_SECRET y DIARIO_SUPRESIONES_URI (gs://) al entorno de los casos de éxito."
 ```
 Entregables: en producción, sin secreto de IP de la web pública o sin diario de supresiones en Cloud Storage, el arranque se niega con un mensaje fijo.
+
+### T-545 — Panel operativo: límite de frecuencia de /sesion/codigo y purga de códigos vencidos
+`¤panel-operativo`
+```toml
+id = "T-545"
+ola = 45
+fase = 9
+estado = "pendiente"
+sala = "panel_operativo"
+rol = "¤¤backend-developer"
+requisitos = ["RF-PAN-01"]
+depende_de = ["T-533"]
+bloqueada_por = []
+propiedad = [
+  "features/panel_operativo/sesiones_internal.py",
+  "features/panel_operativo/persistencia_internal.py",
+  "features/panel_operativo/bff_internal.py",
+  "features/panel_operativo/config_panel_operativo.yaml",
+  "tests/panel_operativo/test_t545_limite_codigo.py",
+]
+crea = ["tests/panel_operativo/test_t545_limite_codigo.py"]
+consume = []
+arbitro = "tests/panel_operativo/test_t545_limite_codigo.py; tests/panel_operativo; tests/e2e; humo Playwright; arnés Exit Code 0"
+[limites]
+"features/panel_operativo/sesiones_internal.py" = "Solo los límites, el registro y la purga en solicitar_codigo, y el parámetro reloj de GestorSesiones."
+"features/panel_operativo/persistencia_internal.py" = "Solo la tabla solicitudes_codigo, sus consultas y la purga de codigos_acceso vencidos."
+"features/panel_operativo/bff_internal.py" = "Solo POST /sesion/codigo: la IP del cliente y la respuesta 429."
+"features/panel_operativo/config_panel_operativo.yaml" = "Solo acceso.limites y acceso.proxies_confiables."
+```
+Entregables: como mucho 3 códigos por correo y 10 por IP cada 15 minutos, igual para todos los correos; solo claves HMAC en la tabla; purga de códigos vencidos. Prioridad alta, antes del tráfico real.
+
+### T-546 — ARM: el nombre del vendedor en sus plantillas
+`¤arm-jarvis`
+```toml
+id = "T-546"
+ola = 45
+fase = 9
+estado = "pendiente"
+sala = "arm_jarvis"
+rol = "¤¤backend-developer"
+requisitos = ["RF-ARM-06"]
+depende_de = ["T-543"]
+bloqueada_por = []
+propiedad = [
+  "features/arm_jarvis/notificador_internal.py",
+  "features/arm_jarvis/dobles_internal.py",
+  "tests/arm_jarvis/test_t546_nombre_en_plantillas.py",
+]
+crea = ["tests/arm_jarvis/test_t546_nombre_en_plantillas.py"]
+consume = []
+arbitro = "tests/arm_jarvis/test_t546_nombre_en_plantillas.py; tests/arm_jarvis; arnés Exit Code 0"
+[limites]
+"features/arm_jarvis/notificador_internal.py" = "Solo los parámetros de enviar_plantilla y el nombre en enviar."
+"features/arm_jarvis/dobles_internal.py" = "Solo el argumento nombre de DobleCanalWhatsApp.enviar."
+```
+Entregables: las plantillas del ARM llevan el nombre del vendedor como primera variable y enviar lo recibe por palabra clave. Prioridad media.
+
+---
+
+## Ola 46 — El ARM sin relleno en las plantillas
+
+### T-547 — Pasillo central: el adaptador del ARM usa el nombre y deja de rellenar con «Vendedor»
+`¤pasillo-central`
+```toml
+id = "T-547"
+ola = 46
+fase = 9
+estado = "pendiente"
+sala = "pasillo_central"
+rol = "¤¤backend-developer"
+requisitos = ["RF-ARM-06", "RF-GW-03"]
+depende_de = ["T-546", "T-442", "T-427"]
+bloqueada_por = []
+propiedad = [
+  "app_core/contenedor.py",
+  "tests/app_core/test_t547_plantillas_con_nombre.py",
+]
+crea = ["tests/app_core/test_t547_plantillas_con_nombre.py"]
+consume = ["canal_whatsapp_service"]
+arbitro = "tests/app_core/test_t547_plantillas_con_nombre.py; tests/app_core; tests/integracion; arnés Exit Code 0"
+[limites]
+"app_core/contenedor.py" = "Solo _AdaptadorCanalParaArm: el nombre en la conversión de enviar y el relleno de enviar_plantilla."
+```
+Entregables: el adaptador pone el nombre del vendedor como primera variable y ya no rellena con «Vendedor». Retira el límite declarado de T-442. Prioridad media.
+
+### T-548 — Web pública: la IP del cliente desde la derecha de X-Forwarded-For
+`¤web-huespedes`
+```toml
+id = "T-548"
+ola = 46
+fase = 9
+estado = "pendiente"
+sala = "web_huespedes"
+rol = "¤¤backend-developer"
+requisitos = ["RF-WEB-05"]
+depende_de = ["T-538"]
+bloqueada_por = []
+propiedad = [
+  "features/web_huespedes/rutas.py",
+  "features/web_huespedes/web_huespedes_service.py",
+  "features/web_huespedes/config_web_huespedes.yaml",
+  "tests/web_huespedes/test_t548_ip_cliente.py",
+]
+crea = ["tests/web_huespedes/test_t548_ip_cliente.py"]
+consume = []
+arbitro = "tests/web_huespedes/test_t548_ip_cliente.py; tests/web_huespedes; tests/e2e; arnés Exit Code 0"
+[limites]
+"features/web_huespedes/rutas.py" = "Solo _extraer_ip_cliente y su llamada."
+"features/web_huespedes/web_huespedes_service.py" = "Solo la lectura de limites.proxies_confiables en el constructor y proxies_confiables."
+"features/web_huespedes/config_web_huespedes.yaml" = "Solo limites.proxies_confiables."
+```
+Entregables: el límite por IP de la web pública no se esquiva cambiando la primera entrada de X-Forwarded-For. Prioridad alta, antes de abrir la web pública.
+
+### T-549 — Infraestructura: CI publica el certificado .test_verdict.json y falla si no existe
+`¤infra-hibrida`
+```toml
+id = "T-549"
+ola = 46
+fase = 9
+estado = "pendiente"
+sala = "infraestructura"
+rol = "¤¤devops-engineer"
+requisitos = ["RNF-12", "RF-OBS-04"]
+depende_de = []
+bloqueada_por = []
+propiedad = [
+  ".github/workflows/ci.yml",
+  "tests/test_t549_ci_certificado.py",
+]
+crea = ["tests/test_t549_ci_certificado.py"]
+consume = []
+arbitro = "tests/test_t549_ci_certificado.py; arnés Exit Code 0"
+[limites]
+".github/workflows/ci.yml" = "Solo el paso Publicar certificado y un paso nuevo inmediatamente antes que comprueba el certificado."
+```
+Entregables: el artefacto test_verdict de CI contiene .test_verdict.json y CI falla si el certificado falta o no trae veredicto. Prioridad media.
 
 ---
 
