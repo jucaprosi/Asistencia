@@ -97,7 +97,8 @@ test.describe("P-01 Acceso al panel", () => {
     expect(rutasLlamadas(llamadas).length).toBe(antes);
   });
 
-  test("si el servidor rechaza el correo, lo dice con su mensaje y se queda en el correo", async ({ page }) => {
+  test("si el servidor rechaza un correo mal escrito, lo dice con su mensaje y se queda en el correo", async ({ page }) => {
+    // T-533 R8: el servidor ya no distingue un correo sin cuenta; solo rechaza el mal formado.
     await simularBff(page, {
       sesion: null,
       rutas: {
@@ -110,7 +111,7 @@ test.describe("P-01 Acceso al panel", () => {
 
     await abrirPanelLimpio(page);
     const paso1 = formularioCorreo(page);
-    await paso1.correo.fill("alguien@glamping.ec");
+    await paso1.correo.fill("alguien@glamping");
     await paso1.enviar.click();
 
     await expect(page.getByText("Debe proporcionar un correo electrónico.")).toBeVisible();
