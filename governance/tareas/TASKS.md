@@ -2347,7 +2347,7 @@ arbitro = "tests/app_core/test_lazo_audio.py; tests/app_core; tests/canal_whatsa
 
 [limites]
 "app_core/lazo_huesped.py" = "Solo el camino del audio (R1 a R7, R12 y R13) y el parámetro audio_activo."
-"app_core/contenedor.py" = "Solo la línea que construye LazoHuesped, para pasarle audio_activo, la construcción de CanalWhatsappService, para pasarle cliente_http=crear_cliente_meta(...), y enviar y enviar_plantilla de _AdaptadorCanalParaArm (R15)."
+"app_core/contenedor.py" = "Solo la línea que construye LazoHuesped, para pasarle audio_activo, la construcción de CanalWhatsappService, para pasarle cliente_http=crear_cliente_meta(...), y enviar de _AdaptadorCanalParaArm (R15)."
 ".env.example" = "Solo la línea AUDIO_TRANSCRIPCION."
 "infra/gcp/cloudrun.yaml" = "Solo la variable AUDIO_TRANSCRIPCION en env, sin secretKeyRef."
 "docs/modulos/app_core.md" = "Solo la sección del audio en el lazo del huésped."
