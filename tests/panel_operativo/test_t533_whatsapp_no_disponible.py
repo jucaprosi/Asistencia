@@ -48,6 +48,7 @@ TEXTO_SIN_TELEFONO = (
 )
 TEXTO_PASO_CODIGO = "Si tu correo está registrado, te enviamos un código de 6 dígitos por WhatsApp. Ingrésalo aquí."
 TEXTO_PASO_AYUDA = "¿No te llegó? Revisa el correo que escribiste o pide ayuda a quien administra el panel."
+TEXTO_CORREO_INVALIDO = "Revisa el correo: no parece una dirección válida."
 
 CON_CUENTA = "gestor_a@glamping.ec"
 SIN_CUENTA = "nadie.t533@glamping.ec"
@@ -259,20 +260,34 @@ def test_r8_pedir_codigo_igual() -> None:
 
 
 def test_r8_correo_sin_arroba() -> None:
-    """R8: el único rechazo propio es el correo mal formado (sin @), y se dice sin consultar a nadie.
+    """R8b (A16): un correo mal formado se rechaza antes de todo, con el texto de UXUI y sin consultar a nadie.
 
     La interfaz no puede enviarlo (el campo es type="email"); esta defensa del servidor solo se prueba aquí.
     """
     servicio, seguridad, canal = _servicio(_Canal())
     cliente = TestClient(crear_app_panel(servicio), raise_server_exceptions=False)
-    respuesta = cliente.post("/panel/api/sesion/codigo", json={"correo": "gestor_a.glamping.ec"})
+    respuesta = cliente.post("/panel/api/sesion/codigo", json={"correo": "juan.example.com"})
     assert respuesta.status_code == 400, (respuesta.status_code, respuesta.text)
     assert "no-store" in respuesta.headers.get("cache-control", "")
-    mensaje = respuesta.json().get("mensaje_usuario")
-    assert isinstance(mensaje, str) and mensaje.strip(), respuesta.text
-    assert "gestor_a" not in mensaje, "el rechazo repite el correo"
+    assert respuesta.json() == {"mensaje_usuario": TEXTO_CORREO_INVALIDO}, respuesta.text
+    assert "juan" not in respuesta.text, "el rechazo repite el correo"
     assert seguridad.busquedas == [], "se consultó la cuenta de un correo mal formado"
-    assert canal.plantillas_enviadas == []
+    assert canal.plantillas_enviadas == [] and canal.intentos_plantilla == 0
+
+    # En la compuerta, antes de R1: con WhatsApp caído un correo mal formado sigue siendo correo_invalido.
+    for correo in ("juan.example.com", "juan@@example.com", "@example.com", "juan@example", "juan@exa mple.com"):
+        servicio, seguridad, canal = _servicio(_Canal(disponible=False))
+        _, exc = _capturar(lambda: servicio.solicitar_codigo(correo))
+        assert _error(exc) == ("correo_invalido", TEXTO_CORREO_INVALIDO), f"{correo!r}: {exc!r}"
+        assert seguridad.busquedas == [], f"{correo!r}: se consultó la cuenta"
+        assert canal.intentos_plantilla == 0, f"{correo!r}: se intentó enviar"
+        for evento in seguridad.audit_log:
+            assert correo.strip().lower() not in repr(evento).lower(), f"{correo!r}: la auditoría lleva el correo"
+    # Un correo bien formado sigue su camino (R1 con WhatsApp caído).
+    servicio, _, _ = _servicio(_Canal(disponible=False))
+    _, exc = _capturar(lambda: servicio.solicitar_codigo("juan@example.com"))
+    assert _error(exc)[0] == "whatsapp_no_disponible", repr(exc)
+
 
 def test_r9_mismo_mensaje_mismo_limite() -> None:
     _comprobar_verificacion_igual(NO_VALIDAS)
