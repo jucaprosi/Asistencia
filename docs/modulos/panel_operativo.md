@@ -5,7 +5,7 @@
 | :--- | :--- |
 | Sala | `features/panel_operativo/` |
 | Compuerta | `panel_operativo_service.py` → `PanelOperativoService` |
-| Privados | `bff_internal.py` (rutas HTTP `/panel/api/*`), `componentes_internal.py`, `sesiones_internal.py`, `persistencia_internal.py`, `ui/` (código TypeScript/JavaScript, `p12_terminal_movil.ts`, `p13_inbox_huespedes.ts`), `estaticos/` (build servido, `sw.js`, `manifest.webmanifest`, iconos), `tipos.py` |
+| Privados | `bff_internal.py` (rutas HTTP `/panel/api/*`), `componentes_internal.py`, `sesiones_internal.py`, `persistencia_internal.py`, `version_cache_internal.py` (versión de la caché del Service Worker, T-524), `ui/` (código TypeScript/JavaScript, `p12_terminal_movil.ts`, `p13_inbox_huespedes.ts`), `estaticos/` (build servido, `sw.js`, `manifest.webmanifest`, iconos), `tipos.py` |
 | Config | `config_panel_operativo.yaml` |
 | Rol | `¤¤frontend-developer` |
 | Requisitos | RF-PAN-01..14 ([`../PRD.md` §5.11](../PRD.md#511-panel-operativo--sala-panel_operativo)) · RF-ANF-01, RF-ANF-02, RF-PMS-08 · US-09, US-10, US-13, US-16 · INV_PANEL_POR_ROL, INV_PANEL_SIN_LOGICA, INV_ACCION_IDEMPOTENTE, INV_INTERFAZ_PURIFICADA, INV_AISLAMIENTO_ANFITRION, INV_AVISO_SIN_PII, INV_MOVIL_SIN_ESCRITURA_SIN_RED, INV_MOVIL_SIN_PII_EN_DISCO |
@@ -227,7 +227,7 @@ class PanelOperativoService:
 | `POST /panel/api/admin/anfitriones/estados_cuenta/{id}/pago` | P-11 | Registra pago de anfitrión por fuera de la plataforma guardando actor y fecha (solo admin). |
 | `POST /panel/api/admin/anfitriones/pausar_vencidos` | P-11 | Pasa a pausado los hospedajes de anfitriones con cobros vencidos por más de 15 días (solo admin). |
 | `GET /panel/manifest.webmanifest` | P-12 | Manifiesto PWA para instalación en Android e iPhone con pantalla completa e iconos. |
-| `GET /panel/sw.js` | P-12 | Service Worker con ciclo de vida inmediato y caché restringida al shell estático. |
+| `GET /panel/sw.js` | P-12 | Service Worker con ciclo de vida inmediato y caché restringida al shell estático. Lo registra `crear_router_bff`; `CACHE_NAME` lleva los 16 primeros hexadecimales del SHA-256 de los archivos de `SHELL_ASSETS`, calculados en cada petición; si no puede calcularse responde 500 (T-524). |
 | `GET /panel/api/dispositivos/vapid-public-key` | P-12 | Entrega de clave pública VAPID leída de entorno para suscripción Web Push. |
 | `POST /panel/api/dispositivos/suscribir` | P-12 | Registra suscripción del dispositivo móvil tras toque explícito del usuario. |
 | `DELETE /panel/api/dispositivos` | P-12 | Revocación manual de dispositivo Web Push. |

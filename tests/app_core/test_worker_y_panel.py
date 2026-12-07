@@ -16,6 +16,7 @@ import ast
 import hashlib
 import hmac
 import json
+import re
 from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
 from types import SimpleNamespace
@@ -370,3 +371,17 @@ def test_ejecutar_tareas_programadas_en_worker() -> None:
     assert "reintentos_cola_crm" in resultados
     assert isinstance(resultados["checkin_del_dia"], int)
     assert isinstance(resultados["reintentos_cola_crm"], int)
+
+
+# ¤pasillo-central
+def test_montaje_sw_con_version() -> None:
+    """T-524 (A6): con el montaje real, /panel/sw.js trae la versión derivada del contenido."""
+    contenedor = construir(entorno=ENTORNO_PRUEBA)
+    app = FastAPI()
+    montar_panel_y_crm(app, contenedor)
+    respuesta = TestClient(app).get("/panel/sw.js")
+    assert respuesta.status_code == 200
+    assert "__VERSION__" not in respuesta.text
+    assert re.search(r"const\s+CACHE_NAME\s*=\s*'panel-shell-[0-9a-f]{16}';", respuesta.text), (
+        "el montaje de producción no sirve la versión derivada"
+    )
