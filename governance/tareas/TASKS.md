@@ -2409,7 +2409,7 @@ arbitro = "tests/canal_whatsapp/test_t440_falla_cerrada.py; arnés Exit Code 0"
 "features/canal_whatsapp/medios_internal.py" = "Solo la rama sin cliente y el log MEDIO_DESCARGADO de descargar_medio."
 "docs/modulos/canal_whatsapp.md" = "Solo la sección nueva de esta ficha."
 "tests/integracion/test_fase4.py" = "Solo inyectar el cliente de Meta simulado."
-"tests/integracion/test_fase7.py" = "Solo inyectar el cliente de Meta simulado."
+"tests/integracion/test_fase7.py" = "Solo inyectar el cliente de Meta simulado en la fixture contenedor_fase7 y en los tres casos citados en la spec, sin cambiar sus afirmaciones."
 "tests/integracion/test_terminal_movil_despliegue.py" = "Solo inyectar el cliente de Meta simulado."
 ```
 Entregables: nada marcado `sent` sin envío; registros sin identificadores en claro, tampoco en logs propios del cliente (A13); solo se reintenta lo que Meta no llegó a recibir (R7 y R8, enmienda del 2026-12-06).
