@@ -533,3 +533,165 @@ def test_r9_sin_identificacion() -> None:
     assert clase.__dataclass_params__.frozen is True  # type: ignore[attr-defined]
     assert _config_audio() == AUDIO_ESPERADO
     assert _config_audio()["instruccion"] == INSTRUCCION
+
+
+# ¤inferencia
+class ErrorConAudio(Exception):
+    """Falla del proveedor que repite la petición en su mensaje y en un atributo, como hacen algunos SDK."""
+
+    def __init__(self, code: int, audio: bytes) -> None:
+        super().__init__(f"error {code}: {audio!r}")
+        self.code = code
+        self.request_content = audio
+
+
+# ¤inferencia
+class RespuestaQueLanza:
+    """Respuesta cuyo ``candidates`` lanza una excepción no tipada que menciona el audio."""
+
+    def __init__(self, audio: bytes) -> None:
+        self.usage_metadata = SimpleNamespace(prompt_token_count=10, candidates_token_count=5, thoughts_token_count=0)
+        self._audio = audio
+
+    @property
+    def candidates(self) -> Any:
+        raise ValueError(f"no se pudo leer {self._audio!r}")
+
+
+# ¤inferencia
+def _es_de_esta_prueba(marco: Any) -> bool:
+    return Path(marco.f_code.co_filename).resolve() == Path(__file__).resolve()
+
+
+# ¤inferencia
+def _fugas_de_excepcion(exc: BaseException, audio: bytes, cliente: Any) -> list[str]:
+    """Rutas donde la excepción llega al audio: args, atributos, cadena y locales de cada marco (sin ``_cliente``)."""
+    hallazgos: list[str] = []
+    vistos: set[int] = {id(cliente)}
+    revisadas: set[int] = set()
+    pendientes: list[tuple[BaseException | None, str]] = [(exc, "exc")]
+    while pendientes:
+        actual, ruta = pendientes.pop()
+        if actual is None or id(actual) in revisadas:
+            continue
+        revisadas.add(id(actual))
+        if _contiene(str(actual), audio):
+            hallazgos.append(f"{ruta}.str")
+        _recorrer(list(actual.args), audio, f"{ruta}.args", vistos, hallazgos)
+        _recorrer(dict(vars(actual)), audio, f"{ruta}.vars", vistos, hallazgos)
+        enlace = actual.__traceback__
+        while enlace is not None:
+            marco = enlace.tb_frame
+            # El marco de la propia prueba y los del doble (el ``_cliente``) tienen el audio por diseño.
+            if not _es_de_esta_prueba(marco):
+                _recorrer(dict(marco.f_locals), audio, f"{ruta}@{marco.f_code.co_name}", vistos, hallazgos)
+            enlace = enlace.tb_next
+        pendientes.append((actual.__cause__, f"{ruta}.__cause__"))
+        pendientes.append((actual.__context__, f"{ruta}.__context__"))
+    return hallazgos
+
+
+# ¤inferencia
+def test_r10_la_excepcion_no_lleva_el_audio(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(modulo.random, "uniform", lambda minimo, maximo: 1.0)
+    audio = _audio(1000)
+    casos: list[tuple[str, Callable[[], tuple[Any, ...]], str, type, str]] = [
+        ("proveedor", lambda: (ErrorConAudio(503, audio), ErrorConAudio(503, audio)), "audio/ogg",
+         InferenciaNoDisponible, "proveedor_no_disponible:ErrorConAudio"),
+        ("entrada_invalida", lambda: (), "video/mp4", InferenciaNoDisponible, "audio_formato_no_permitido"),
+        ("respuesta_no_utilizable", lambda: (_respuesta("x", final="SAFETY"),), "audio/ogg",
+         RespuestaNoUtilizable, "safety"),
+        ("no_tipada", lambda: (RespuestaQueLanza(audio),), "audio/ogg",
+         InferenciaNoDisponible, "error_interno:ValueError"),
+    ]
+    for nombre, pasos, mime, clase, motivo in casos:
+        servicio, guion, _ = _servicio(*pasos())
+        transcribir = _transcribir_de(servicio)
+        obtenida: BaseException | None = None
+        try:
+            transcribir(audio, mime, 10.0)
+        except Exception as exc:  # noqa: BLE001 - la prueba mira cualquier excepción que salga
+            obtenida = exc
+        assert obtenida is not None, f"{nombre}: no lanzó"
+        assert type(obtenida) is clase, f"{nombre}: {type(obtenida).__name__}"
+        assert str(obtenida) == motivo, nombre
+        if nombre == "proveedor":
+            assert len(guion.llamadas) == 2, "dos fallas seguidas"
+        fugas = _fugas_de_excepcion(obtenida, audio, guion)
+        assert fugas == [], f"{nombre}: la excepción llega al audio en {fugas}"
+        assert obtenida.__cause__ is None and obtenida.__context__ is None, f"{nombre}: la cadena sigue viva"
+
+
+# ¤inferencia
+def _config_sin_audio_valido(cambio: Callable[[dict[str, Any]], None]) -> dict[str, Any]:
+    config = cargar_config()
+    config["audio"] = dict(config["audio"])
+    cambio(config)
+    return config
+
+
+# ¤inferencia
+def test_r1_configuracion_de_audio_invalida() -> None:
+    cambios: dict[str, Callable[[dict[str, Any]], None]] = {
+        "sin audio": lambda c: c.pop("audio"),
+        "audio como lista": lambda c: c.__setitem__("audio", list(AUDIO_ESPERADO.items())),
+    }
+    for clave in ("mimes_permitidos", "max_bytes", "bytes_por_token_estimado", "instruccion"):
+        cambios[f"sin {clave}"] = lambda c, clave=clave: c["audio"].pop(clave)
+    for clave, valor in (
+        ("mimes_permitidos", []),
+        ("mimes_permitidos", "audio/ogg"),
+        ("max_bytes", "2097152"),
+        ("max_bytes", 0),
+        ("bytes_por_token_estimado", 0),
+        ("instruccion", ""),
+    ):
+        cambios[f"{clave}={valor!r}"] = lambda c, clave=clave, valor=valor: c["audio"].__setitem__(clave, valor)
+
+    for nombre, cambio in cambios.items():
+        cuota = Cuota()
+        guion = Guion()
+        servicio = InferenciaService(ENTORNO, cuota=cuota, config=_config_sin_audio_valido(cambio))
+        servicio.inyectar_cliente_de_prueba(guion)
+        transcribir = _transcribir_de(servicio)
+        obtenida: BaseException | None = None
+        try:
+            transcribir(_audio(), "audio/ogg", 10.0)
+        except Exception as exc:  # noqa: BLE001 - un KeyError también es falla de la prueba
+            obtenida = exc
+        assert type(obtenida) is InferenciaNoDisponible, f"{nombre}: {type(obtenida).__name__}"
+        assert str(obtenida) == "configuracion_invalida", f"{nombre}: {obtenida}"
+        assert cuota.reservas == [], f"{nombre}: reservó cuota"
+        assert guion.llamadas == [], f"{nombre}: llamó al proveedor"
+
+
+# ¤inferencia
+def test_r2_orden_de_las_comprobaciones() -> None:
+    sin_max_bytes = _config_sin_audio_valido(lambda c: c["audio"].pop("max_bytes"))
+    casos: list[tuple[str, dict[str, Any], bytes, str, float, str, type, str]] = [
+        ("falla cerrada antes que MIME", {"entorno": {}}, _audio(), "video/mp4", 10.0, "economico",
+         InferenciaNoDisponible, "proyecto_no_configurado"),
+        ("perfil antes que plazo", {}, _audio(), "audio/ogg", 0.0, "otro", InferenciaNoDisponible,
+         "perfil_no_permitido"),
+        ("plazo antes que MIME", {}, _audio(), "video/mp4", 0.0, "economico", TiempoAgotado, "plazo_agotado"),
+        ("configuracion antes que MIME", {"config": sin_max_bytes}, _audio(), "video/mp4", 10.0, "economico",
+         InferenciaNoDisponible, "configuracion_invalida"),
+        ("MIME antes que tamano", {}, b"", "video/mp4", 10.0, "economico", InferenciaNoDisponible,
+         "audio_formato_no_permitido"),
+        ("tamano antes que cuota", {"cuota": Cuota(permitir=False)}, b"", "audio/ogg", 10.0, "economico",
+         InferenciaNoDisponible, "audio_tamano_invalido"),
+    ]
+    for nombre, opciones, audio, mime, plazo, perfil, clase, motivo in casos:
+        cuota = opciones.get("cuota") or Cuota()
+        guion = Guion()
+        servicio = InferenciaService(opciones.get("entorno", ENTORNO), cuota=cuota, config=opciones.get("config"))
+        servicio.inyectar_cliente_de_prueba(guion)
+        transcribir = _transcribir_de(servicio)
+        obtenida: BaseException | None = None
+        try:
+            transcribir(audio, mime, plazo, perfil=perfil)
+        except Exception as exc:  # noqa: BLE001 - cualquier otra salida es falla de la prueba
+            obtenida = exc
+        assert type(obtenida) is clase, f"{nombre}: {type(obtenida).__name__}"
+        assert str(obtenida) == motivo, f"{nombre}: {obtenida}"
+        assert cuota.reservas == [] and guion.llamadas == [], nombre
