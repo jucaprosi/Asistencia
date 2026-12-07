@@ -48,7 +48,7 @@ Archivo generado por `scripts/generar_trazabilidad.py`. No se edita a mano.
 | RF-ARM-05 | T-502 | plataforma.feature: Tickets bajo concurrencia<br>ventas.feature: Venta completa |
 | RF-ARM-06 | T-502, T-510 | ventas.feature: Rechazar una venta |
 | RF-ARM-07 | T-502, T-434 | comisiones.feature: Consulta propia<br>comisiones.feature: Consulta ajena |
-| RF-ARM-08 | T-602, T-438, T-450 | comisiones.feature: Tablero que cuadra |
+| RF-ARM-08 | T-602, T-438, T-450, T-526 | comisiones.feature: Tablero que cuadra |
 | RF-ARM-09 | T-502, T-434 | administracion.feature: Pregunta al asistente<br>administracion.feature: Cambio de configuración acotado<br>administracion.feature: Cambio reservado |
 | RF-ARM-10 | T-502 | ventas.feature: Varias ventas en un mensaje<br>ventas.feature: Posible duplicado<br>ventas.feature: La reentrega no duplica la venta |
 | RF-COM-01 | T-501 | comisiones.feature: Escalón por volumen reproducible<br>comisiones.feature: El orden de validación no cambia el total<br>comisiones.feature: Modo graduado<br>comisiones.feature: Modo volumen<br>ventas.feature: Sin regla vigente |
@@ -59,7 +59,7 @@ Archivo generado por `scripts/generar_trazabilidad.py`. No se edita a mano.
 | RF-SEC-02 | T-102, T-453 | seguridad.feature: Pasar a huésped activo<br>seguridad.feature: El modelo pide una herramienta prohibida |
 | RF-SEC-03 | T-102, T-433 | seguridad.feature: Límite por remitente |
 | RF-SEC-04 | T-102, T-401 | seguridad.feature: Intento de inyección |
-| RF-SEC-05 | T-102, T-462, T-467, T-408, T-416, T-407, T-413, T-415, T-507, T-419, T-422, T-423, T-428, T-450, T-431, T-451, T-429, T-463, T-466, T-493, T-513, T-496, T-514, T-461, T-464 | privacidad.feature: Nada de PII hacia el modelo |
+| RF-SEC-05 | T-102, T-462, T-467, T-408, T-416, T-407, T-413, T-415, T-507, T-419, T-422, T-423, T-428, T-450, T-431, T-451, T-429, T-527, T-463, T-529, T-466, T-493, T-513, T-496, T-514, T-461, T-464 | privacidad.feature: Nada de PII hacia el modelo |
 | RF-SEC-06 | T-102, T-523 | plataforma.feature: Audit log inalterable |
 | RF-SEC-07 | T-304 | plataforma.feature: Aislamiento por propiedad en la base |
 | RF-SEC-08 | T-304, T-423 | checkin.feature: Un código de reserva ajeno no abre las instrucciones<br>checkin.feature: Los secretos operativos no pasan por el modelo |
@@ -72,7 +72,7 @@ Archivo generado por `scripts/generar_trazabilidad.py`. No se edita a mano.
 | RF-OBS-01 | T-103 | plataforma.feature: Logs sin datos personales |
 | RF-OBS-02 | T-103, T-414, T-459 | plataforma.feature: Traza por mensaje |
 | RF-OBS-03 | T-402, T-416, T-413 | plataforma.feature: Evaluación bajo umbral |
-| RF-OBS-04 | T-402, T-447, T-455, T-452, T-443 | plataforma.feature: Alertas |
+| RF-OBS-04 | T-402, T-447, T-455, T-452, T-443, T-528 | plataforma.feature: Alertas |
 | RF-MCP-01 | T-203 | reservas.feature: Consulta con disponibilidad<br>reservas.feature: Consulta sin disponibilidad |
 | RF-MCP-02 | T-203 | reservas.feature: Consulta con disponibilidad |
 | RF-MCP-03 | T-203 | reservas.feature: Reserva preliminar<br>reservas.feature: Reintento idempotente |
@@ -85,7 +85,7 @@ Archivo generado por `scripts/generar_trazabilidad.py`. No se edita a mano.
 | RF-PAN-01 | T-303, T-901, T-439, T-448 | seguridad.feature: Acceso al panel<br>seguridad.feature: Correo no registrado<br>seguridad.feature: Demasiados intentos |
 | RF-PAN-02 | T-505 | ventas.feature: Validar una venta<br>ventas.feature: Conflicto entre dos usuarios |
 | RF-PAN-03 | T-505 | plataforma.feature: Detalle de venta<br>plataforma.feature: Desglose de comisión |
-| RF-PAN-04 | T-604, T-437, T-438, T-451 | comisiones.feature: Tablero que cuadra<br>plataforma.feature: Estado de cuenta por vendedor |
+| RF-PAN-04 | T-604, T-437, T-438, T-451, T-526 | comisiones.feature: Tablero que cuadra<br>plataforma.feature: Estado de cuenta por vendedor |
 | RF-PAN-05 | T-604, T-437, T-449 | comisiones.feature: Cierre de período |
 | RF-PAN-06 | T-505 | administracion.feature: Pregunta al asistente |
 | RF-PAN-07 | T-303, T-701 | incidencias_handoff.feature: Bandeja por zona<br>incidencias_handoff.feature: Devolver al asistente |
@@ -124,7 +124,7 @@ Archivo generado por `scripts/generar_trazabilidad.py`. No se edita a mano.
 | RNF-12 | T-110 | por árbitro de la tabla del PRD |
 | RNF-13 | T-402, T-411 | por árbitro de la tabla del PRD |
 | RNF-14 | T-110, T-210, T-610, T-441, T-487, T-488 | por árbitro de la tabla del PRD |
-| RNF-15 | T-610, T-446, T-492, T-500 | por árbitro de la tabla del PRD |
+| RNF-15 | T-610, T-446, T-492, T-500, T-530 | por árbitro de la tabla del PRD |
 | RNF-16 | T-403, T-412, T-414 | por árbitro de la tabla del PRD |
 | RNF-17 | T-401 | por árbitro de la tabla del PRD |
 | RNF-18 | T-102, T-412, T-430 | por árbitro de la tabla del PRD |
