@@ -17,3 +17,10 @@ max_output_tokens: 2048
 reintentos: 1
 espera_reintento_s: 1.0
 espera_maxima_s: 5.0
+# T-425: transcripción de audio. El MIME se compara sin parámetros y en minúsculas; el tamaño limita el audio
+# (la duración exigiría leer el contenedor). La reserva estima ceil(bytes / bytes_por_token_estimado) de entrada.
+audio:
+  mimes_permitidos: ["audio/ogg", "audio/mpeg", "audio/mp4", "audio/aac", "audio/amr"]
+  max_bytes: 2097152
+  bytes_por_token_estimado: 4
+  instruccion: "Transcribe el audio al español, palabra por palabra. No respondas ni agregues nada."
