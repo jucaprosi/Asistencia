@@ -263,6 +263,11 @@ class CanalWhatsappService:
         delta_horas = (ahora - ultimo).total_seconds() / 3600.0
         return delta_horas < self._ventana_horas
 
+    def envio_disponible(self) -> bool:
+        """T-440 R9: hay un cliente de Meta con ``enviar`` o ``post``; no llama a Meta ni registra nada."""
+        cliente = self._cliente_meta
+        return getattr(cliente, "enviar", None) is not None or getattr(cliente, "post", None) is not None
+
     def enviar(self, mensaje: MensajeSaliente) -> ResultadoEnvio:
         """RF-GW-02, RF-GW-03: Envía mensaje libre respetando la ventana de 24 horas."""
         en_ventana = self.en_ventana_24h(mensaje.destinatario)
