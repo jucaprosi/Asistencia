@@ -266,7 +266,9 @@ class EjecutorHerramientas:
         elif nombre == "cotizar":
             return self._ejecutar_cotizar(entrada)
         elif nombre == "crear_reserva_preliminar":
-            return self._ejecutar_crear_reserva_preliminar(entrada)
+            # T-472 R1-R3: el remitente sale del contexto del mensaje y solo si quien reserva es el huésped.
+            es_huesped = rol_str in ("huesped_potencial", "huesped_activo")
+            return self._ejecutar_crear_reserva_preliminar(entrada, remitente_token if es_huesped else None)
         elif nombre == "obtener_instrucciones_checkin":
             return self._ejecutar_obtener_instrucciones_checkin(entrada, remitente_token, rol_str, conversacion_id)
         elif nombre == "reportar_incidencia":
@@ -378,7 +380,9 @@ class EjecutorHerramientas:
         }
 
     # ¤herramientas-mcp
-    def _ejecutar_crear_reserva_preliminar(self, entrada: Mapping[str, Any]) -> dict[str, Any]:
+    def _ejecutar_crear_reserva_preliminar(
+        self, entrada: Mapping[str, Any], remitente_token: str | None = None
+    ) -> dict[str, Any]:
         propiedad_id = str(entrada["propiedad_id"])
         unidad_id = str(entrada["unidad_id"])
         desde = date.fromisoformat(str(entrada["desde"]))
@@ -395,6 +399,7 @@ class EjecutorHerramientas:
             huespedes=huespedes,
             huesped_token=nombre_token,
             clave_idempotencia=clave_idempotencia,
+            remitente_token=remitente_token,
         )
 
         expira_en = getattr(reserva, "expira_en", None)
