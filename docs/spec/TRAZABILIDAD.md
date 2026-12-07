@@ -17,7 +17,7 @@ Archivo generado por `scripts/generar_trazabilidad.py`. No se edita a mano.
 | RF-AG-02 | T-104 | plataforma.feature: Prompt por propiedad |
 | RF-AG-03 | T-301 | plataforma.feature: Herramientas expuestas por rol |
 | RF-AG-04 | T-104, T-408, T-407, T-415 | plataforma.feature: Tope de iteraciones |
-| RF-AG-05 | T-104, T-409, T-417, T-420, T-421, T-509, T-702, T-497, T-536 | incidencias_handoff.feature: Escalamiento antes de la fase 4<br>reservas.feature: El PMS no responde |
+| RF-AG-05 | T-104, T-409, T-417, T-420, T-421, T-509, T-702, T-497, T-536, T-561 | incidencias_handoff.feature: Escalamiento antes de la fase 4<br>reservas.feature: El PMS no responde |
 | RF-AG-06 | T-104 | plataforma.feature: Memoria tras un reinicio |
 | RF-AG-07 | T-403 | plataforma.feature: Caché semántico |
 | RF-AG-08 | T-301, T-443 | plataforma.feature: El planificador se reinicia |

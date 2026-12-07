@@ -100,7 +100,7 @@
 | **Ola 45** | `T-544` (pasillo) · `T-545` (`panel_operativo`) · `T-546` (`arm_jarvis`) | Bucket del diario, restauración en cuatro pasos y variables nuevas; producción sin sal ni diario efímeros; límite de /sesion/codigo; nombre del vendedor en las plantillas |
 | **Ola 46** | `T-547` (pasillo) · `T-548` (`web_huespedes`) · `T-549` (`infraestructura`) · `T-551` (`panel_operativo`) | El adaptador del ARM sin relleno «Vendedor»; IP del cliente de la web pública desde la derecha; certificado en el artefacto de CI; XSS almacenado del panel |
 | **Ola 47** | `T-526` (`panel_operativo`) · `T-536` (`agente`) · `T-559` (`web_huespedes`) | Textos del tablero de comisiones, sobre el panel ya escapado; contacto humano sin número inventado; N=0 probado en la web |
-| **Ola 48** | `T-539` (`panel_operativo`) · `T-542` (`infraestructura`) | «Con el equipo» en lugar de «Handoffs»; bucket del diario, restauración y variables nuevas |
+| **Ola 48** | `T-539` (`panel_operativo`) · `T-542` (`infraestructura`) · `T-561` (`agente`) | «Con el equipo» en lugar de «Handoffs»; bucket del diario, restauración y variables nuevas; el prompt sin marcadores sin resolver |
 | **Ola 49** | `T-550` (`panel_operativo`) | Errores del panel en la página, sin alert() |
 | **Ola 50** | `T-553` (`panel_operativo`) · `T-552` (pasillo) | Resolver incidencia sin 500 por el aviso; CSP del panel |
 | **Ola 51** | `T-554` (`panel_operativo`) | La notificación solo abre rutas del panel |
@@ -5161,6 +5161,33 @@ arbitro = "tests/test_t542_diario_supresiones_infra.py; tests/test_t492_rotacion
 ".env.example" = "Solo la línea CONTACTO_EMERGENCIA_DEPARTAMENTO_CENTRO=, sin valor (las demás las añaden T-556 y T-557)."
 ```
 Entregables: script del bucket con retención bloqueada (lo corre Antigravity por brief del CTO), procedimiento de restauración en cuatro pasos y las variables nuevas declaradas sin valor. ADR-0028 (Aceptado).
+
+### T-561 — Agente: el prompt nunca lleva un `${…}` sin resolver (un solo resolutor en la sala)
+`¤agente-enrutador`
+```toml
+id = "T-561"
+ola = 48
+fase = 9
+estado = "pendiente"
+sala = "agente"
+rol = "¤¤ai-engineer"
+requisitos = ["RF-AG-05"]
+depende_de = ["T-536"]
+bloqueada_por = []
+propiedad = [
+  "features/agente/entorno_internal.py",
+  "features/agente/prompts_internal.py",
+  "features/agente/bucle_herramientas_internal.py",
+  "tests/agente/test_t561_prompt_sin_marcador.py",
+]
+crea = ["features/agente/entorno_internal.py", "tests/agente/test_t561_prompt_sin_marcador.py"]
+consume = []
+arbitro = "tests/agente/test_t561_prompt_sin_marcador.py; tests/agente; arnés Exit Code 0"
+[limites]
+"features/agente/prompts_internal.py" = "Solo resolver los valores de la propiedad en armar_prompt (R2 y R3)."
+"features/agente/bucle_herramientas_internal.py" = "Solo sustituir el auxiliar privado de T-536 por la importación de resolver_marcador."
+```
+Entregables: un solo resolutor de `${VAR:-defecto}` en la sala; el prompt del agente nunca lleva un marcador sin resolver. Prioridad media.
 
 ---
 
