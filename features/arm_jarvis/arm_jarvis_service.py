@@ -26,7 +26,7 @@ from features.arm_jarvis.dobles_internal import (
     DobleSeguridad,
 )
 from features.arm_jarvis.estados_internal import GestorEstados
-from features.arm_jarvis.extractor_internal import ExtractorVentas
+from features.arm_jarvis.extractor_internal import ExtraccionNoDisponible, ExtractorVentas
 from features.arm_jarvis.notificador_internal import NotificadorVendedor
 from features.arm_jarvis.persistencia_internal import RepositorioArm
 from features.arm_jarvis.ticket_internal import GeneradorTickets
@@ -68,6 +68,11 @@ __all__ = [
 ]
 
 RUTA_CONFIG = Path(__file__).with_name("config_arm_jarvis.yaml")
+_SALUDO_NO_VENTA = (
+    "Hola, soy el asistente de ventas. Puedes registrar ventas indicando cliente, noches, producto, monto y fecha de llegada."
+)
+# T-507 R4/R5/R9: falla cerrada de la extracción con modelo; no explica la causa.
+_TEXTO_FALLA_EXTRACCION = "No pude procesar tu mensaje en este momento. Vuelve a enviarlo en unos minutos."
 
 
 # ¤arm-jarvis
@@ -91,6 +96,7 @@ class ArmJarvisService:
         observabilidad: Any = None,
         conexion: Any = None,
         reloj: Callable[[], date] | None = None,
+        inferencia: Any = None,
     ) -> None:
         self._reloj = _hoy_ecuador if reloj is None else reloj
         self._config = config or cargar_config()
@@ -101,7 +107,8 @@ class ArmJarvisService:
         self._observabilidad = observabilidad or DobleObservabilidad()
         self._repo = RepositorioArm(conexion=conexion)
         self._generador_tickets = GeneradorTickets(self._repo.conexion, lock=self._repo.lock)
-        self._extractor = ExtractorVentas(self._config)
+        self._inferencia = inferencia
+        self._extractor = ExtractorVentas(self._config, inferencia=inferencia, seguridad=self._seguridad)
         self._estados = GestorEstados(self._repo)
         self._notificador = NotificadorVendedor(self._canal, self._config)
         self._asistente_lider = AsistenteLider(self._repo, self._config, reloj=self._reloj)
@@ -216,14 +223,69 @@ class ArmJarvisService:
                 f"• Total ventas: {resumen.ventas}"
             )
 
-        # 3. RF-ARM-02: Extracción estructurada de ventas
+        # 3. RF-ARM-02: Extracción estructurada de ventas (T-507: con el modelo si la compuerta está disponible)
+        if self._usar_modelo():
+            return self._procesar_con_modelo(vendedor, texto, mensaje_id, conversacion_id)
+
         if not self._extractor.es_mensaje_venta(texto):
-            return "Hola, soy el asistente de ventas. Puedes registrar ventas indicando cliente, noches, producto, monto y fecha de llegada."
+            return _SALUDO_NO_VENTA
 
         ventas_extraidas = self._extractor.extraer_todas(texto, fecha_referencia=self._reloj())
         if not ventas_extraidas:
             return "No se pudo identificar una venta válida en el mensaje."
 
+        return self._registrar_extraidas(vendedor, ventas_extraidas, texto, mensaje_id)
+
+    # ¤arm-jarvis
+    def _usar_modelo(self) -> bool:
+        """T-507 R12/R13: sin compuerta, o con la compuerta no disponible por configuración, se usan las reglas."""
+        return self._inferencia is not None and bool(self._inferencia.estado().disponible)
+
+    # ¤arm-jarvis
+    def _procesar_con_modelo(self, vendedor: Any, texto: str, mensaje_id: str, conversacion_id: str) -> str:
+        """T-507 R2-R11, R16, R18: una llamada por mensaje; toda falla responde cerrado y sin venta."""
+        previas = self._ventas_del_mensaje(mensaje_id)
+        if previas:
+            return "\n\n".join(
+                f"Venta ya registrada previamente. Ticket: {venta.ticket} ({venta.estado.value})" for venta in previas
+            )
+        try:
+            resultado = self._extractor.extraer_con_modelo(texto, conversacion_id, fecha_referencia=self._reloj())
+        except ExtraccionNoDisponible as exc:
+            self._registrar_falla_extraccion(exc.motivo, mensaje_id)
+            return _TEXTO_FALLA_EXTRACCION
+        if not resultado.ventas:
+            return _SALUDO_NO_VENTA
+        return self._registrar_extraidas(vendedor, resultado.ventas, resultado.texto_tokenizado, mensaje_id)
+
+    # ¤arm-jarvis
+    def _ventas_del_mensaje(self, mensaje_id: str) -> list[Venta]:
+        """T-507 R11: las ventas que ya registró este mensaje, en orden de índice."""
+        previas: list[Venta] = []
+        while (venta := self._repo.buscar_por_mensaje_e_indice(mensaje_id, len(previas))) is not None:
+            previas.append(venta)
+        return previas
+
+    # ¤arm-jarvis
+    def _registrar_falla_extraccion(self, motivo: str, mensaje_id: str) -> None:
+        """T-507 R16: solo el código y el mensaje_id; si el registro lanza, la respuesta no cambia."""
+        log = getattr(self._observabilidad, "log", None)
+        if not callable(log):
+            return
+        try:
+            log("warning", "extraccion_no_disponible", motivo=motivo, mensaje_id=mensaje_id)
+        except Exception:
+            pass
+
+    # ¤arm-jarvis
+    def _registrar_extraidas(
+        self,
+        vendedor: Any,
+        ventas_extraidas: Sequence[VentaExtraida],
+        texto_guardado: str,
+        mensaje_id: str,
+    ) -> str:
+        """Pregunta por lo que falta, respeta la idempotencia por índice y registra cada venta con su ticket."""
         respuestas_tickets: list[str] = []
 
         for idx, extraida in enumerate(ventas_extraidas):
@@ -275,7 +337,7 @@ class ArmJarvisService:
                     ticket=ticket_asignado,
                     vendedor_id=vendedor.vendedor_id,
                     extraida=extraida,
-                    texto_original_token=texto,
+                    texto_original_token=texto_guardado,
                     estado=EstadoVenta.POR_VALIDAR,
                     creada=datetime.now(timezone.utc),
                     actualizada=datetime.now(timezone.utc),

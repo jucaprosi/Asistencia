@@ -7,6 +7,9 @@ ticket:
   reinicio: anual
 confianza_minima: 0.80
 campos_obligatorios: [monto, producto]
+extraccion:
+  perfil: principal   # ADR-0029, decisión A
+  plazo_s: 10.0
 notificaciones:
   al_validar: true
   al_rechazar: true

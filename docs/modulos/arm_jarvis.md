@@ -5,7 +5,7 @@
 | :--- | :--- |
 | Sala | `features/arm_jarvis/` |
 | Compuerta | `arm_jarvis_service.py` → `ArmJarvisService` |
-| Privados | `extractor_internal.py` (cliente de modelo propio: Google Gemini / Claude multimodal), `estados_internal.py`, `ticket_internal.py`, `notificador_internal.py`, `tablero_internal.py`, `asistente_lider_internal.py`, `tipos.py` |
+| Privados | `extractor_internal.py` (extractor de reglas y extracción con modelo a través de la compuerta `inferencia`, T-507), `estados_internal.py`, `ticket_internal.py`, `notificador_internal.py`, `tablero_internal.py`, `asistente_lider_internal.py`, `tipos.py` |
 | Config | `config_arm_jarvis.yaml` |
 | Rol | `¤¤backend-developer` |
 | Requisitos | RF-ARM-01..09 · RNF-03 · INV_ESTADOS_VENTA, INV_COMISION_PROPIA, INV_TICKET_UNICO, INV_VENTA_NO_SE_PIERDE |
@@ -37,6 +37,8 @@ class Tablero: periodo: str; ventas_por_mes: tuple[tuple[str, Decimal], ...]; ve
 
 ```python
 class ArmJarvisService:
+    def __init__(self, config=None, *, seguridad=None, comisiones=None, crm=None, canal=None,
+                 observabilidad=None, conexion=None, reloj=None, inferencia=None) -> None: ...   # inferencia=None: T-507
     def procesar(self, mensaje: MensajeLimpio) -> str: ...                                    # texto de respuesta al vendedor (ticket o pregunta)
     def extraer(self, texto: str) -> VentaExtraida: ...                                       # RF-ARM-02
     def validar(self, venta_id: str, actor: Identidad, correcciones: Mapping[str, Any] | None = None) -> Venta: ...   # RF-ARM-03/04
@@ -54,10 +56,22 @@ class ArmJarvisService:
 ```
 
 ## Configuración (`config_arm_jarvis.yaml`, valores por defecto; los cambios de Jarvis se guardan en `arm.configuracion`)
-`modelo_extractor: ${MODELO_PRINCIPAL}`, `clave_api: ${ANTHROPIC_API_KEY}`, `canal {modo: grupo|uno_a_uno}`, `ticket {prefijo: V, reinicio: anual}`, `confianza_minima: 0.80`, `campos_obligatorios: [monto, producto]`, `notificaciones {al_validar: true, al_rechazar: true, plantilla: comision_validada}`, `asistente_lider {cambios_permitidos: [notificaciones.al_validar, notificaciones.al_rechazar], requiere_confirmacion: true}`, `evals: evals/ventas.jsonl`.
+`canal {modo: grupo|uno_a_uno}`, `ticket {prefijo: V, reinicio: anual}`, `confianza_minima: 0.80`, `campos_obligatorios: [monto, producto]`, `extraccion {perfil: principal, plazo_s: 10.0}` (perfil de `inferencia` según el ADR-0029; los nombres de modelo y los precios viven solo en `config_inferencia.yaml`), `notificaciones {al_validar: true, al_rechazar: true, plantilla: comision_validada}`, `asistente_lider {cambios_permitidos: [notificaciones.al_validar, notificaciones.al_rechazar], requiere_confirmacion: true}`, `evals: evals/ventas.jsonl`.
+
+## Extracción con `inferencia` (T-507)
+- Con `inferencia=None`, o con `inferencia.estado().disponible` en `False` (ADR-0029, decisión B), `procesar` usa el extractor de reglas de siempre.
+- Con la compuerta disponible, `procesar` tokeniza el texto con `seguridad.tokenizar_estructura` y hace **una** llamada a `inferencia.generar`. La petición lleva el prompt del ARM, la herramienta `registrar_ventas` y el perfil y plazo de `config["extraccion"]`. Solo envía texto (Decisión 12 del ADR-0021).
+- La salida válida es exactamente una llamada a `registrar_ventas` con `ventas` como lista de objetos.
+  - El producto tiene que casar entero con el catálogo.
+  - El monto tiene que ser un número finito mayor que cero.
+  - Las noches o la fecha de llegada inválidas se descartan.
+  - La fecha de la venta sale del reloj.
+  - La venta guarda el texto tokenizado.
+- Si el mensaje ya tiene ventas registradas, se responde con sus tickets sin volver a llamar al modelo.
+- Toda falla con la compuerta disponible falla cerrada: no se crea venta y se responde «No pude procesar tu mensaje en este momento. Vuelve a enviarlo en unos minutos.». Esto cubre la inferencia no disponible, la salida inválida y la falta o falla de la tokenización. Además se registra `log("warning", "extraccion_no_disponible", motivo=..., mensaje_id=...)` sin datos del mensaje, y no se reintenta ni se cae a las reglas.
 
 ## Compuertas que consume
-`seguridad` (`autorizar`, `auditar`, `rehidratar`), `comisiones` (`calcular`, `fijar`, `resumen`), `crm_conector` (`publicar_venta`), `canal_whatsapp` (`enviar`, `enviar_plantilla`), `observabilidad`.
+`seguridad` (`autorizar`, `auditar`, `rehidratar`), `comisiones` (`calcular`, `fijar`, `resumen`), `crm_conector` (`publicar_venta`), `canal_whatsapp` (`enviar`, `enviar_plantilla`), `observabilidad` (`log`, `alertar`), `inferencia` (`estado`, `generar`; T-507).
 
 ## Errores
 `VendedorNoRegistrado`, `TransicionInvalida`, `CamposFaltantes` (se convierte en pregunta), `NoEsVenta`, `ComisionAjena`, `CambioNoPermitido`, `ConfirmacionRequerida`.

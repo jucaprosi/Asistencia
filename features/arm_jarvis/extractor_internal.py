@@ -6,14 +6,30 @@ from __future__ import annotations
 
 import json
 import re
+from dataclasses import dataclass
 from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
 from features.arm_jarvis.tipos import VentaExtraida
+from features.inferencia.inferencia_service import (
+    EsquemaHerramienta,
+    InferenciaNoDisponible,
+    MensajeNeutro,
+    PeticionInferencia,
+)
 
-__all__ = ["ExtractorVentas", "normalizar_monto", "extraer_fecha_llegada"]
+__all__ = [
+    "ESQUEMA_VENTAS",
+    "HERRAMIENTA_VENTAS",
+    "INSTRUCCION_SISTEMA",
+    "ExtraccionNoDisponible",
+    "ExtractorVentas",
+    "ResultadoExtraccion",
+    "extraer_fecha_llegada",
+    "normalizar_monto",
+]
 
 MESES_ES = {
     "enero": 1, "febrero": 2, "marzo": 3, "abril": 4, "mayo": 5, "junio": 6,
@@ -42,6 +58,125 @@ PATRONES_NO_VENTA = [
     r"^(?:cu[aá]l\s+es|d[oó]nde|tienen|a\s+qu[eé]\s+hora|qui[eé]n)\b",
     r"^(?:gracias|ok|listo|entendido|de\s+acuerdo)\b",
 ]
+
+
+# T-507 R10: prompt y esquema propios del ARM. Sin nombres de modelo: el perfil se lee de config["extraccion"].
+HERRAMIENTA_VENTAS = "registrar_ventas"
+
+ESQUEMA_VENTAS: Mapping[str, Any] = {
+    "type": "object",
+    "properties": {
+        "ventas": {
+            "type": "array",
+            "description": "Una entrada por cada venta que declara el mensaje; vacía si no declara ninguna.",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "producto": {"type": "string", "description": "Producto o unidad vendida, tal como la nombra el catálogo."},
+                    "monto": {"type": "number", "description": "Monto total de la venta en USD."},
+                    "noches": {"type": "integer", "description": "Número de noches."},
+                    "fecha_llegada": {"type": "string", "description": "Fecha de llegada en formato AAAA-MM-DD."},
+                    "cliente": {"type": "string", "description": "Cliente, tal como aparece en el mensaje."},
+                    "telefono_cliente": {"type": "string", "description": "Teléfono del cliente, tal como aparece en el mensaje."},
+                },
+            },
+        },
+    },
+    "required": ["ventas"],
+}
+
+INSTRUCCION_SISTEMA = (
+    "Eres el extractor de ventas de Glamping Imbabura. Recibes el mensaje de un vendedor y registras las ventas "
+    "que declara llamando una sola vez a la herramienta registrar_ventas, con una entrada por venta. "
+    "Productos del catálogo: Domo Lago, Domo Montaña, Tienda Safari, Glamping San Pablo, Suite Colonial 101, "
+    "Suite Balcón 202, Suites Centro Histórico y depa del centro. Escribe el producto con el nombre del catálogo. "
+    "Los montos pueden venir en cifras o en palabras: devuélvelos como número en USD. "
+    "Las fechas de llegada van en formato AAAA-MM-DD; si el mensaje no la da, omítela. "
+    "Copia el cliente y el teléfono tal como aparecen, incluidos los marcadores entre corchetes. "
+    "No inventes datos: omite cualquier campo que el mensaje no diga. "
+    "Si el mensaje no declara ninguna venta, llama a registrar_ventas con la lista vacía."
+)
+
+_PERFILES = ("principal", "economico")
+_PERFIL_DEFECTO = "principal"
+_PLAZO_DEFECTO_S = 10.0
+_FECHA_ISO = re.compile(r"\d{4}-\d{2}-\d{2}")
+
+
+# ¤arm-jarvis
+class ExtraccionNoDisponible(RuntimeError):
+    """T-507 R4b: falla cerrada de la extracción con modelo; ``motivo`` es un código sin datos del mensaje."""
+
+    def __init__(self, motivo: str) -> None:
+        super().__init__(motivo)
+        self.motivo = motivo
+
+
+# ¤arm-jarvis
+@dataclass(frozen=True)
+class ResultadoExtraccion:
+    ventas: tuple[VentaExtraida, ...]
+    texto_tokenizado: str
+
+
+# ¤arm-jarvis
+def _motivo_inferencia(exc: InferenciaNoDisponible) -> str:
+    """El código de la sala inferencia, sin el detalle técnico que va después de «:»."""
+    return str(exc).split(":", 1)[0].strip() or "proveedor_no_disponible"
+
+
+# ¤arm-jarvis
+def _producto_del_catalogo(valor: Any) -> tuple[str, str] | None:
+    """R6: el producto tiene que casar entero con un patrón del catálogo; devuelve (canónico, propiedad_id)."""
+    if not isinstance(valor, str):
+        return None
+    limpio = " ".join(valor.split())
+    if not limpio:
+        return None
+    for patron, canonico, propiedad_id in PATRONES_PRODUCTO:
+        if re.fullmatch(patron, limpio, re.IGNORECASE):
+            return canonico, propiedad_id
+    return None
+
+
+# ¤arm-jarvis
+def _monto_valido(valor: Any) -> Decimal | None:
+    """R7: número (o texto numérico) finito y mayor que cero, nunca booleano; con dos decimales."""
+    if isinstance(valor, bool) or not isinstance(valor, (int, float, Decimal, str)):
+        return None
+    try:
+        monto = Decimal(valor.strip() if isinstance(valor, str) else str(valor))
+    except (InvalidOperation, ValueError):
+        return None
+    if not monto.is_finite() or monto <= 0:
+        return None
+    return monto.quantize(Decimal("0.01"))
+
+
+# ¤arm-jarvis
+def _noches_validas(valor: Any) -> int | None:
+    if isinstance(valor, bool) or not isinstance(valor, int) or valor <= 0:
+        return None
+    return valor
+
+
+# ¤arm-jarvis
+def _fecha_valida(valor: Any) -> date | None:
+    if not isinstance(valor, str) or not _FECHA_ISO.fullmatch(valor.strip()):
+        return None
+    try:
+        return date.fromisoformat(valor.strip())
+    except ValueError:
+        return None
+
+
+# ¤arm-jarvis
+def _texto_opcional(valor: Any) -> str | None:
+    if not isinstance(valor, str):
+        return None
+    limpio = valor.strip()
+    return limpio or None
+
 
 
 # ¤arm-jarvis
@@ -142,8 +277,107 @@ def extraer_fecha_llegada(texto: str, fecha_referencia: date) -> date | None:
 class ExtractorVentas:
     """Extrae datos estructurados de ventas a partir de mensajes de vendedores."""
 
-    def __init__(self, config: Mapping[str, Any] | None = None) -> None:
+    def __init__(
+        self,
+        config: Mapping[str, Any] | None = None,
+        *,
+        inferencia: Any = None,
+        seguridad: Any = None,
+    ) -> None:
         self._config = config or {}
+        self._inferencia = inferencia
+        self._seguridad = seguridad
+
+    # ¤arm-jarvis
+    def extraer_con_modelo(
+        self,
+        texto: str,
+        conversacion_id: str,
+        fecha_referencia: date | None = None,
+    ) -> ResultadoExtraccion:
+        """T-507: una sola llamada a inferencia con el texto tokenizado; cualquier falla es ExtraccionNoDisponible."""
+        texto_tokenizado = self._tokenizar(texto, conversacion_id)
+        extraccion = self._config.get("extraccion") or {}
+        perfil = extraccion.get("perfil", _PERFIL_DEFECTO)
+        if perfil not in _PERFILES:
+            raise ExtraccionNoDisponible("configuracion_invalida")
+        peticion = PeticionInferencia(
+            system=INSTRUCCION_SISTEMA,
+            mensajes=(MensajeNeutro(rol="usuario", texto=texto_tokenizado),),
+            perfil=perfil,
+            plazo_s=float(extraccion.get("plazo_s", _PLAZO_DEFECTO_S)),
+            herramientas=(
+                EsquemaHerramienta(
+                    nombre=HERRAMIENTA_VENTAS,
+                    descripcion="Registra las ventas que declara el mensaje del vendedor.",
+                    esquema_json=ESQUEMA_VENTAS,
+                ),
+            ),
+        )
+        try:
+            respuesta = self._inferencia.generar(peticion)
+        except InferenciaNoDisponible as exc:
+            raise ExtraccionNoDisponible(_motivo_inferencia(exc)) from exc
+        crudas = self._ventas_de_la_respuesta(respuesta)
+        ref_fecha = fecha_referencia or date.today()
+        return ResultadoExtraccion(
+            ventas=tuple(self._venta_del_modelo(cruda, ref_fecha) for cruda in crudas),
+            texto_tokenizado=texto_tokenizado,
+        )
+
+    # ¤arm-jarvis
+    def _tokenizar(self, texto: str, conversacion_id: str) -> str:
+        """R9: nada sin tokenizar sale del ARM."""
+        tokenizar = getattr(self._seguridad, "tokenizar_estructura", None)
+        if not callable(tokenizar):
+            raise ExtraccionNoDisponible("sin_tokenizador")
+        try:
+            resultado = tokenizar({"texto": texto}, conversacion_id)
+        except Exception as exc:
+            raise ExtraccionNoDisponible("tokenizacion_fallida") from exc
+        tokenizado = resultado.get("texto") if isinstance(resultado, Mapping) else None
+        if not isinstance(tokenizado, str):
+            raise ExtraccionNoDisponible("tokenizacion_fallida")
+        return tokenizado
+
+    # ¤arm-jarvis
+    @staticmethod
+    def _ventas_de_la_respuesta(respuesta: Any) -> list[Mapping[str, Any]]:
+        """R5: exactamente una llamada a registrar_ventas con ``ventas`` como lista de objetos; el texto no se lee."""
+        llamadas = tuple(getattr(respuesta, "llamadas", ()) or ())
+        if len(llamadas) != 1 or getattr(llamadas[0], "nombre", None) != HERRAMIENTA_VENTAS:
+            raise ExtraccionNoDisponible("salida_invalida")
+        argumentos = getattr(llamadas[0], "argumentos", None)
+        ventas = argumentos.get("ventas") if isinstance(argumentos, Mapping) else None
+        if not isinstance(ventas, list) or not all(isinstance(venta, Mapping) for venta in ventas):
+            raise ExtraccionNoDisponible("salida_invalida")
+        return ventas
+
+    # ¤arm-jarvis
+    @staticmethod
+    def _venta_del_modelo(cruda: Mapping[str, Any], fecha_referencia: date) -> VentaExtraida:
+        """R2, R6, R7, R18: valida cada campo; producto y monto inválidos quedan faltantes."""
+        producto = _producto_del_catalogo(cruda.get("producto"))
+        monto = _monto_valido(cruda.get("monto"))
+        faltantes: list[str] = []
+        if monto is None:
+            faltantes.append("monto")
+        if producto is None:
+            faltantes.append("producto")
+        return VentaExtraida(
+            cliente_token=_texto_opcional(cruda.get("cliente")),
+            telefono_cliente_token=_texto_opcional(cruda.get("telefono_cliente")),
+            producto=producto[0] if producto else None,
+            propiedad_id=producto[1] if producto else None,
+            monto=monto,
+            moneda="USD",
+            fecha_venta=fecha_referencia,
+            confianza=0.95 if not faltantes else 0.60,
+            campos_faltantes=tuple(faltantes),
+            es_venta=True,
+            noches=_noches_validas(cruda.get("noches")),
+            fecha_llegada=_fecha_valida(cruda.get("fecha_llegada")),
+        )
 
     # ¤arm-jarvis
     def es_mensaje_venta(self, texto: str) -> bool:
