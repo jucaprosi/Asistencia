@@ -18,6 +18,17 @@ _SAL_EFIMERA = secrets.token_bytes(32)
 
 # T-533 R1, R7: texto de cara al usuario (UXUI Glamping) cuando no se pueden enviar códigos por WhatsApp.
 TEXTO_WHATSAPP_NO_DISPONIBLE_ACCESO = "Ahora no podemos enviar códigos por WhatsApp. Pide ayuda a quien administra el panel."
+# T-533 R8b: texto de UXUI Glamping para un correo mal formado; no repite el correo.
+TEXTO_CORREO_INVALIDO = "Revisa el correo: no parece una dirección válida."
+
+
+# ¤panel-operativo
+def _correo_bien_formado(correo: str) -> bool:
+    """T-533 R8b: una sola @, parte local no vacía y dominio con al menos un punto, sin espacios."""
+    if any(c.isspace() for c in correo) or correo.count("@") != 1:
+        return False
+    local, dominio = correo.split("@")
+    return bool(local) and "." in dominio
 
 
 # ¤panel-operativo
@@ -79,6 +90,9 @@ class GestorSesiones:
         al actor con el HMAC del correo, nunca con el correo ni con un resumen sin clave (A15).
         """
         correo_normalizado = correo.strip().lower()
+        # R8b: el formato se comprueba antes de todo lo demás; no se audita, no se consulta ni se envía nada.
+        if not _correo_bien_formado(correo_normalizado):
+            raise ErrorSesion("correo_invalido", TEXTO_CORREO_INVALIDO)
         huella = hmac.new(self._clave_codigo, correo_normalizado.encode("utf-8"), hashlib.sha256).hexdigest()
         actor_token = huella[:16]
         respuesta_comun = {"ok": True, "mensaje": "Si el correo está registrado, recibirás un código por WhatsApp."}

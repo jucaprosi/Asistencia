@@ -85,8 +85,7 @@ def crear_router_bff(servicio: PanelOperativoService) -> APIRouter:
     async def solicitar_codigo_endpoint(request: Request) -> Response:
         datos = await request.json()
         correo = str(datos.get("correo", "") or "")
-        # T-533 R8: el único rechazo propio es el correo vacío o mal formado, que se dice sin consultar a nadie.
-        if not correo or "@" not in correo:
+        if not correo:
             return JSONResponse(
                 status_code=400,
                 content={"mensaje_usuario": "Debe proporcionar un correo electrónico."},
@@ -95,11 +94,11 @@ def crear_router_bff(servicio: PanelOperativoService) -> APIRouter:
         try:
             resp = servicio.solicitar_codigo(correo)
         except ErrorSesion as exc:
-            if exc.codigo != "whatsapp_no_disponible":
+            if exc.codigo not in ("whatsapp_no_disponible", "correo_invalido"):
                 raise
-            # T-533 R1: sin WhatsApp, 503 con el mismo cuerpo para cualquier correo.
+            # T-533 R8b: correo mal formado, 400; R1: sin WhatsApp, 503 con el mismo cuerpo para cualquier correo.
             return JSONResponse(
-                status_code=503,
+                status_code=400 if exc.codigo == "correo_invalido" else 503,
                 content={"mensaje_usuario": exc.mensaje_usuario},
                 headers={"Cache-Control": "no-store"},
             )
