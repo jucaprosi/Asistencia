@@ -4,6 +4,7 @@
 """Compuerta pública de la sala observabilidad (RF-OBS-01..04)."""
 from __future__ import annotations
 
+import json
 from contextlib import AbstractContextManager
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
@@ -39,6 +40,7 @@ __all__ = [
     "SuiteNoEncontrada",
     "ObservabilidadService",
     "cargar_config",
+    "crear_transporte_alertas",
 ]
 
 RUTA_CONFIG = Path(__file__).with_name("config_observabilidad.yaml")
@@ -48,6 +50,40 @@ RUTA_CONFIG = Path(__file__).with_name("config_observabilidad.yaml")
 def cargar_config(ruta: Path = RUTA_CONFIG) -> Mapping[str, Any]:
     with ruta.open(encoding="utf-8") as archivo:
         return yaml.safe_load(archivo) or {}
+
+
+# ¤observabilidad
+def crear_transporte_alertas(
+    config: Mapping[str, Any], *, escribir: Callable[[str], None] | None = None
+) -> Callable[[Alerta], None]:
+    """Transporte de alertas por registro: una línea JSON por alerta, sin el mensaje libre (RF-OBS-04).
+
+    Con ``canal_aviso: correo`` la severidad ``ERROR`` permite que la política de monitoreo envíe el correo.
+    """
+    canal = config["alertas"].get("canal_aviso")
+    if canal != "correo":
+        raise ErrorObservabilidad(
+            codigo="canal_aviso_no_soportado",
+            mensaje_usuario="El canal de aviso de alertas configurado no está disponible.",
+            detalle_tecnico=f"alertas.canal_aviso = {canal!r}",
+        )
+
+    # ¤observabilidad
+    def transporte(alerta: Alerta) -> None:
+        linea = json.dumps(
+            {
+                "severity": "ERROR",
+                "evento": "ALERTA_OPERATIVA",
+                "nombre": alerta.nombre,
+                "severidad_alerta": alerta.severidad,
+            }
+        )
+        if escribir is None:
+            print(linea, flush=True)  # sys.stdout se resuelve en cada llamada
+        else:
+            escribir(linea)  # si lanza, notificar_alertas reintenta
+
+    return transporte
 
 
 # ¤observabilidad
