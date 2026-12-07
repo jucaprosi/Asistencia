@@ -66,7 +66,7 @@ Archivo generado por `scripts/generar_trazabilidad.py`. No se edita a mano.
 | RF-PRIV-01 | T-102, T-467, T-422, T-509, T-425, T-427, T-476, T-484, T-486, T-513, T-494, T-496, T-495, T-497, T-498, T-517 | privacidad.feature: Aviso en el primer contacto |
 | RF-PRIV-02 | T-102, T-425, T-499 | plataforma.feature: Inventario completo |
 | RF-PRIV-03 | T-401, T-470, T-472, T-443, T-446, T-469, T-473, T-489, T-490, T-491, T-518, T-519, T-520, T-521, T-522 | privacidad.feature: Retención automática |
-| RF-PRIV-04 | T-401, S-3, T-469, T-474, T-475, T-477, T-478, T-479, T-480, T-482, T-481, T-483, T-493 | privacidad.feature: Eliminación por criptoborrado |
+| RF-PRIV-04 | T-401, S-3, T-469, T-474, T-475, T-477, T-478, T-479, T-480, T-482, T-481, T-483, T-493, T-541, T-542 | privacidad.feature: Eliminación por criptoborrado |
 | RF-PRIV-05 | T-401, T-474, T-475, T-483 | privacidad.feature: Conservación por obligación legal |
 | RF-PRIV-06 | T-401, T-499 | plataforma.feature: Inventario completo |
 | RF-OBS-01 | T-103 | plataforma.feature: Logs sin datos personales |
@@ -124,7 +124,7 @@ Archivo generado por `scripts/generar_trazabilidad.py`. No se edita a mano.
 | RNF-12 | T-110 | por árbitro de la tabla del PRD |
 | RNF-13 | T-402, T-411 | por árbitro de la tabla del PRD |
 | RNF-14 | T-110, T-210, T-610, T-441, T-487, T-488 | por árbitro de la tabla del PRD |
-| RNF-15 | T-610, T-446, T-492, T-500, T-530 | por árbitro de la tabla del PRD |
+| RNF-15 | T-610, T-446, T-492, T-500, T-530, T-541, T-542 | por árbitro de la tabla del PRD |
 | RNF-16 | T-403, T-412, T-414 | por árbitro de la tabla del PRD |
 | RNF-17 | T-401 | por árbitro de la tabla del PRD |
 | RNF-18 | T-102, T-412, T-430 | por árbitro de la tabla del PRD |

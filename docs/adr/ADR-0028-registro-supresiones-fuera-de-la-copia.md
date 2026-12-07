@@ -3,9 +3,9 @@
 
 | Campo | Valor |
 | :--- | :--- |
-| Estado | **Propuesto** `[DECISIÓN PENDIENTE]` |
-| Fecha | 2026-12-06 |
-| Decisores | Propietario; redacción del Arquitecto G.I [8d5159] a pedido del CTO Glamping [b9533f] |
+| Estado | **Aceptado** (opción 2, diario en Cloud Storage) |
+| Fecha | 2026-12-06 (propuesto); 2026-12-07 (aceptado) |
+| Decisores | Propietario (aceptó la opción 2 el 2026-12-07, comunicado por el CTO Glamping [b9533f]); redacción del Arquitecto G.I [8d5159] |
 | Fuente | LOPDP (derecho de supresión y deber de seguridad, aplicada directamente, sin dictamen); ADR-0025; ADR-0027; T-492 R3 |
 | Bloquea | El procedimiento de restauración de T-492 R3 y el uso de cualquier copia restaurada con datos reales |
 
@@ -32,9 +32,9 @@ T-492 R3 dice que, tras restaurar una copia, se vuelven a aplicar los borrados h
    - En contra: cambia el cifrado de la bóveda (hoy usa una clave de proceso), cuesta una clave por titular y es una migración de datos. Se descarta como primer paso; se puede retomar en un ADR propio.
 4. **Dejarlo en la base** (`solicitudes_titular` y `audit_log`): descartada, porque vuelve atrás con la restauración, que es justo el problema.
 
-## Decisión propuesta
+## Decisión
 
-**Opción 2.**
+**Opción 2**, aceptada por el propietario el 2026-12-07.
 - Cada supresión a pedido que atienda la sala `seguridad` escribe su entrada en el diario **antes** de confirmar el borrado al titular. Si el diario no se puede escribir, la supresión no se da por atendida (falla cerrada).
 - El procedimiento de restauración, antes de atender:
   1. lee el diario desde la fecha de la copia;
@@ -46,10 +46,10 @@ T-492 R3 dice que, tras restaurar una copia, se vuelven a aplicar los borrados h
 
 ## Consecuencias
 
-- **Fichas que lo implementan** (se dan de alta cuando el propietario acepte):
+- **Fichas que lo implementan:** T-541 (`seguridad`) y T-542 (`infraestructura`), dadas de alta el 2026-12-07:
   - una de `seguridad`: el diario en `ejecutar_criptoborrado`, con su propio adaptador de Cloud Storage dentro de la sala (DPD sobre DRY: no usa el de `canal_whatsapp`), y `reaplicar_supresiones(desde)` en la compuerta;
   - una de `infraestructura`: el bucket con retención bloqueada en los manifiestos, y en `infra/backups/README.md` el procedimiento de restauración de cuatro pasos. Se coordina con T-492 R3 y T-500.
 
   Los recursos en la nube los crea Antigravity por brief del CTO.
-- **T-492 R3 depende de esta decisión.** Hasta que se acepte, el texto de R3 queda como regla, pero no hay forma automática de cumplirla. Ninguna copia restaurada se usa con datos reales.
-- Sin dependencia nueva. No hace falta abogado: se aplica la LOPDP directamente.
+- **T-492 R3 depende de esta decisión y de T-541 y T-542.** Hasta que las dos estén selladas, R3 queda como regla sin forma automática de cumplirla: **ninguna copia restaurada se usa con datos reales.**
+- Sin dependencia nueva. **Precisión del 2026-12-07:** el «almacén de medios de ADR-0025» que cita la opción 2 no tiene hoy cliente real de Cloud Storage (`medios_internal.py` solo arma referencias); T-541 habla con la API JSON de Cloud Storage con `httpx`, que ya es dependencia, y toma la credencial del servidor de metadatos de Cloud Run. No hace falta abogado: se aplica la LOPDP directamente.

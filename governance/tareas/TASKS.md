@@ -95,7 +95,8 @@
 | **Ola 41** | `T-518` (`seguridad`) · `T-519` (`agente`) · `T-520` (`pms_conector`) · `T-521` (`arm_jarvis`) | Plazo de 12 meses en las salas |
 | **Ola 42** | `T-522` (pasillo) · `T-464` (`panel_operativo`) · `T-539` (`panel_operativo`) | Purga programada con el plazo de 12 meses; «Con el equipo» en lugar de «Handoffs» |
 | **Ola 43** | `T-533` (`panel_operativo`) · `T-534` (`canal_whatsapp`) · `T-535` (`pms_conector`) · `T-536` (`agente`) | WhatsApp caído o incierto; contactos de emergencia y humano sin números inventados |
-| **Ola 44** | `T-537` (`crm_conector`) · `T-538` (`web_huespedes`) · `T-540` (`panel_operativo`) | Contacto de escalamiento y WhatsApp público sin números inventados; Service Worker sin precarga a medias |
+| **Ola 44** | `T-537` (`crm_conector`) · `T-538` (`web_huespedes`) · `T-540` (`panel_operativo`) · `T-541` (`seguridad`) | Contacto de escalamiento y WhatsApp público sin números inventados; Service Worker sin precarga a medias; diario de supresiones |
+| **Ola 45** | `T-542` (`infraestructura`) | Bucket del diario, restauración en cuatro pasos y variables nuevas |
 
 Estados: `pendiente` → `boceto` → `sellada` · `bloqueada`.
 
@@ -4735,6 +4736,70 @@ arbitro = "features/panel_operativo/ui/tests/sw/precarga_fallida.spec.ts; featur
 "features/panel_operativo/estaticos/sw.js" = "Solo los manejadores install y activate y el mensaje_usuario de la respuesta sin red."
 ```
 Entregables: si la precarga falla, la instalación falla y el Service Worker anterior sigue activo; activate solo borra cachés anteriores cuando la nueva está completa; texto sin red de UXUI Glamping. Prioridad media; ficha hija de T-524.
+
+### T-541 — Seguridad: diario de supresiones fuera de la base y su reaplicación tras restaurar
+`¤seguridad-canal`
+```toml
+id = "T-541"
+ola = 44
+fase = 9
+estado = "pendiente"
+sala = "seguridad"
+rol = "¤¤security-engineer"
+requisitos = ["RF-PRIV-04", "RNF-15"]
+depende_de = ["T-493"]
+bloqueada_por = []
+propiedad = [
+  "features/seguridad/diario_supresiones_internal.py",
+  "features/seguridad/titulares_internal.py",
+  "features/seguridad/seguridad_service.py",
+  "features/seguridad/config_seguridad.yaml",
+  "docs/modulos/seguridad.md",
+  "tests/seguridad/test_t541_diario_supresiones.py",
+]
+crea = ["features/seguridad/diario_supresiones_internal.py", "tests/seguridad/test_t541_diario_supresiones.py"]
+consume = []
+arbitro = "tests/seguridad/test_t541_diario_supresiones.py; tests/seguridad; arnés Exit Code 0"
+[limites]
+"features/seguridad/titulares_internal.py" = "Solo ejecutar_criptoborrado y la reaplicación del borrado sin volver a escribir el diario."
+"features/seguridad/seguridad_service.py" = "Solo reaplicar_supresiones, la construcción del diario y el punto de entrada de línea de órdenes."
+"features/seguridad/config_seguridad.yaml" = "Solo la clave diario_supresiones."
+"docs/modulos/seguridad.md" = "Solo la sección nueva del diario de supresiones."
+```
+Entregables: cada criptoborrado escribe antes su entrada en el diario (falla cerrada si no puede) y `reaplicar_supresiones(desde)` vuelve a borrar lo suprimido después de la fecha de una copia restaurada. ADR-0028 (Aceptado).
+
+---
+
+## Ola 45 — Diario de supresiones en la nube y restauración
+
+### T-542 — Infraestructura: bucket del diario de supresiones, procedimiento de restauración y variables nuevas
+`¤infra-hibrida`
+```toml
+id = "T-542"
+ola = 45
+fase = 9
+estado = "pendiente"
+sala = "infraestructura"
+rol = "¤¤devops-engineer"
+requisitos = ["RNF-15", "RF-PRIV-04"]
+depende_de = ["T-541", "T-535", "T-536", "T-537", "T-538"]
+bloqueada_por = []
+propiedad = [
+  "infra/gcp/setup_diario_supresiones.sh",
+  "infra/gcp/cloudrun.yaml",
+  "infra/backups/README.md",
+  ".env.example",
+  "tests/test_t542_diario_supresiones_infra.py",
+]
+crea = ["infra/gcp/setup_diario_supresiones.sh", "tests/test_t542_diario_supresiones_infra.py"]
+consume = ["seguridad_service"]
+arbitro = "tests/test_t542_diario_supresiones_infra.py; tests/test_t492_rotacion_copias.py; arnés Exit Code 0"
+[limites]
+"infra/gcp/cloudrun.yaml" = "Solo las variables nuevas de T-535 a T-538 y T-541."
+"infra/backups/README.md" = "Solo la regla de restauración de la sección 4."
+".env.example" = "Solo las variables nuevas de T-535 a T-538 y T-541, sin valor."
+```
+Entregables: script del bucket con retención bloqueada (lo corre Antigravity por brief del CTO), procedimiento de restauración en cuatro pasos y las variables nuevas declaradas sin valor. ADR-0028 (Aceptado).
 
 ---
 
