@@ -97,8 +97,8 @@ test.describe("P-01 Acceso al panel", () => {
     expect(rutasLlamadas(llamadas).length).toBe(antes);
   });
 
-  test("si el servidor rechaza un correo mal escrito, lo dice con su mensaje y se queda en el correo", async ({ page }) => {
-    // T-533 R8: el servidor ya no distingue un correo sin cuenta; solo rechaza el mal formado.
+  test("si el servidor rechaza el correo, muestra su mensaje y se queda en el correo", async ({ page }) => {
+    // T-533 R8: cualquier 400 de /sesion/codigo; el servidor ya no distingue un correo sin cuenta.
     await simularBff(page, {
       sesion: null,
       rutas: {

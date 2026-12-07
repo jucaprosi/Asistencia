@@ -258,6 +258,22 @@ def test_r8_pedir_codigo_igual() -> None:
         assert servicio._persistencia.obtener_codigo_activo(usuario_real) is None, usuario_real
 
 
+def test_r8_correo_sin_arroba() -> None:
+    """R8: el único rechazo propio es el correo mal formado (sin @), y se dice sin consultar a nadie.
+
+    La interfaz no puede enviarlo (el campo es type="email"); esta defensa del servidor solo se prueba aquí.
+    """
+    servicio, seguridad, canal = _servicio(_Canal())
+    cliente = TestClient(crear_app_panel(servicio), raise_server_exceptions=False)
+    respuesta = cliente.post("/panel/api/sesion/codigo", json={"correo": "gestor_a.glamping.ec"})
+    assert respuesta.status_code == 400, (respuesta.status_code, respuesta.text)
+    assert "no-store" in respuesta.headers.get("cache-control", "")
+    mensaje = respuesta.json().get("mensaje_usuario")
+    assert isinstance(mensaje, str) and mensaje.strip(), respuesta.text
+    assert "gestor_a" not in mensaje, "el rechazo repite el correo"
+    assert seguridad.busquedas == [], "se consultó la cuenta de un correo mal formado"
+    assert canal.plantillas_enviadas == []
+
 def test_r9_mismo_mensaje_mismo_limite() -> None:
     _comprobar_verificacion_igual(NO_VALIDAS)
 
