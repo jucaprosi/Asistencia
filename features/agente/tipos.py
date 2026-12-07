@@ -42,6 +42,14 @@ class Respuesta:
     costo_usd: Decimal = Decimal("0")
     degradada: bool = False
     acuse_emitido: bool = False
+    # T-420 R1: "" si no se degradó; si no, el código del motivo (MOTIVOS_PAUSA o los de herramienta/límite).
+    motivo_degradacion: str = ""
+
+
+# T-420: fallas del modelo que abren la pausa dinámica del asistente.
+MOTIVOS_PAUSA: frozenset[str] = frozenset({
+    "tope_diario_alcanzado", "proveedor_no_disponible", "timeout_modelo", "modelo_no_disponible",
+})
 
 
 # ¤agente-enrutador
