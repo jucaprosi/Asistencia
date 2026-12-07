@@ -21,6 +21,7 @@ from features.canal_whatsapp.canal_whatsapp_service import CanalWhatsappService,
 from features.canal_whatsapp.cliente_meta_internal import ClienteMeta, ErrorClienteMeta
 from features.canal_whatsapp.envio_internal import GestorEnvio
 from features.canal_whatsapp.medios_internal import AlmacenamientoMedios, GestorMedios
+from features.canal_whatsapp.persistencia_internal import RepositorioCanal
 from features.canal_whatsapp.tipos import ApiMetaNoDisponible, MensajeSaliente, Plantilla
 from features.observabilidad.observabilidad_service import ObservabilidadService
 from features.observabilidad.observabilidad_service import cargar_config as cargar_config_observabilidad
@@ -327,3 +328,29 @@ def test_r5_el_cliente_no_registra_logs_propios(caplog: Any) -> None:
         texto = registro.getMessage()
         for secreto in (DESTINO_A13, TEXTO_A13, TOKEN, "graph.facebook.com"):
             assert secreto not in texto, f"{registro.name} registró {secreto!r}"
+
+
+def test_r5_campos_del_fallo_agotado() -> None:
+    texto_error = "fallo 593991234567"
+    observabilidad = DobleObservabilidadService()
+    cliente = _ClienteGuion(RuntimeError(texto_error))
+    esperas: list[float] = []
+    gestor = GestorEnvio(
+        {"reintentos": {"max": 3, "backoff_s": [1, 4, 10]}},
+        RepositorioCanal(),
+        cliente,
+        observabilidad=observabilidad,
+        sleep_fn=esperas.append,
+    )
+    assert gestor.max_reintentos == 3
+    error = _capturar(
+        lambda: gestor.enviar_mensaje(MensajeSaliente(destinatario=HUESPED, texto="Hola"), en_ventana=True)
+    )
+    assert isinstance(error, ApiMetaNoDisponible), f"se esperaba ApiMetaNoDisponible, salió {error!r}"
+    assert cliente.llamadas == 4, f"con max_reintentos=3 se esperaban 4 llamadas, hubo {cliente.llamadas}"
+    fallidos = _eventos(observabilidad, "ENVIO_META_FALLIDO")
+    assert len(fallidos) == 1
+    assert fallidos[0].get("error_clase") == "RuntimeError"
+    assert fallidos[0].get("intentos") == 4, f"intentos debe ser el número de llamadas: {fallidos[0].get('intentos')!r}"
+    for campo, valor in fallidos[0].items():
+        assert texto_error not in str(valor) and HUESPED not in str(valor), f"el campo {campo!r} lleva el texto del error"
