@@ -98,7 +98,7 @@
 | **Ola 44** | `T-537` (`crm_conector`) · `T-538` (`web_huespedes`) · `T-540` (`panel_operativo`) · `T-541` (`seguridad`) | Contacto de escalamiento y WhatsApp público sin números inventados; Service Worker sin precarga a medias; diario de supresiones |
 | **Ola 45** | `T-542` (`infraestructura`) · `T-544` (pasillo) · `T-545` (`panel_operativo`) · `T-546` (`arm_jarvis`) | Bucket del diario, restauración en cuatro pasos y variables nuevas; producción sin sal ni diario efímeros; límite de /sesion/codigo; nombre del vendedor en las plantillas |
 | **Ola 46** | `T-547` (pasillo) · `T-548` (`web_huespedes`) · `T-549` (`infraestructura`) · `T-551` (`panel_operativo`) | El adaptador del ARM sin relleno «Vendedor»; IP del cliente de la web pública desde la derecha; certificado en el artefacto de CI; XSS almacenado del panel |
-| **Ola 47** | `T-550` (`panel_operativo`) | Errores del panel en la página, sin alert() |
+| **Ola 47** | `T-550` (`panel_operativo`) · `T-553` (`panel_operativo`) | Errores del panel en la página, sin alert(); resolver incidencia sin 500 por el aviso |
 | **Ola 48** | `T-552` (pasillo) | CSP del panel |
 
 Estados: `pendiente` → `boceto` → `sellada` · `bloqueada`.
@@ -5072,6 +5072,27 @@ arbitro = "tests/panel_operativo/test_t550_sin_alert.py; features/panel_operativ
 "features/panel_operativo/ui/tests/acceso/whatsapp_no_disponible.spec.ts" = "Solo el caso lo escrito no se borra, que lee el aviso de la página en lugar del diálogo."
 ```
 Entregables: ningún alert() en el panel; cada error se ve junto al control que falló, con role alert, y los informativos con role status. Prioridad media.
+
+### T-553 — Panel operativo: resolver una incidencia no da 500 si falla el aviso
+`¤panel-operativo`
+```toml
+id = "T-553"
+ola = 47
+fase = 9
+estado = "pendiente"
+sala = "panel_operativo"
+rol = "¤¤backend-developer"
+requisitos = ["RF-PAN-08"]
+depende_de = ["T-533", "T-545"]
+bloqueada_por = []
+propiedad = ["features/panel_operativo/panel_operativo_service.py", "tests/panel_operativo/test_t553_resolver_sin_500.py"]
+crea = ["tests/panel_operativo/test_t553_resolver_sin_500.py"]
+consume = []
+arbitro = "tests/panel_operativo/test_t553_resolver_sin_500.py; tests/panel_operativo; arnés Exit Code 0"
+[limites]
+"features/panel_operativo/panel_operativo_service.py" = "Solo resolver_incidencia: el PMS primero, cualquier fallo del aviso como huesped_avisado False con AVISO_INCIDENCIA_FALLIDO, y el reintento sin efectos."
+```
+Entregables: resolver nunca da 500 por el aviso una vez cerrada en el PMS; el reintento no vuelve al PMS. Prioridad media.
 
 ---
 
