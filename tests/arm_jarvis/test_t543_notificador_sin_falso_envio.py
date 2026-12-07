@@ -43,7 +43,7 @@ class _Canal:
         self._respuesta = respuesta
         self.llamadas: list[str] = []
 
-    def enviar(self, destinatario: str, texto: str) -> Any:
+    def enviar(self, destinatario: str, texto: str, *, nombre: str | None = None) -> Any:
         self.llamadas.append("enviar")
         return self._respuesta()
 

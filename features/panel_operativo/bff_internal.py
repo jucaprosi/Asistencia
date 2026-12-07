@@ -80,6 +80,17 @@ def crear_router_bff(servicio: PanelOperativoService) -> APIRouter:
             except Exception:
                 pass
 
+    def _ip_cliente(request: Request) -> str | None:
+        """T-545 R4: la N-ésima entrada de X-Forwarded-For desde la derecha (la del proxy de confianza); nunca la primera
+        salvo que coincida. Con N = 0 o menos entradas que N, la IP de la conexión."""
+        n = servicio.proxies_confiables()
+        cabecera = request.headers.get("x-forwarded-for")
+        if cabecera and n > 0:
+            entradas = [entrada.strip() for entrada in cabecera.split(",")]
+            if len(entradas) >= n and entradas[-n]:
+                return entradas[-n]
+        return request.client.host if request.client and request.client.host else None
+
     # Sesión
     @router.post("/sesion/codigo")
     async def solicitar_codigo_endpoint(request: Request) -> Response:
@@ -92,8 +103,15 @@ def crear_router_bff(servicio: PanelOperativoService) -> APIRouter:
                 headers={"Cache-Control": "no-store"},
             )
         try:
-            resp = servicio.solicitar_codigo(correo)
+            resp = servicio.solicitar_codigo(correo, ip=_ip_cliente(request))
         except ErrorSesion as exc:
+            if exc.codigo == "demasiadas_solicitudes":
+                # T-545 R3: 429 con Retry-After igual a la ventana y el texto de la sala.
+                return JSONResponse(
+                    status_code=429,
+                    content={"mensaje_usuario": exc.mensaje_usuario},
+                    headers={"Cache-Control": "no-store", "Retry-After": str(exc.reintentar_en_s or 60)},
+                )
             if exc.codigo not in ("whatsapp_no_disponible", "correo_invalido"):
                 raise
             # T-533 R8b: correo mal formado, 400; R1: sin WhatsApp, 503 con el mismo cuerpo para cualquier correo.
