@@ -19,7 +19,11 @@ from fastapi.encoders import jsonable_encoder
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from features.panel_operativo.panel_operativo_service import ErrorPanel, PanelOperativoService
+from features.panel_operativo.panel_operativo_service import (
+    TEXTO_INCIDENCIA_SIN_AVISO,
+    ErrorPanel,
+    PanelOperativoService,
+)
 from features.panel_operativo.sesiones_internal import ErrorSesion
 from features.panel_operativo.tipos import Sesion
 from features.panel_operativo.version_cache_internal import contenido_service_worker
@@ -80,14 +84,25 @@ def crear_router_bff(servicio: PanelOperativoService) -> APIRouter:
     @router.post("/sesion/codigo")
     async def solicitar_codigo_endpoint(request: Request) -> Response:
         datos = await request.json()
-        correo = datos.get("correo", "")
-        if not correo:
+        correo = str(datos.get("correo", "") or "")
+        # T-533 R8: el único rechazo propio es el correo vacío o mal formado, que se dice sin consultar a nadie.
+        if not correo or "@" not in correo:
             return JSONResponse(
                 status_code=400,
                 content={"mensaje_usuario": "Debe proporcionar un correo electrónico."},
                 headers={"Cache-Control": "no-store"},
             )
-        resp = servicio.solicitar_codigo(correo)
+        try:
+            resp = servicio.solicitar_codigo(correo)
+        except ErrorSesion as exc:
+            if exc.codigo != "whatsapp_no_disponible":
+                raise
+            # T-533 R1: sin WhatsApp, 503 con el mismo cuerpo para cualquier correo.
+            return JSONResponse(
+                status_code=503,
+                content={"mensaje_usuario": exc.mensaje_usuario},
+                headers={"Cache-Control": "no-store"},
+            )
         return JSONResponse(content=resp, headers={"Cache-Control": "no-store"})
 
     @router.post("/sesion")
@@ -511,7 +526,7 @@ def crear_router_bff(servicio: PanelOperativoService) -> APIRouter:
                 return JSONResponse(content=respuesta_previa, headers={"Cache-Control": "no-store"})
 
         try:
-            servicio.resolver_incidencia(sesion, incidencia_id, nota)
+            aviso = servicio.resolver_incidencia(sesion, incidencia_id, nota)
             resultado = {
                 "ok": True,
                 "incidencia_id": incidencia_id,
@@ -519,6 +534,10 @@ def crear_router_bff(servicio: PanelOperativoService) -> APIRouter:
                 "actor": sesion.usuario_id,
                 "nota": nota,
             }
+            # T-533 R4: la incidencia queda resuelta aunque el huésped no haya recibido el aviso; se dice.
+            if isinstance(aviso, Mapping) and aviso.get("huesped_avisado") is False:
+                resultado["huesped_avisado"] = False
+                resultado["mensaje_usuario"] = TEXTO_INCIDENCIA_SIN_AVISO
             if idempotency_key:
                 servicio._persistencia.registrar_accion_idempotente(
                     sesion.usuario_id, idempotency_key, "resolver_incidencia", resultado, datetime.now(timezone.utc)

@@ -16,6 +16,9 @@ from features.panel_operativo.tipos import Sesion
 # Clave de respaldo cuando no hay secreto configurado: aleatoria y única por proceso.
 _SAL_EFIMERA = secrets.token_bytes(32)
 
+# T-533 R1, R7: texto de cara al usuario (UXUI Glamping) cuando no se pueden enviar códigos por WhatsApp.
+TEXTO_WHATSAPP_NO_DISPONIBLE_ACCESO = "Ahora no podemos enviar códigos por WhatsApp. Pide ayuda a quien administra el panel."
+
 
 # ¤panel-operativo
 class ErrorSesion(Exception):
@@ -69,8 +72,32 @@ class GestorSesiones:
         return hashlib.sha256(token.encode("utf-8")).hexdigest()
 
     def solicitar_codigo(self, correo: str) -> dict[str, Any]:
-        """Envía un código de un solo uso por WhatsApp si el usuario existe y está activo."""
+        """Envía un código de un solo uso por WhatsApp si la cuenta es válida; la respuesta es igual para todos.
+
+        T-533: sin WhatsApp falla igual para todos antes de buscar el correo (R1); con cualquier otro correo se
+        guarda un código fantasma (R8); un fallo del envío no distingue la cuenta (R1b). La auditoría identifica
+        al actor con el HMAC del correo, nunca con el correo ni con un resumen sin clave (A15).
+        """
         correo_normalizado = correo.strip().lower()
+        huella = hmac.new(self._clave_codigo, correo_normalizado.encode("utf-8"), hashlib.sha256).hexdigest()
+        actor_token = huella[:16]
+        respuesta_comun = {"ok": True, "mensaje": "Si el correo está registrado, recibirás un código por WhatsApp."}
+
+        def _auditar(rol: str, resultado: str, instante: datetime, accion: str = "solicitud_codigo_panel") -> None:
+            if self._seguridad is not None and hasattr(self._seguridad, "auditar"):
+                self._seguridad.auditar({
+                    "actor_token": actor_token,
+                    "rol": rol,
+                    "accion": accion,
+                    "resultado": resultado,
+                    "instante": instante,
+                })
+
+        # R1: un canal que dice no poder enviar corta antes de buscar el correo. Sin envio_disponible, como hoy.
+        envio_disponible = getattr(self._canal, "envio_disponible", None) if self._canal is not None else None
+        if callable(envio_disponible) and not envio_disponible():
+            _auditar("desconocido", "whatsapp_no_disponible", datetime.now(timezone.utc))
+            raise ErrorSesion("whatsapp_no_disponible", TEXTO_WHATSAPP_NO_DISPONIBLE_ACCESO)
 
         usuario: Mapping[str, Any] | None = None
         if self._seguridad is not None and hasattr(self._seguridad, "obtener_usuario_por_correo"):
@@ -82,21 +109,7 @@ class GestorSesiones:
             and str(usuario.get("rol", "")) in self._roles_permitidos
         )
 
-        if not es_valido:
-            # Respuesta indistinguible y auditoría del intento
-            if self._seguridad is not None and hasattr(self._seguridad, "auditar"):
-                evento = {
-                    "actor_token": hashlib.sha256(correo_normalizado.encode()).hexdigest()[:16],
-                    "rol": "desconocido",
-                    "accion": "solicitud_codigo_desconocido",
-                    "resultado": "no_encontrado",
-                    "instante": datetime.now(timezone.utc),
-                }
-                # Si seguridad tiene EventoAuditoria dataclass, la usamos si aplica
-                self._seguridad.auditar(evento)
-            return {"ok": True, "mensaje": "Si el correo está registrado, recibirás un código por WhatsApp."}
-
-        # Generar código de 6 dígitos numéricos
+        # Generar código de 6 dígitos numéricos; para un correo no válido nadie lo recibe (R8).
         codigo_num = f"{secrets.randbelow(10 ** self._longitud_codigo):0{self._longitud_codigo}d}"
         codigo_hash = self._hash_codigo(codigo_num)
         codigo_id = secrets.token_hex(16)
@@ -104,45 +117,52 @@ class GestorSesiones:
         ahora = datetime.now(timezone.utc)
         expira_en = ahora + timedelta(minutes=self._validez_min)
 
-        assert usuario is not None
+        if not es_valido or usuario is None:
+            self._persistencia.guardar_codigo(codigo_id, "fantasma:" + huella, codigo_hash, expira_en)
+            _auditar("desconocido", "no_encontrado", ahora, accion="solicitud_codigo_desconocido")
+            return respuesta_comun
+
         usuario_id = str(usuario["usuario_id"])
         self._persistencia.guardar_codigo(codigo_id, usuario_id, codigo_hash, expira_en)
 
         # Enviar plantilla codigo_acceso_panel por WhatsApp al número del usuario
         telefono = str(usuario.get("telefono") or usuario.get("numero") or "")
         if self._canal is not None and hasattr(self._canal, "enviar_plantilla"):
-            from features.canal_whatsapp.canal_whatsapp_service import Plantilla
+            from features.canal_whatsapp.canal_whatsapp_service import ErrorCanalWhatsapp, Plantilla
             plantilla = Plantilla(
                 nombre="codigo_acceso_panel",
                 idioma="es",
                 variables=(codigo_num,),
             )
-            self._canal.enviar_plantilla(telefono, plantilla)
+            try:
+                self._canal.enviar_plantilla(telefono, plantilla)
+            except ErrorCanalWhatsapp:
+                # R1b: el fallo se audita y la respuesta es la misma que para un correo sin cuenta.
+                _auditar(str(usuario.get("rol")), "envio_fallido", ahora)
+                return respuesta_comun
 
-        if self._seguridad is not None and hasattr(self._seguridad, "auditar"):
-            evento = {
-                "actor_token": usuario_id,
-                "rol": str(usuario.get("rol")),
-                "accion": "solicitud_codigo_panel",
-                "resultado": "enviado",
-                "instante": ahora,
-            }
-            self._seguridad.auditar(evento)
-
-        return {"ok": True, "mensaje": "Si el correo está registrado, recibirás un código por WhatsApp."}
+        _auditar(str(usuario.get("rol")), "enviado", ahora)
+        return respuesta_comun
 
     def verificar_codigo(self, correo: str, codigo: str) -> tuple[Sesion, str]:
-        """Verifica el código, crea la sesión de 12 horas y devuelve (Sesion, cookie_valor)."""
+        """Verifica el código, crea la sesión de 12 horas y devuelve (Sesion, cookie_valor).
+
+        T-533 R9: el correo se resuelve igual que al pedir el código (cuenta válida o fantasma) y sigue el mismo
+        camino de mensajes y de intentos; un código fantasma nunca abre sesión.
+        """
         correo_normalizado = correo.strip().lower()
+        huella = hmac.new(self._clave_codigo, correo_normalizado.encode("utf-8"), hashlib.sha256).hexdigest()
 
         usuario: Mapping[str, Any] | None = None
         if self._seguridad is not None and hasattr(self._seguridad, "obtener_usuario_por_correo"):
             usuario = self._seguridad.obtener_usuario_por_correo(correo_normalizado)
 
-        if not usuario or not usuario.get("activo", True):
-            raise ErrorSesion("credenciales_invalidas", "Credenciales inválidas.")
-
-        usuario_id = str(usuario["usuario_id"])
+        es_valido = (
+            usuario is not None
+            and bool(usuario.get("activo", True))
+            and str(usuario.get("rol", "")) in self._roles_permitidos
+        )
+        usuario_id = str(usuario["usuario_id"]) if es_valido and usuario is not None else "fantasma:" + huella
         registro_codigo = self._persistencia.obtener_codigo_activo(usuario_id)
 
         if not registro_codigo:
@@ -161,7 +181,8 @@ class GestorSesiones:
             raise ErrorSesion("demasiados_intentos", "Código bloqueado por superar el número máximo de intentos.")
 
         codigo_hash_esperado = self._hash_codigo(codigo.strip())
-        if not hmac.compare_digest(registro_codigo["codigo_hash"], codigo_hash_esperado):
+        coincide = hmac.compare_digest(registro_codigo["codigo_hash"], codigo_hash_esperado)
+        if not coincide or not es_valido or usuario is None:
             if intentos_actuales >= self._intentos_max:
                 raise ErrorSesion("demasiados_intentos", "Código bloqueado por superar el número máximo de intentos.")
             raise ErrorSesion("codigo_invalido", "Código incorrecto.")
