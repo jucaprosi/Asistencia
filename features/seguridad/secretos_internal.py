@@ -10,16 +10,19 @@ dentro de las 24 horas previas a la llegada.
 """
 from __future__ import annotations
 
+import logging
 import os
 import re
 import sqlite3
 from datetime import date, datetime, timedelta, timezone
 from typing import Any, Mapping
 
+from cryptography.exceptions import InvalidTag
+
 from features.seguridad.audit_internal import AuditLogManager
 from features.seguridad.pii_internal import (
-    CLAVE_DEFECTO_BOVEDA,
     cifrar_valor,
+    clave_efimera_del_proceso,
     derivar_clave,
     descifrar_valor,
 )
@@ -38,6 +41,16 @@ __all__ = [
 ]
 
 RX_MARCADOR_SECRETO = re.compile(r"\[\[SECRETO:([a-zA-Z0-9_\-\:]+)\]\]")
+
+_LOG = logging.getLogger(__name__)
+
+# T-562 R2 y R5: textos fijos del registro, sin datos.
+_AVISO_CLAVE_EFIMERA = "bóveda de secretos: sin clave configurada, usa una clave efímera de este proceso"
+_AVISO_FILA_ILEGIBLE = "bóveda de secretos: fila ilegible con la clave actual"
+# T-562 R6: marcador neutro de una fila ilegible (el de T-406-b).
+_MARCADOR_NEUTRO = "[DATO_BORRADO]"
+# Centinela de _buscar: la fila existe pero no se descifra con la clave actual.
+_ILEGIBLE = object()
 
 
 # ¤seguridad-canal
@@ -83,13 +96,17 @@ class GestorSecretosOperativos:
         self._audit = audit_manager
         self._config = config or {}
         cfg_pii = self._config.get("pii") if isinstance(self._config.get("pii"), dict) else {}
-        clave_str = (
+        # T-562 R1/R8: el orden de búsqueda no cambia (config de PII, config plana, entorno).
+        clave_configurada = (
             cfg_pii.get("clave_boveda")
             or self._config.get("clave_boveda")
             or os.environ.get("PII_VAULT_KEY")
-            or CLAVE_DEFECTO_BOVEDA
         )
-        self._clave = derivar_clave(clave_str)
+        self.clave_efimera = not clave_configurada
+        if self.clave_efimera:
+            _LOG.warning(_AVISO_CLAVE_EFIMERA)  # R2: un aviso, sin datos
+        # R3/R4: sin clave, la efímera del proceso compartida con la bóveda de PII; nunca una constante.
+        self._clave = derivar_clave(clave_configurada or clave_efimera_del_proceso())
         self._gestor_intentos = gestor_intentos or GestorIntentosReserva()
 
     # ¤seguridad-canal
@@ -138,7 +155,12 @@ class GestorSecretosOperativos:
 
     # ¤seguridad-canal
     def obtener_secreto(self, token_o_marcador: str) -> str | None:
-        """Descifra y obtiene el valor real del secreto almacenado en la bóveda."""
+        """Descifra y obtiene el valor real del secreto almacenado en la bóveda (None si no existe o es ilegible)."""
+        valor = self._buscar(token_o_marcador)
+        return None if valor is _ILEGIBLE else valor  # type: ignore[return-value]
+
+    def _buscar(self, token_o_marcador: str) -> Any:
+        """Valor en claro, None si no existe o _ILEGIBLE si no se descifra con la clave actual (T-562 R5)."""
         limpio = self.normalizar_identificador(token_o_marcador)
         marcador = self.formato_marcador(limpio)
 
@@ -155,7 +177,12 @@ class GestorSecretosOperativos:
                     (ahora, clave),
                 )
                 self._conn.commit()
-                return descifrar_valor(fila["valor_cifrado"], self._clave)
+                try:
+                    return descifrar_valor(fila["valor_cifrado"], self._clave)
+                except InvalidTag:
+                    # R5/R7: solo InvalidTag; la fila no se borra ni se sobrescribe y el aviso no lleva datos.
+                    _LOG.warning(_AVISO_FILA_ILEGIBLE)
+                    return _ILEGIBLE
         return None
 
     # ¤seguridad-canal
@@ -163,7 +190,9 @@ class GestorSecretosOperativos:
         """Reemplaza los marcadores [[SECRETO:...]] por su valor en claro."""
         def _reemplazo(coincidencia: re.Match[str]) -> str:
             identificador = coincidencia.group(1)
-            valor = self.obtener_secreto(identificador)
+            valor = self._buscar(identificador)
+            if valor is _ILEGIBLE:
+                return _MARCADOR_NEUTRO  # R6: decisión 2 del CTO
             return valor if valor is not None else coincidencia.group(0)
 
         return RX_MARCADOR_SECRETO.sub(_reemplazo, texto)
