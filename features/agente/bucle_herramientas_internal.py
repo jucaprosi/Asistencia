@@ -5,6 +5,8 @@
 from __future__ import annotations
 
 import json
+import os
+import re
 import threading
 import time
 from decimal import Decimal
@@ -21,6 +23,22 @@ from features.agente.tipos import (
     TopeIteraciones,
 )
 from features.herramientas_glamping.herramientas_glamping_service import EntradaInvalida
+
+_PATRON_VARIABLE = re.compile(r"\$\{([A-Z][A-Z0-9_]*)(?::-([^}]*))?\}")
+
+
+# ¤agente-enrutador
+def _resolver_contacto(valor: Any) -> str:
+    """T-536 R1: ``${VAR:-defecto}`` toma la variable de entorno o el defecto (vacío); otro texto, tal cual.
+
+    Propio de la sala: ``cargar_config`` no resuelve variables. Un marcador que no se pudo resolver da vacío, para
+    no interpolar nunca un ``${…}`` literal en el texto al huésped.
+    """
+    texto = str(valor or "").strip()
+    resuelto = _PATRON_VARIABLE.sub(
+        lambda m: os.environ.get(m.group(1), "") or (m.group(2) or ""), texto
+    ).strip()
+    return "" if "${" in resuelto else resuelto
 
 __all__ = ["BucleHerramientas", "HERRAMIENTAS_CON_PROPIEDAD_OBLIGATORIA"]
 
@@ -430,23 +448,28 @@ class BucleHerramientas:
         """Entrega el contacto humano configurado y registra motivo en traza (RF-AG-05, RF-MCP-06)."""
         propiedades = self._config.get("propiedades", {})
         prop_cfg = propiedades.get(propiedad_id or "glamping", {})
-        contacto = prop_cfg.get("contacto_humano") or self._config.get("escalamiento", {}).get("contacto_humano_defecto", "+593991234567")
+        # T-536 R1/R3: el contacto llega por variable de entorno; sin valor, no hay número.
+        contacto = _resolver_contacto(prop_cfg.get("contacto_humano")) or _resolver_contacto(
+            self._config.get("escalamiento", {}).get("contacto_humano_defecto")
+        )
+        # T-536 R2: sin contacto, el texto omite « al {contacto}» y deja el resto igual.
+        al_contacto = f" al {contacto}" if contacto else ""
         gestor = prop_cfg.get("nombre_gestor") or self._config.get("escalamiento", {}).get("nombre_gestor_defecto", "Gestor de Servicio")
 
         if motivo == "limite_iteraciones":
             texto = (
                 f"Hemos detectado dificultad procesando tu consulta tras varios intentos automáticos. "
-                f"Para brindarte atención inmediata sin errores, te comunicamos con nuestro gestor humano: {gestor} al {contacto}."
+                f"Para brindarte atención inmediata sin errores, te comunicamos con nuestro gestor humano: {gestor}{al_contacto}."
             )
         elif motivo in ("herramienta_fallida", "herramienta_caida"):
             texto = (
                 f"En este momento el servicio del sistema presenta una intermitencia y no puedo consultar la información en tiempo real. "
-                f"No quiero entregarte datos incorrectos o desactualizados. Te ofrezco comunicarte directamente con {gestor} al {contacto} para ayudarte con gusto."
+                f"No quiero entregarte datos incorrectos o desactualizados. Te ofrezco comunicarte directamente con {gestor}{al_contacto} para ayudarte con gusto."
             )
         else:
             texto = (
                 f"Nuestro asistente está experimentando lentitud o dificultades temporales de conexión. "
-                f"Para garantizar una respuesta oportuna, por favor comunícate con {gestor} al {contacto}."
+                f"Para garantizar una respuesta oportuna, por favor comunícate con {gestor}{al_contacto}."
             )
 
         return Respuesta(

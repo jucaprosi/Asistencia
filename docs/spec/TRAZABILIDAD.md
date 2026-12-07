@@ -63,7 +63,7 @@ Archivo generado por `scripts/generar_trazabilidad.py`. No se edita a mano.
 | RF-SEC-06 | T-102, T-523 | plataforma.feature: Audit log inalterable |
 | RF-SEC-07 | T-304 | plataforma.feature: Aislamiento por propiedad en la base |
 | RF-SEC-08 | T-304, T-423 | checkin.feature: Un código de reserva ajeno no abre las instrucciones<br>checkin.feature: Los secretos operativos no pasan por el modelo |
-| RF-PRIV-01 | T-102, T-467, T-422, T-509, T-425, T-427, T-476, T-484, T-486, T-513, T-494, T-496, T-495, T-497, T-498, T-517 | privacidad.feature: Aviso en el primer contacto |
+| RF-PRIV-01 | T-102, T-558, T-467, T-422, T-509, T-425, T-427, T-476, T-484, T-486, T-513, T-494, T-496, T-495, T-497, T-498, T-517 | privacidad.feature: Aviso en el primer contacto |
 | RF-PRIV-02 | T-102, T-425, T-499 | plataforma.feature: Inventario completo |
 | RF-PRIV-03 | T-401, T-470, T-472, T-443, T-446, T-469, T-473, T-489, T-490, T-491, T-518, T-519, T-520, T-521, T-522 | privacidad.feature: Retención automática |
 | RF-PRIV-04 | T-401, S-3, T-469, T-474, T-475, T-477, T-478, T-479, T-480, T-482, T-481, T-483, T-493, T-541, T-544, T-542 | privacidad.feature: Eliminación por criptoborrado |
@@ -82,7 +82,7 @@ Archivo generado por `scripts/generar_trazabilidad.py`. No se edita a mano.
 | RF-MCP-07 | T-203 | plataforma.feature: Herramientas internas de CRM |
 | RF-MCP-08 | T-504 | plataforma.feature: El vendedor no se declara en la entrada |
 | RF-MCP-09 | T-504, T-435 | plataforma.feature: Consulta sin período |
-| RF-PAN-01 | T-303, T-901, T-439, T-448, T-533, T-545 | seguridad.feature: Acceso al panel<br>seguridad.feature: Correo no registrado<br>seguridad.feature: Demasiados intentos |
+| RF-PAN-01 | T-303, T-901, T-439, T-448, T-533, T-545, T-560 | seguridad.feature: Acceso al panel<br>seguridad.feature: Correo no registrado<br>seguridad.feature: Demasiados intentos |
 | RF-PAN-02 | T-505 | ventas.feature: Validar una venta<br>ventas.feature: Conflicto entre dos usuarios |
 | RF-PAN-03 | T-505 | plataforma.feature: Detalle de venta<br>plataforma.feature: Desglose de comisión |
 | RF-PAN-04 | T-604, T-437, T-438, T-451, T-526 | comisiones.feature: Tablero que cuadra<br>plataforma.feature: Estado de cuenta por vendedor |
@@ -100,7 +100,7 @@ Archivo generado por `scripts/generar_trazabilidad.py`. No se edita a mano.
 | RF-WEB-02 | T-205 | web_publica.feature: Buscar por fechas<br>web_publica.feature: El PMS no responde durante la búsqueda |
 | RF-WEB-03 | T-205, T-538 | web_publica.feature: Comparar propiedades |
 | RF-WEB-04 | T-105, T-205, T-555 | web_publica.feature: Pasar a WhatsApp con contexto<br>web_publica.feature: La web no reserva |
-| RF-WEB-05 | T-105, T-548 | web_publica.feature: Exceso de consultas |
+| RF-WEB-05 | T-105, T-548, T-559 | web_publica.feature: Exceso de consultas |
 | RF-WEB-06 | T-105 | web_publica.feature: Calidad pública |
 | RF-ANF-01 | T-305, T-404, T-464 | anfitriones.feature: Alta de un anfitrión<br>anfitriones.feature: Alta sin términos aceptados |
 | RF-ANF-02 | T-305, T-404 | anfitriones.feature: El equipo publica un hospedaje |
@@ -117,7 +117,7 @@ Archivo generado por `scripts/generar_trazabilidad.py`. No se edita a mano.
 | RNF-05 | T-410, T-452 | por árbitro de la tabla del PRD |
 | RNF-06 | T-410, T-411 | por árbitro de la tabla del PRD |
 | RNF-07 | T-401, T-551, T-552, T-554 | por árbitro de la tabla del PRD |
-| RNF-08 | T-110, T-902, T-903, T-555, T-556, T-557 | por árbitro de la tabla del PRD |
+| RNF-08 | T-110, T-558, T-902, T-903, T-555, T-556, T-557 | por árbitro de la tabla del PRD |
 | RNF-09 | T-601, T-611 | por árbitro de la tabla del PRD |
 | RNF-10 | T-210, T-410, T-411, T-611, T-902, T-441, T-442, T-448, T-487 | por árbitro de la tabla del PRD |
 | RNF-11 | T-110 | por árbitro de la tabla del PRD |

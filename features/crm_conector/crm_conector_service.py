@@ -540,23 +540,27 @@ class CRMConectorService:
 
         # Escenario: Escalamiento antes de la fase 4 (instalación sin bandeja activa)
         if not bandeja_activa:
-            contacto_configurado = str(
-                self._config.get("contacto_humano_escalamiento", "+593999999999")
-            )
-            if self._observabilidad is not None and hasattr(self._observabilidad, "log"):
+            # T-537 R1/R3: el contacto llega por CRM_CONTACTO_ESCALAMIENTO; ningún número por defecto ni en los logs.
+            contacto_configurado = str(self._config.get("contacto_humano_escalamiento") or "").strip()
+            hay_observabilidad = self._observabilidad is not None and hasattr(self._observabilidad, "log")
+            if hay_observabilidad:
                 self._observabilidad.log(
                     "WARN",
                     "escalamiento_sin_bandeja",
                     conversacion_id=conv_id,
                     motivo=motivo,
-                    contacto_entregado=contacto_configurado,
                 )
-            return {
-                "contacto_humano": contacto_configurado,
+            respuesta: dict[str, Any] = {
                 "motivo": motivo,
                 "bandeja_activa": False,
                 "canal": "whatsapp",
             }
+            if contacto_configurado:
+                respuesta["contacto_humano"] = contacto_configurado
+            elif hay_observabilidad:
+                # T-537 R2: sin contacto se omite la clave y se avisa, sin otro dato.
+                self._observabilidad.log("WARN", "escalamiento_sin_contacto")
+            return respuesta
 
         # Bandeja activa: procede con handoff normal
         handoff_id = self.solicitar_handoff(
