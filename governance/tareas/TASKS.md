@@ -96,7 +96,10 @@
 | **Ola 42** | `T-522` (pasillo) · `T-464` (`panel_operativo`) · `T-539` (`panel_operativo`) | Purga programada con el plazo de 12 meses; «Con el equipo» en lugar de «Handoffs» |
 | **Ola 43** | `T-533` (`panel_operativo`) · `T-534` (`canal_whatsapp`) · `T-535` (`pms_conector`) · `T-536` (`agente`) | WhatsApp caído o incierto; contactos de emergencia y humano sin números inventados |
 | **Ola 44** | `T-537` (`crm_conector`) · `T-538` (`web_huespedes`) · `T-540` (`panel_operativo`) · `T-541` (`seguridad`) | Contacto de escalamiento y WhatsApp público sin números inventados; Service Worker sin precarga a medias; diario de supresiones |
-| **Ola 45** | `T-542` (`infraestructura`) · `T-544` (pasillo) | Bucket del diario, restauración en cuatro pasos y variables nuevas; producción sin sal ni diario efímeros |
+| **Ola 45** | `T-542` (`infraestructura`) · `T-544` (pasillo) · `T-545` (`panel_operativo`) · `T-546` (`arm_jarvis`) | Bucket del diario, restauración en cuatro pasos y variables nuevas; producción sin sal ni diario efímeros; límite de /sesion/codigo; nombre del vendedor en las plantillas |
+| **Ola 46** | `T-547` (pasillo) · `T-548` (`web_huespedes`) · `T-549` (`infraestructura`) · `T-551` (`panel_operativo`) | El adaptador del ARM sin relleno «Vendedor»; IP del cliente de la web pública desde la derecha; certificado en el artefacto de CI; XSS almacenado del panel |
+| **Ola 47** | `T-550` (`panel_operativo`) | Errores del panel en la página, sin alert() |
+| **Ola 48** | `T-552` (pasillo) | CSP del panel |
 
 Estados: `pendiente` → `boceto` → `sellada` · `bloqueada`.
 
@@ -2395,6 +2398,7 @@ depende_de = ["T-426", "T-432"]
 bloqueada_por = []
 propiedad = [
   "features/canal_whatsapp/envio_internal.py",
+  "features/canal_whatsapp/canal_whatsapp_service.py",
   "features/canal_whatsapp/cliente_meta_internal.py",
   "features/canal_whatsapp/medios_internal.py",
   "docs/modulos/canal_whatsapp.md",
@@ -2408,11 +2412,12 @@ consume = []
 arbitro = "tests/canal_whatsapp/test_t440_falla_cerrada.py; arnés Exit Code 0"
 [limites]
 "features/canal_whatsapp/envio_internal.py" = "Solo _ejecutar_con_reintentos."
+"features/canal_whatsapp/canal_whatsapp_service.py" = "Solo envio_disponible y su export (R9)."
 "features/canal_whatsapp/cliente_meta_internal.py" = "Solo el atributo reintentable de ErrorClienteMeta y los puntos de ClienteMeta que lo fijan."
 "features/canal_whatsapp/medios_internal.py" = "Solo la rama sin cliente y el log MEDIO_DESCARGADO de descargar_medio."
 "docs/modulos/canal_whatsapp.md" = "Solo la sección nueva de esta ficha."
 "tests/integracion/test_fase4.py" = "Solo inyectar el cliente de Meta simulado."
-"tests/integracion/test_fase7.py" = "Solo inyectar el cliente de Meta simulado."
+"tests/integracion/test_fase7.py" = "Solo inyectar el cliente de Meta simulado en la fixture contenedor_fase7 y en los tres casos citados en la spec, sin cambiar sus afirmaciones."
 "tests/integracion/test_terminal_movil_despliegue.py" = "Solo inyectar el cliente de Meta simulado."
 ```
 Entregables: nada marcado `sent` sin envío; registros sin identificadores en claro, tampoco en logs propios del cliente (A13); solo se reintenta lo que Meta no llegó a recibir (R7 y R8, enmienda del 2026-12-06).
@@ -4868,6 +4873,230 @@ arbitro = "tests/app_core/test_t544_produccion_sin_efimeros.py; tests/app_core; 
 "tests/app_core/test_inferencia_obligatoria_en_produccion.py" = "Solo añadir WEB_IP_HMAC_SECRET y DIARIO_SUPRESIONES_URI (gs://) al entorno de los casos de éxito."
 ```
 Entregables: en producción, sin secreto de IP de la web pública o sin diario de supresiones en Cloud Storage, el arranque se niega con un mensaje fijo.
+
+### T-545 — Panel operativo: límite de frecuencia de /sesion/codigo y purga de códigos vencidos
+`¤panel-operativo`
+```toml
+id = "T-545"
+ola = 45
+fase = 9
+estado = "pendiente"
+sala = "panel_operativo"
+rol = "¤¤backend-developer"
+requisitos = ["RF-PAN-01"]
+depende_de = ["T-533"]
+bloqueada_por = []
+propiedad = [
+  "features/panel_operativo/panel_operativo_service.py",
+  "docs/modulos/panel_operativo.md",
+  "features/panel_operativo/sesiones_internal.py",
+  "features/panel_operativo/persistencia_internal.py",
+  "features/panel_operativo/bff_internal.py",
+  "features/panel_operativo/config_panel_operativo.yaml",
+  "tests/panel_operativo/test_t545_limite_codigo.py",
+]
+crea = ["tests/panel_operativo/test_t545_limite_codigo.py"]
+consume = []
+arbitro = "tests/panel_operativo/test_t545_limite_codigo.py; tests/panel_operativo; tests/e2e; humo Playwright; arnés Exit Code 0"
+[limites]
+"features/panel_operativo/sesiones_internal.py" = "Solo los límites, el registro y la purga en solicitar_codigo, y los parámetros reloj y observabilidad de GestorSesiones."
+"features/panel_operativo/persistencia_internal.py" = "Solo la tabla solicitudes_codigo, sus consultas y purgar_codigos."
+"features/panel_operativo/bff_internal.py" = "Solo POST /sesion/codigo: la IP del cliente y la respuesta 429."
+"features/panel_operativo/config_panel_operativo.yaml" = "Solo acceso.limites y acceso.proxies_confiables."
+"features/panel_operativo/panel_operativo_service.py" = "Solo solicitar_codigo (parámetro ip), reloj_sesiones y observabilidad para GestorSesiones, proxies_confiables y el auxiliar privado que expande las variables de acceso."
+"docs/modulos/panel_operativo.md" = "Solo la tabla solicitudes_codigo, la purga y el límite, junto a codigos_acceso."
+```
+Entregables: como mucho 3 códigos por correo y 10 por IP cada 15 minutos, igual para todos los correos; solo claves HMAC en la tabla; purga de códigos vencidos. Prioridad alta, antes del tráfico real.
+
+### T-546 — ARM: el nombre del vendedor en sus plantillas
+`¤arm-jarvis`
+```toml
+id = "T-546"
+ola = 45
+fase = 9
+estado = "pendiente"
+sala = "arm_jarvis"
+rol = "¤¤backend-developer"
+requisitos = ["RF-ARM-06"]
+depende_de = ["T-543"]
+bloqueada_por = []
+propiedad = [
+  "features/arm_jarvis/notificador_internal.py",
+  "features/arm_jarvis/dobles_internal.py",
+  "tests/arm_jarvis/test_t546_nombre_en_plantillas.py",
+]
+crea = ["tests/arm_jarvis/test_t546_nombre_en_plantillas.py"]
+consume = []
+arbitro = "tests/arm_jarvis/test_t546_nombre_en_plantillas.py; tests/arm_jarvis; arnés Exit Code 0"
+[limites]
+"features/arm_jarvis/notificador_internal.py" = "Solo los parámetros de enviar_plantilla y el nombre en enviar."
+"features/arm_jarvis/dobles_internal.py" = "Solo el argumento nombre de DobleCanalWhatsApp.enviar."
+```
+Entregables: las plantillas del ARM llevan el nombre del vendedor como primera variable y enviar lo recibe por palabra clave. Prioridad media.
+
+---
+
+## Ola 46 — El ARM sin relleno en las plantillas
+
+### T-547 — Pasillo central: el adaptador del ARM usa el nombre y deja de rellenar con «Vendedor»
+`¤pasillo-central`
+```toml
+id = "T-547"
+ola = 46
+fase = 9
+estado = "pendiente"
+sala = "pasillo_central"
+rol = "¤¤backend-developer"
+requisitos = ["RF-ARM-06", "RF-GW-03"]
+depende_de = ["T-546", "T-442", "T-427"]
+bloqueada_por = []
+propiedad = [
+  "app_core/contenedor.py",
+  "tests/app_core/test_t547_plantillas_con_nombre.py",
+]
+crea = ["tests/app_core/test_t547_plantillas_con_nombre.py"]
+consume = ["canal_whatsapp_service"]
+arbitro = "tests/app_core/test_t547_plantillas_con_nombre.py; tests/app_core; tests/integracion; arnés Exit Code 0"
+[limites]
+"app_core/contenedor.py" = "Solo _AdaptadorCanalParaArm: el nombre en la conversión de enviar y el relleno de enviar_plantilla."
+```
+Entregables: el adaptador pone el nombre del vendedor como primera variable y ya no rellena con «Vendedor». Retira el límite declarado de T-442. Prioridad media.
+
+### T-548 — Web pública: la IP del cliente desde la derecha de X-Forwarded-For
+`¤web-huespedes`
+```toml
+id = "T-548"
+ola = 46
+fase = 9
+estado = "pendiente"
+sala = "web_huespedes"
+rol = "¤¤backend-developer"
+requisitos = ["RF-WEB-05"]
+depende_de = ["T-538"]
+bloqueada_por = []
+propiedad = [
+  "features/web_huespedes/rutas.py",
+  "features/web_huespedes/web_huespedes_service.py",
+  "features/web_huespedes/config_web_huespedes.yaml",
+  "tests/web_huespedes/test_t548_ip_cliente.py",
+]
+crea = ["tests/web_huespedes/test_t548_ip_cliente.py"]
+consume = []
+arbitro = "tests/web_huespedes/test_t548_ip_cliente.py; tests/web_huespedes; tests/e2e; arnés Exit Code 0"
+[limites]
+"features/web_huespedes/rutas.py" = "Solo _extraer_ip_cliente y su llamada."
+"features/web_huespedes/web_huespedes_service.py" = "Solo la lectura de limites.proxies_confiables en el constructor y proxies_confiables."
+"features/web_huespedes/config_web_huespedes.yaml" = "Solo limites.proxies_confiables."
+```
+Entregables: el límite por IP de la web pública no se esquiva cambiando la primera entrada de X-Forwarded-For. Prioridad alta, antes de abrir la web pública.
+
+### T-549 — Infraestructura: CI publica el certificado .test_verdict.json y falla si no existe
+`¤infra-hibrida`
+```toml
+id = "T-549"
+ola = 46
+fase = 9
+estado = "pendiente"
+sala = "infraestructura"
+rol = "¤¤devops-engineer"
+requisitos = ["RNF-12", "RF-OBS-04"]
+depende_de = []
+bloqueada_por = []
+propiedad = [
+  "scripts/comprobar_certificado.py",
+  ".github/workflows/ci.yml",
+  "tests/test_t549_ci_certificado.py",
+]
+crea = ["tests/test_t549_ci_certificado.py", "scripts/comprobar_certificado.py"]
+consume = []
+arbitro = "tests/test_t549_ci_certificado.py; arnés Exit Code 0"
+[limites]
+".github/workflows/ci.yml" = "Solo el paso Publicar certificado y un paso nuevo inmediatamente antes que comprueba el certificado."
+```
+Entregables: el artefacto test_verdict de CI contiene .test_verdict.json y CI falla si el certificado falta o no trae veredicto. Prioridad media.
+
+### T-551 — Panel operativo: todo dato del servidor se pinta escapado (XSS almacenado)
+`¤panel-operativo`
+```toml
+id = "T-551"
+ola = 46
+fase = 9
+estado = "pendiente"
+sala = "panel_operativo"
+rol = "¤¤security-engineer"
+requisitos = ["RF-PAN-10", "RNF-07"]
+depende_de = ["T-533", "T-539"]
+bloqueada_por = []
+propiedad = [
+  "features/panel_operativo/estaticos/app.js",
+  "features/panel_operativo/estaticos/index.html",
+  "features/panel_operativo/ui/tests/seguridad/xss_panel.spec.ts",
+  "tests/panel_operativo/test_t551_sin_interpolacion_cruda.py",
+]
+crea = ["features/panel_operativo/ui/tests/seguridad/xss_panel.spec.ts", "tests/panel_operativo/test_t551_sin_interpolacion_cruda.py"]
+consume = []
+arbitro = "tests/panel_operativo/test_t551_sin_interpolacion_cruda.py; features/panel_operativo/ui/tests/seguridad/xss_panel.spec.ts; tests/panel_operativo; humo Playwright; arnés Exit Code 0"
+[limites]
+"features/panel_operativo/estaticos/app.js" = "Solo escaparHtml, las interpolaciones del inventario, todos los atributos on…= (pasan a data-* con addEventListener) y las clases cerradas."
+"features/panel_operativo/estaticos/index.html" = "Solo el onclick de cerrar sesión, que pasa a data-accion."
+```
+Entregables: ningún dato del servidor se ejecuta en el panel; ids en data-* con listeners; guarda de fuente sin interpolaciones crudas. Prioridad alta; condición del CTO: no hay tráfico real de WhatsApp sin esta ficha en main.
+
+---
+
+## Ola 47 — Errores del panel en la página
+
+### T-550 — Panel operativo: los errores se muestran en la página, no con alert()
+`¤panel-operativo`
+```toml
+id = "T-550"
+ola = 47
+fase = 9
+estado = "pendiente"
+sala = "panel_operativo"
+rol = "¤¤frontend-developer"
+requisitos = ["RF-PAN-10", "RF-PAN-11"]
+depende_de = ["T-533", "T-539", "T-551"]
+bloqueada_por = []
+propiedad = [
+  "features/panel_operativo/estaticos/app.js",
+  "features/panel_operativo/ui/tests/acceso/whatsapp_no_disponible.spec.ts",
+  "features/panel_operativo/ui/tests/avisos/avisos_en_pagina.spec.ts",
+  "tests/panel_operativo/test_t550_sin_alert.py",
+]
+crea = ["features/panel_operativo/ui/tests/avisos/avisos_en_pagina.spec.ts", "tests/panel_operativo/test_t550_sin_alert.py"]
+consume = []
+arbitro = "tests/panel_operativo/test_t550_sin_alert.py; features/panel_operativo/ui/tests/avisos/avisos_en_pagina.spec.ts; tests/panel_operativo; humo Playwright; arnés Exit Code 0"
+[limites]
+"features/panel_operativo/estaticos/app.js" = "Solo las 11 llamadas a alert() del inventario y el auxiliar que pinta el aviso junto al control."
+"features/panel_operativo/ui/tests/acceso/whatsapp_no_disponible.spec.ts" = "Solo el caso lo escrito no se borra, que lee el aviso de la página en lugar del diálogo."
+```
+Entregables: ningún alert() en el panel; cada error se ve junto al control que falló, con role alert, y los informativos con role status. Prioridad media.
+
+---
+
+## Ola 48 — CSP del panel
+
+### T-552 — Pasillo: el panel se sirve con Content-Security-Policy
+`¤panel-operativo`
+```toml
+id = "T-552"
+ola = 48
+fase = 9
+estado = "pendiente"
+sala = "pasillo_central"
+rol = "¤¤backend-developer"
+requisitos = ["RF-PAN-10", "RNF-07"]
+depende_de = ["T-550", "T-551"]
+bloqueada_por = []
+propiedad = ["app_core/panel_crm_router.py", "tests/app_core/test_t552_csp_panel.py"]
+crea = ["tests/app_core/test_t552_csp_panel.py"]
+consume = ["panel_operativo_service"]
+arbitro = "tests/app_core/test_t552_csp_panel.py; tests/app_core; humo Playwright; arnés Exit Code 0"
+[limites]
+"app_core/panel_crm_router.py" = "Solo la cabecera Content-Security-Policy en /panel, /panel/ y /panel/estaticos."
+```
+Entregables: CSP con script-src 'self' sin unsafe-inline en todo lo que sirve el panel. Prioridad alta; defensa en profundidad de T-551.
 
 ---
 

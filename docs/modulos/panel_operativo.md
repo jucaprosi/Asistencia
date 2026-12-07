@@ -257,7 +257,7 @@ class PanelOperativoService:
 ```sql
 CREATE TABLE panel.codigos_acceso (
   codigo_id        uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  usuario_id       uuid NOT NULL,
+  usuario_id       text NOT NULL,
   codigo_hash      text NOT NULL,
   intentos         integer NOT NULL DEFAULT 0 CHECK (intentos BETWEEN 0 AND 5),
   expira_en        timestamptz NOT NULL,
