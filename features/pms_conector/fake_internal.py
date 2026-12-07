@@ -369,7 +369,7 @@ class FakePMS(PMSConnector):
                 wifi_red="Glamping_Huespedes",
                 wifi_clave_token="[[SECRETO:wifi_glamping_imbabura]]",
                 normas=("No fumar dentro del domo", "Silencio desde las 22:00"),
-                contacto_emergencia="+593991112233",
+                contacto_emergencia="",
             )
         return InstruccionesCheckin(
             propiedad=prop.nombre if prop else "Departamentos Ibarra Centro",
@@ -379,7 +379,7 @@ class FakePMS(PMSConnector):
             wifi_red="Departamentos_Ibarra_Fibra",
             wifi_clave_token="[[SECRETO:wifi_ibarra_centro]]",
             normas=("No fiestas ni eventos", "Mascotas bajo petición previa"),
-            contacto_emergencia="+593994445566",
+            contacto_emergencia="",
         )
 
     def registrar_incidencia(self, incidencia: Incidencia, clave_idempotencia: str) -> Incidencia:
