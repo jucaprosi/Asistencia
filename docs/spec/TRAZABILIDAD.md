@@ -24,7 +24,7 @@ Archivo generado por `scripts/generar_trazabilidad.py`. No se edita a mano.
 | RF-RAG-01 | T-201 | conocimiento.feature: Cambio de política |
 | RF-RAG-02 | T-201 | plataforma.feature: Fragmentación por secciones |
 | RF-RAG-03 | T-201, T-484, T-445, T-485 | conocimiento.feature: Filtro por propiedad |
-| RF-RAG-04 | T-201 | conocimiento.feature: Pregunta fuera del corpus |
+| RF-RAG-04 | T-201, T-531 | conocimiento.feature: Pregunta fuera del corpus |
 | RF-RAG-05 | T-201 | plataforma.feature: Citación en la traza |
 | RF-RAG-06 | T-201 | plataforma.feature: Evaluación bajo umbral |
 | RF-PMS-01 | T-202 | plataforma.feature: Contrato del conector PMS |
@@ -71,7 +71,7 @@ Archivo generado por `scripts/generar_trazabilidad.py`. No se edita a mano.
 | RF-PRIV-06 | T-401, T-499 | plataforma.feature: Inventario completo |
 | RF-OBS-01 | T-103 | plataforma.feature: Logs sin datos personales |
 | RF-OBS-02 | T-103, T-414, T-459 | plataforma.feature: Traza por mensaje |
-| RF-OBS-03 | T-402, T-416, T-413 | plataforma.feature: Evaluación bajo umbral |
+| RF-OBS-03 | T-402, T-416, T-413, T-531, T-532 | plataforma.feature: Evaluación bajo umbral |
 | RF-OBS-04 | T-402, T-447, T-455, T-452, T-443, T-528 | plataforma.feature: Alertas |
 | RF-MCP-01 | T-203 | reservas.feature: Consulta con disponibilidad<br>reservas.feature: Consulta sin disponibilidad |
 | RF-MCP-02 | T-203 | reservas.feature: Consulta con disponibilidad |
