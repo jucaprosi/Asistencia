@@ -5092,7 +5092,7 @@ crea = ["tests/web_huespedes/test_t559_sin_proxy.py"]
 consume = []
 arbitro = "tests/web_huespedes/test_t559_sin_proxy.py; arnés Exit Code 0"
 [limites]
-"tests/web_huespedes/test_t559_sin_proxy.py" = "Solo A3b; la prueba pasa sobre el código de T-548 y debe matar m3b."
+"tests/web_huespedes/test_t559_sin_proxy.py" = "Solo A3b y A3c; las pruebas pasan sobre el código de T-548 y deben matar m3b y m3c."
 ```
 Entregables: la prueba de N=0 que le faltaba a T-548; su exigencia es que muera la mutación, no un rojo que falle. Prioridad media.
 
