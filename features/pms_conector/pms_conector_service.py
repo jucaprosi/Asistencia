@@ -134,7 +134,12 @@ class PMSConectorService:
         if nombre == "fake":
             return FakePMS(reloj=self._reloj)
         if nombre == "plataforma":
-            return PlataformaPMS(conexion=self._conn, reloj=self._reloj)
+            # T-535 R1: cada valor del mapa se resuelve uno a uno; _resolver_valor no es recursivo.
+            contactos = {
+                str(propiedad): str(_resolver_valor(valor) or "")
+                for propiedad, valor in dict(self._config.get("contactos_emergencia") or {}).items()
+            }
+            return PlataformaPMS(conexion=self._conn, reloj=self._reloj, contactos_emergencia=contactos)
         return FakePMS(reloj=self._reloj)
 
     @property

@@ -4,6 +4,7 @@
 """Implementación de plataforma propia para calendario, tarifas y reservas (RF-PMS-02, RF-PMS-07, RF-PMS-08)."""
 from __future__ import annotations
 
+import logging
 import sqlite3
 import threading
 from datetime import date, datetime, timedelta, timezone
@@ -32,6 +33,8 @@ from features.pms_conector.tipos import (
     UnidadInexistente,
 )
 
+_registro = logging.getLogger("features.pms_conector.plataforma")
+
 
 # ¤pms-conector
 def _hoy_ecuador(instante: datetime | None = None) -> date:
@@ -49,8 +52,11 @@ class PlataformaPMS(PMSConnector):
         anfitriones_unidades: Mapping[str, str] | None = None,
         *,
         reloj: Callable[[], date] | None = None,
+        contactos_emergencia: Mapping[str, str] | None = None,
     ) -> None:
         self._reloj = _hoy_ecuador if reloj is None else reloj
+        # T-535 R1: contacto de emergencia por propiedad, ya resuelto desde la configuración.
+        self._contactos_emergencia = dict(contactos_emergencia or {})
         self._conn = conexion or inicializar_base_datos()
         self._lock = threading.RLock()
         self._secuencia_reservas: int = 1
@@ -523,7 +529,7 @@ class PlataformaPMS(PMSConnector):
         with self._lock:
             cur = self._conn.execute(
                 """
-                SELECT r.codigo_reserva, r.unidad_id, r.estado, p.nombre as prop_nombre, p.direccion as prop_direccion, u.wifi_ref, u.acceso_ref
+                SELECT r.codigo_reserva, r.unidad_id, r.estado, p.propiedad_id, p.nombre as prop_nombre, p.direccion as prop_direccion, u.wifi_ref, u.acceso_ref
                 FROM pms.reservas_ref r
                 JOIN pms.propiedades p ON r.propiedad_id = p.propiedad_id
                 JOIN pms.unidades u ON r.unidad_id = u.unidad_id
@@ -536,6 +542,12 @@ class PlataformaPMS(PMSConnector):
                 raise ReservaInexistente(f"Reserva '{codigo_reserva}' no encontrada")
 
             uid = fila["unidad_id"]
+            # T-535 R2: sin contacto configurado queda vacío y se avisa; nunca un número inventado.
+            contacto = str(self._contactos_emergencia.get(fila["propiedad_id"]) or "")
+            if not contacto:
+                _registro.warning(
+                    "PMS_CONTACTO_EMERGENCIA_NO_CONFIGURADO", extra={"propiedad_id": fila["propiedad_id"]}
+                )
             return InstruccionesCheckin(
                 propiedad=fila["prop_nombre"],
                 direccion=fila["prop_direccion"],
@@ -548,7 +560,7 @@ class PlataformaPMS(PMSConnector):
                     "Horario de silencio: 22:00 a 08:00",
                     "Mascotas permitidas con previo registro",
                 ),
-                contacto_emergencia="+593994445566",
+                contacto_emergencia=contacto,
             )
 
     def registrar_incidencia(self, incidencia: Incidencia, clave_idempotencia: str) -> Incidencia:
