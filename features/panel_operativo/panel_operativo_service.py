@@ -57,6 +57,19 @@ __all__ = [
 ]
 
 RUTA_CONFIG = Path(__file__).with_name("config_panel_operativo.yaml")
+
+# T-533 R7: textos de cara al equipo (UXUI Glamping, aceptados por el CTO).
+TEXTO_WHATSAPP_NO_DISPONIBLE_RESPUESTA = (
+    "No pudimos enviar tu mensaje por WhatsApp; el huésped no lo recibió. "
+    "Vuelve a intentarlo o comunícate con el huésped por otro medio."
+)
+TEXTO_INCIDENCIA_SIN_AVISO = (
+    "Incidencia resuelta, pero no pudimos avisar al huésped por WhatsApp. Avísale por otro medio."
+)
+TEXTO_HUESPED_SIN_TELEFONO = (
+    "Esta conversación no tiene el número del huésped, así que no podemos enviarle tu mensaje por WhatsApp. "
+    "Comunícate con el huésped por otro medio."
+)
 RUTA_ESTATICOS = Path(__file__).resolve().parent / "estaticos"
 RUTA_UI = Path(__file__).resolve().parent / "ui"
 # Carpetas de ui/ que escribe el arnés Playwright (dependencias, informes y resultados); ignoradas por git.
@@ -326,7 +339,7 @@ class PanelOperativoService:
         esperando_desde: datetime | None = None,
         mensajes: list[dict[str, Any]] | None = None,
         huesped_nombre: str = "Huésped",
-        huesped_telefono: str = "+593990000000",
+        huesped_telefono: str | None = None,
     ) -> None:
         self._handoffs[conversacion_id] = {
             "conversacion_id": conversacion_id,
@@ -418,7 +431,10 @@ class PanelOperativoService:
         h = self._handoffs[conversacion_id]
         self._verificar_acceso_zona(sesion, h["zona_id"])
 
-        telefono = h.get("huesped_telefono", "")
+        # T-533 R6: sin número no hay envío ni cambio en el historial.
+        telefono = h.get("huesped_telefono") or ""
+        if not telefono:
+            raise ErrorPanel("huesped_sin_telefono", TEXTO_HUESPED_SIN_TELEFONO)
         en_ventana = True
         if self._canal is not None and hasattr(self._canal, "en_ventana_24h"):
             en_ventana = self._canal.en_ventana_24h(telefono)
@@ -430,8 +446,12 @@ class PanelOperativoService:
             )
 
         if self._canal is not None and hasattr(self._canal, "enviar"):
-            from features.canal_whatsapp.canal_whatsapp_service import MensajeSaliente
-            self._canal.enviar(MensajeSaliente(destinatario=telefono, texto=texto))
+            from features.canal_whatsapp.canal_whatsapp_service import ErrorCanalWhatsapp, MensajeSaliente
+            try:
+                self._canal.enviar(MensajeSaliente(destinatario=telefono, texto=texto))
+            except ErrorCanalWhatsapp:
+                # T-533 R2: el mensaje no se añade; asignado_a, estado y el silencio del agente no cambian.
+                raise ErrorPanel("whatsapp_no_disponible", TEXTO_WHATSAPP_NO_DISPONIBLE_RESPUESTA) from None
         elif self._crm is not None and hasattr(self._crm, "enviar_mensaje"):
             self._crm.enviar_mensaje(conversacion_id, texto)
 
@@ -466,7 +486,7 @@ class PanelOperativoService:
         propiedad_id: str,
         zona_id: str,
         huesped_nombre: str = "Huésped",
-        huesped_telefono: str = "+593990000000",
+        huesped_telefono: str | None = None,
         estado: str = "activa",
         modo: str = "activo",
         mensajes: list[dict[str, Any]] | None = None,
@@ -505,7 +525,7 @@ class PanelOperativoService:
                     "propiedad_id": h.get("propiedad", "glamping_imbabura"),
                     "zona_id": h.get("zona_id", "imbabura_norte"),
                     "huesped_nombre": h.get("huesped_nombre", "Huésped"),
-                    "huesped_telefono": h.get("huesped_telefono", "+593990000000"),
+                    "huesped_telefono": h.get("huesped_telefono"),
                     "estado": "handoff" if h.get("estado") != "devuelto" else "resuelta",
                     "modo": "silencio" if h.get("estado") == "tomado" else "activo",
                     "creada_en": h.get("esperando_desde", datetime.now(timezone.utc)),
@@ -534,7 +554,7 @@ class PanelOperativoService:
                                     "propiedad_id": prop_id or "glamping_imbabura",
                                     "zona_id": "imbabura_norte" if (prop_id or "").startswith("glamping") else "imbabura_sur",
                                     "huesped_nombre": "Huésped",
-                                    "huesped_telefono": "+593990000000",
+                                    "huesped_telefono": None,
                                     "estado": est,
                                     "modo": mod,
                                     "creada_en": cr,
@@ -603,7 +623,7 @@ class PanelOperativoService:
                 "propiedad_id": h.get("propiedad", "glamping_imbabura"),
                 "zona_id": h.get("zona_id", "imbabura_norte"),
                 "huesped_nombre": h.get("huesped_nombre", "Huésped"),
-                "huesped_telefono": h.get("huesped_telefono", "+593990000000"),
+                "huesped_telefono": h.get("huesped_telefono"),
                 "estado": h.get("estado", "esperando"),
                 "modo": "silencio" if h.get("estado") == "tomado" else "activo",
                 "mensajes": h.get("mensajes", []),
@@ -630,7 +650,7 @@ class PanelOperativoService:
                     "propiedad_id": ctx.propiedad_id or "glamping_imbabura",
                     "zona_id": "imbabura_norte" if (ctx.propiedad_id or "").startswith("glamping") else "imbabura_sur",
                     "huesped_nombre": "Huésped",
-                    "huesped_telefono": "+593990000000",
+                    "huesped_telefono": None,
                     "estado": ctx.estado.value if hasattr(ctx.estado, "value") else str(ctx.estado),
                     "modo": ctx.modo.value if hasattr(ctx.modo, "value") else str(ctx.modo),
                     "mensajes": msgs,
@@ -705,18 +725,18 @@ class PanelOperativoService:
         if not texto or not texto.strip():
             raise ErrorPanel("mensaje_vacio", "El mensaje no puede estar vacío.")
         conv = self.detalle_inbox(sesion, conversacion_id)
-        telefono = conv.get("huesped_telefono") or "+593990000000"
+        # T-533 R5, R6: sin número no hay envío; nunca un número por defecto.
+        telefono = conv.get("huesped_telefono") or ""
+        if not telefono:
+            raise ErrorPanel("huesped_sin_telefono", TEXTO_HUESPED_SIN_TELEFONO)
 
-        if self._canal is not None:
-            if hasattr(self._canal, "enviar"):
-                try:
-                    from features.canal_whatsapp.canal_whatsapp_service import MensajeSaliente
-                    self._canal.enviar(MensajeSaliente(destinatario=telefono, texto=texto))
-                except Exception:
-                    try:
-                        self._canal.enviar(telefono, texto)
-                    except Exception:
-                        pass
+        if self._canal is not None and hasattr(self._canal, "enviar"):
+            from features.canal_whatsapp.canal_whatsapp_service import ErrorCanalWhatsapp, MensajeSaliente
+            try:
+                self._canal.enviar(MensajeSaliente(destinatario=telefono, texto=texto))
+            except ErrorCanalWhatsapp:
+                # T-533 R2, R3: el fallo se dice, sin reintentar con otra firma y sin tocar el historial.
+                raise ErrorPanel("whatsapp_no_disponible", TEXTO_WHATSAPP_NO_DISPONIBLE_RESPUESTA) from None
 
         if conversacion_id in self._conversaciones_inbox:
             self._conversaciones_inbox[conversacion_id].setdefault("mensajes", []).append({
@@ -738,7 +758,7 @@ class PanelOperativoService:
         categoria: str,
         prioridad: str,
         descripcion: str,
-        huesped_telefono: str = "+593990000000",
+        huesped_telefono: str | None = None,
     ) -> None:
         self._incidencias[incidencia_id] = {
             "incidencia_id": incidencia_id,
@@ -769,7 +789,8 @@ class PanelOperativoService:
             resultado.append(dict(inc))
         return tuple(resultado)
 
-    def resolver_incidencia(self, sesion: Sesion, incidencia_id: str, nota: str) -> None:
+    def resolver_incidencia(self, sesion: Sesion, incidencia_id: str, nota: str) -> dict[str, bool]:
+        """Resuelve la incidencia y dice si el huésped recibió el aviso por WhatsApp (T-533 R4)."""
         if incidencia_id not in self._incidencias:
             raise ErrorPanel("incidencia_no_encontrada", "Incidencia no encontrada.")
 
@@ -785,15 +806,18 @@ class PanelOperativoService:
         if self._pms is not None and hasattr(self._pms, "resolver_incidencia"):
             self._pms.resolver_incidencia(incidencia_id, nota, sesion.usuario_id)
 
-        telefono = inc.get("huesped_telefono", "")
-        if self._canal is not None and telefono:
-            if hasattr(self._canal, "enviar"):
-                from features.canal_whatsapp.canal_whatsapp_service import MensajeSaliente
-                mensaje = f"Su incidencia ha sido resuelta: {nota}"
-                try:
-                    self._canal.enviar(MensajeSaliente(destinatario=telefono, texto=mensaje))
-                except Exception:
-                    pass
+        huesped_avisado = False
+        telefono = inc.get("huesped_telefono") or ""
+        if self._canal is not None and telefono and hasattr(self._canal, "enviar"):
+            from features.canal_whatsapp.canal_whatsapp_service import ErrorCanalWhatsapp, MensajeSaliente
+            mensaje = f"Su incidencia ha sido resuelta: {nota}"
+            try:
+                self._canal.enviar(MensajeSaliente(destinatario=telefono, texto=mensaje))
+                huesped_avisado = True
+            except ErrorCanalWhatsapp:
+                # La incidencia queda resuelta igual (el PMS ya la cerró); el panel lo dice.
+                huesped_avisado = False
+        return {"huesped_avisado": huesped_avisado}
 
     # Desglose de comisión sin lógica de negocio propia (INV_PANEL_SIN_LOGICA)
     def desglose_comision(self, sesion: Sesion, venta_id: str) -> Mapping[str, Any]:

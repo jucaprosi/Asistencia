@@ -97,7 +97,7 @@ function renderizarAcceso() {
     contenedor.innerHTML = `
       <div class="pantalla-acceso tarjeta" style="max-width: 420px; margin: 40px auto;">
         <h1 class="marca" style="display: block; margin-bottom: 8px;">Código de Acceso</h1>
-        <p style="color: var(--texto-secundario); margin-bottom: 20px;">Ingresa el código de 6 dígitos enviado a tu WhatsApp.</p>
+        <p style="margin-bottom: 20px;">Si tu correo está registrado, te enviamos un código de 6 dígitos por WhatsApp. Ingrésalo aquí.</p>
         ${estadoAcceso.error ? `<div class="alerta alerta-error">${estadoAcceso.error}</div>` : ''}
         <form onsubmit="event.preventDefault(); verificarCodigo();">
           <div class="campo">
@@ -107,6 +107,7 @@ function renderizarAcceso() {
           <button type="submit" class="boton boton-primario" style="width: 100%; margin-bottom: 10px;" ${estadoAcceso.cargando ? 'disabled' : ''}>
             ${estadoAcceso.cargando ? 'Verificando...' : 'Entrar al panel'}
           </button>
+          <p style="color: var(--texto-secundario); font-size: 0.9em; margin-bottom: 10px;">¿No te llegó? Revisa el correo que escribiste o pide ayuda a quien administra el panel.</p>
           <button type="button" class="boton boton-secundario" style="width: 100%;" onclick="estadoAcceso.paso = 'correo'; estadoAcceso.error = null; renderizarAcceso();">
             Cambiar de correo
           </button>
