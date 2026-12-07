@@ -10,7 +10,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Any, Mapping
 
 from features.crm_conector.http_internal import AdaptadorHttpCRM
-from features.crm_conector.tipos import PublicacionVenta
+from features.crm_conector.tipos import CRMSinConfigurar, PublicacionVenta
 
 __all__ = [
     "calcular_proximo_intento",
@@ -129,6 +129,8 @@ def reintentar_publicacion_manual(
                 """,
                 (intentos, f"{codigo} OK: {respuesta}", venta_id, evento),
             )
+    except CRMSinConfigurar:
+        pass  # No hubo envío: la fila queda como está
     except Exception as exc:
         with conexion:
             conexion.execute(

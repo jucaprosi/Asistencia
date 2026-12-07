@@ -4,7 +4,6 @@
 """Adaptador HTTP configurable con firma HMAC-SHA256 y soporte para fixtures simulados (RF-CRM-03)."""
 from __future__ import annotations
 
-import json
 from datetime import datetime, timezone
 from typing import Any, Callable, Mapping
 
@@ -12,6 +11,7 @@ from features.crm_conector.firma_internal import calcular_firma, generar_cuerpo_
 from features.crm_conector.tipos import (
     ContactoDuplicado,
     CRMNoDisponible,
+    CRMSinConfigurar,
     LimiteDeTasa,
     WebhookRechazado,
 )
@@ -45,10 +45,9 @@ class AdaptadorHttpCRM:
         cabeceras: dict[str, str],
         cuerpo: bytes,
     ) -> tuple[int, str]:
-        """Transporte por defecto basado en urllib o respuesta simulada si no hay URL activa."""
-        if not url:
-            # En entorno local/offline sin URL externa configurada, responde exitoso
-            return 200, json.dumps({"status": "ok", "mensaje": "Simulated local webhook acceptance"})
+        """Transporte por defecto basado en urllib; sin URL no envía ni simula respuesta."""
+        if not url.strip():
+            raise CRMSinConfigurar()
 
         import urllib.request
         import urllib.error

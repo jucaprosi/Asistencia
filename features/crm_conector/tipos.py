@@ -127,6 +127,14 @@ class CRMNoDisponible(ErrorCRM):
 
 
 # ¤crm-conector
+class CRMSinConfigurar(CRMNoDisponible):
+    """No hay URL de CRM configurada: el envío no se intenta."""
+
+    def __init__(self, mensaje: str = "El CRM no está configurado.") -> None:
+        super().__init__(mensaje)
+
+
+# ¤crm-conector
 class ContactoDuplicado(ErrorCRM):
     """El contacto ya existe con el mismo identificador o token."""
 

@@ -135,6 +135,12 @@ def _preparar_contenedor_fase6() -> Contenedor:
 
 
 # ¤pasillo-central
+def _inyectar_transporte_crm(contenedor: Contenedor) -> None:
+    """Transporte de prueba que acepta el envío: sin URL, el de por omisión no publica (T-460)."""
+    contenedor.crm._adaptador_http.transporte = lambda *_: (200, "recibido")
+
+
+# ¤pasillo-central
 def test_registro_venta_completa_ticket_y_comision_estimada_us_05() -> None:
     """Escenario: Venta completa (@US-05 @CU-04 @RF-ARM-02 @RF-ARM-05).
 
@@ -372,6 +378,7 @@ def test_validar_venta_notificacion_y_publicacion_crm_us_06() -> None:
     Y la publicación al CRM se encola/publica firmada e idempotente.
     """
     contenedor = _preparar_contenedor_fase6()
+    _inyectar_transporte_crm(contenedor)
     arm = contenedor.arm
     vendedor = arm.registrar_vendedor(telefono_token="tel_vendedor_05", nombre="Ana Martínez", activo=True)
 
@@ -579,6 +586,7 @@ def test_anular_venta_publicada_crea_ajuste_negativo_y_evento_crm_us_06() -> Non
     Y se publica el evento 'venta_anulada' al CRM.
     """
     contenedor = _preparar_contenedor_fase6()
+    _inyectar_transporte_crm(contenedor)
     arm = contenedor.arm
     comisiones = contenedor.comisiones
     admin = Identidad(remitente_token="usr_admin_01", rol=Rol.ADMINISTRADOR, sujeto_id="usr_admin_01")
@@ -629,6 +637,7 @@ def test_crm_falla_durante_24h_alerta_y_reintento_exitoso_us_06() -> None:
     Y un reintento exitoso la pasa a 'ok' ('publicada').
     """
     contenedor = _preparar_contenedor_fase6()
+    _inyectar_transporte_crm(contenedor)
     crm = contenedor.crm
     conn = crm._conexion_bd
     ahora = datetime.now(timezone.utc)
