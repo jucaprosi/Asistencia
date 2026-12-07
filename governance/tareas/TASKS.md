@@ -88,7 +88,7 @@
 | **Ola 34** | `T-481` (`crm_conector`) · `T-486` (`seguridad`) · `T-491` (pasillo) · `T-701` (`panel_operativo`) | Datos locales del CRM; detección sin escritura; retención programada |
 | **Ola 35** | `T-483` (`panel_operativo`) · `T-445` (`conocimiento`) · `T-493` (`seguridad`) · `T-543` (`arm_jarvis`) | Borrado en todas las salas; embeddings y audiencia; numero_hash con clave; el notificador del ARM no finge envíos |
 | **Ola 36** | `T-485` (pasillo) · `T-488` (`infraestructura`) · `T-492` (`infraestructura`) · `T-702` (`panel_operativo`) | Embeddings en producción; retirada del compose de producción; rotación de copias |
-| **Ola 37** | `T-500` (`infraestructura`) · `T-512` (`crm_conector`) · `T-513` (`seguridad`) | Inventario; respaldo; reintentos del CRM; teléfonos |
+| **Ola 37** | `T-500` (`infraestructura`) · `T-512` (`crm_conector`) · `T-513` (`seguridad`) · `T-555` (pasillo) | Inventario; respaldo; reintentos del CRM; teléfonos; número de prueba en el entorno e2e |
 | **Ola 38** | `T-494` (`infraestructura`) · `T-496` (`seguridad`) · `T-457` (`panel_operativo`) | Variables de privacidad; datos sensibles; clave del respaldo solo por el entorno |
 | **Ola 39** | `T-495` (`web_huespedes`) · `T-497` (pasillo) · `T-514` (`seguridad`) · `T-458` (`panel_operativo`) | Página de privacidad; derivación; testigo de la clave |
 | **Ola 40** | `T-498` (`seguridad`) · `T-517` (`web_huespedes`) · `T-461` (`panel_operativo`) · `T-530` (`infraestructura`) | Aviso ampliado; pie del sitio |
@@ -3748,7 +3748,7 @@ consume = []
 arbitro = "tests/arm_jarvis/test_t543_notificador_sin_falso_envio.py; tests/arm_jarvis; arnés Exit Code 0"
 [limites]
 "features/arm_jarvis/dobles_internal.py" = "Solo lo que devuelven enviar y enviar_plantilla de DobleCanalWhatsApp y la clase nueva ResultadoEnvioDoble."
-"tests/arm_jarvis/test_notificacion.py" = "Solo la aserción de :121, que pasa a error == excepcion y error_clase no vacío."
+"tests/arm_jarvis/test_notificacion.py" = "Solo la aserción de :120, que pasa a error == excepcion y error_clase no vacío."
 ```
 Entregables: `notificar_validacion` y `notificar_rechazo` devuelven `True` solo si el canal devolvió un resultado con `estado` `sent`, `delivered` o `read`; `None`, `failed`, un resultado sin `estado` o un canal sin método de envío acaban en `notificaciones_fallidas` sin texto del error y emiten el evento `NOTIFICACION_FALLIDA` sin destinatario. Prioridad media, antes del tráfico real.
 
@@ -4516,6 +4516,27 @@ arbitro = "tests/seguridad/test_inventario_vigente.py; arnés Exit Code 0"
 ```
 Entregables: el inventario dice quién trata hoy los datos.
 
+### T-555 — Pasillo: el entorno de extremo a extremo lleva un número de WhatsApp de prueba
+`¤pasillo-central`
+```toml
+id = "T-555"
+ola = 37
+fase = 9
+estado = "pendiente"
+sala = "pasillo_central"
+rol = "¤¤qa-engineer"
+requisitos = ["RF-WEB-04", "RNF-08"]
+depende_de = []
+bloqueada_por = []
+propiedad = ["tests/e2e/conftest.py", "tests/app_core/test_t555_entorno_e2e.py"]
+crea = ["tests/app_core/test_t555_entorno_e2e.py"]
+consume = []
+arbitro = "tests/app_core/test_t555_entorno_e2e.py; tests/e2e; humo Playwright; arnés Exit Code 0"
+[limites]
+"tests/e2e/conftest.py" = "Solo añadir WEB_WHATSAPP_NUMERO (valor de prueba, nunca un número real) a ENTORNO_TEST."
+```
+Entregables: ENTORNO_TEST con un número ficticio (593000000000) para que la web pública no falle cerrada en las pruebas de extremo a extremo. Prioridad alta (desbloquea T-538).
+
 ---
 
 ## Ola 43 — WhatsApp caído o incierto
@@ -4684,7 +4705,7 @@ estado = "pendiente"
 sala = "web_huespedes"
 rol = "¤¤backend-developer"
 requisitos = ["RF-WEB-03"]
-depende_de = []
+depende_de = ["T-555"]
 bloqueada_por = []
 propiedad = [
   "features/web_huespedes/web_huespedes_service.py",
