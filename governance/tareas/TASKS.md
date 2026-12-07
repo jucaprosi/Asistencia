@@ -3731,7 +3731,7 @@ Entregables: ninguna tabla de seguridad permite recuperar un número probando.
 id = "T-543"
 ola = 35
 fase = 9
-estado = "pendiente"
+estado = "sellada"
 sala = "arm_jarvis"
 rol = "¤¤backend-developer"
 requisitos = ["RF-ARM-06"]
@@ -4522,7 +4522,7 @@ Entregables: el inventario dice quién trata hoy los datos.
 id = "T-555"
 ola = 37
 fase = 9
-estado = "pendiente"
+estado = "sellada"
 sala = "pasillo_central"
 rol = "¤¤qa-engineer"
 requisitos = ["RF-WEB-04", "RNF-08"]
@@ -4543,7 +4543,7 @@ Entregables: ENTORNO_TEST con un número ficticio (593000000000) para que la web
 id = "T-556"
 ola = 42
 fase = 9
-estado = "pendiente"
+estado = "sellada"
 sala = "infraestructura"
 rol = "¤¤devops-engineer"
 requisitos = ["RF-PMS-03", "RNF-08"]
@@ -4634,7 +4634,7 @@ Entregables: un fallo no reintentable deja una fila `incierto` con el destinatar
 id = "T-535"
 ola = 43
 fase = 9
-estado = "pendiente"
+estado = "sellada"
 sala = "pms_conector"
 rol = "¤¤backend-developer"
 requisitos = ["RF-PMS-03"]
@@ -4722,7 +4722,7 @@ Entregables: sin bandeja activa, `solicitar_humano` no entrega `+593999999999`: 
 id = "T-538"
 ola = 44
 fase = 9
-estado = "pendiente"
+estado = "sellada"
 sala = "web_huespedes"
 rol = "¤¤backend-developer"
 requisitos = ["RF-WEB-03"]
@@ -5007,7 +5007,7 @@ Entregables: el artefacto test_verdict de CI contiene .test_verdict.json y CI fa
 id = "T-551"
 ola = 46
 fase = 9
-estado = "pendiente"
+estado = "sellada"
 sala = "panel_operativo"
 rol = "¤¤security-engineer"
 requisitos = ["RF-PAN-10", "RNF-07"]
@@ -5165,10 +5165,10 @@ rol = "¤¤backend-developer"
 requisitos = ["RF-PAN-10", "RNF-07"]
 depende_de = ["T-550", "T-551"]
 bloqueada_por = []
-propiedad = ["app_core/panel_crm_router.py", "tests/app_core/test_t552_csp_panel.py"]
-crea = ["tests/app_core/test_t552_csp_panel.py"]
+propiedad = ["app_core/panel_crm_router.py", "tests/app_core/test_t552_csp_panel.py", "tests/e2e/test_t552_csp_panel_navegador.py"]
+crea = ["tests/app_core/test_t552_csp_panel.py", "tests/e2e/test_t552_csp_panel_navegador.py"]
 consume = ["panel_operativo_service"]
-arbitro = "tests/app_core/test_t552_csp_panel.py; tests/app_core; humo Playwright; arnés Exit Code 0"
+arbitro = "tests/app_core/test_t552_csp_panel.py; tests/e2e/test_t552_csp_panel_navegador.py; tests/app_core; humo Playwright; arnés Exit Code 0"
 [limites]
 "app_core/panel_crm_router.py" = "Solo la cabecera Content-Security-Policy en /panel, /panel/ y /panel/estaticos."
 ```
