@@ -50,6 +50,19 @@ TEXTO_CONTACTO_NO_CONFIGURADO = "El contacto por WhatsApp no está disponible en
 
 
 # ¤web-huespedes
+def _proxies_confiables_validos(valor: Any) -> int:
+    """T-548 R2: entero mayor o igual que 0; cualquier otra cosa es configuración inválida."""
+    texto = _resolver_valor_config(valor, "1").strip()
+    if not texto.isdigit():
+        raise ErrorWebHuespedes(
+            "configuracion_invalida",
+            "La web no está disponible en este momento.",
+            "limites.proxies_confiables debe ser un entero mayor o igual que 0",
+        )
+    return int(texto)
+
+
+# ¤web-huespedes
 def cargar_config(ruta: Path = RUTA_CONFIG) -> Mapping[str, Any]:
     return yaml.safe_load(ruta.read_text(encoding="utf-8"))
 
@@ -88,6 +101,8 @@ class WebHuespedesService:
         # Configuración de límites y seguridad
         limites_cfg = config.get("limites", {})
         self._limite_ip_minuto = int(limites_cfg.get("por_ip_minuto", 30))
+        # T-548 R2: número de proxies de confianza, resuelto y validado al construir.
+        self._proxies_confiables = _proxies_confiables_validos(limites_cfg.get("proxies_confiables", 1))
         # T-538 R4: sin secreto configurado, sal aleatoria por instancia; nunca un literal.
         secreto_cfg = limites_cfg.get("ip_hmac_secreto", "")
         secreto = _resolver_valor_config(secreto_cfg)
@@ -403,6 +418,10 @@ class WebHuespedesService:
             )
 
         return tuple(opciones)
+
+    def proxies_confiables(self) -> int:
+        """T-548 R2: proxies de confianza delante de la web; la IP del cliente es la N-ésima desde la derecha."""
+        return self._proxies_confiables
 
     def sal_ip_efimera(self) -> bool:
         """T-538 R4: True si el hash de IP usa una sal aleatoria de esta instancia por falta de WEB_IP_HMAC_SECRET."""

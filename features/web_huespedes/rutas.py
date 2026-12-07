@@ -33,10 +33,16 @@ def _crear_entorno_jinja() -> Environment:
 
 
 # ¤web-huespedes
-def _extraer_ip_cliente(request: Request) -> str:
+def _extraer_ip_cliente(request: Request, proxies_confiables: int) -> str:
+    """T-548 R1: la N-ésima entrada de X-Forwarded-For desde la derecha, la que escribe el proxy de confianza.
+
+    La primera entrada la escribe el cliente; nunca se usa salvo que sea también la N-ésima desde la derecha.
+    """
     x_forwarded_for = request.headers.get("x-forwarded-for")
-    if x_forwarded_for:
-        return x_forwarded_for.split(",")[0].strip()
+    if x_forwarded_for and proxies_confiables > 0:
+        entradas = [e.strip() for e in x_forwarded_for.split(",")]
+        if len(entradas) >= proxies_confiables and entradas[-proxies_confiables]:
+            return entradas[-proxies_confiables]
     if request.client and request.client.host:
         return request.client.host
     return "127.0.0.1"
@@ -61,7 +67,7 @@ def crear_router(servicio: WebHuespedesService) -> APIRouter:
     plantilla_comparar = env.get_template("comparar.html")
 
     def _aplicar_limite_ip(request: Request) -> None:
-        ip = _extraer_ip_cliente(request)
+        ip = _extraer_ip_cliente(request, servicio.proxies_confiables())
         permitido, conteo, _ = servicio.verificar_limite_ip(ip)
         if not permitido:
             mensaje = "Has superado el límite de consultas por minuto. Por favor, espera un momento antes de continuar."
