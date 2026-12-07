@@ -7,32 +7,32 @@
 
 export interface MetricaTablero {
   periodo_id: string;
-  ventas_mes: string;
-  comisiones_validadas: string;
-  comisiones_pendientes: string;
-  numero_ventas: number;
+  ventas_mes: string | null;
+  comisiones_validadas: string | null;
+  comisiones_pendientes: string | null;
+  numero_ventas: number | null;
 }
 
 export interface VentaPorMes {
   mes: string;
-  total_ventas: string;
-  total_comisiones: string;
+  total_ventas: string | null;
+  total_comisiones: string | null;
 }
 
 export interface VentaPorVendedor {
   vendedor_id: string;
   nombre: string;
-  ventas: number;
-  monto_total: string;
-  comision_total: string;
+  ventas: number | null;
+  monto_total: string | null;
+  comision_total: string | null;
   pendientes: number;
-  comision_pendiente: string;
+  comision_pendiente: string | null;
 }
 
 export interface VentaPorPropiedad {
   propiedad_id: string;
   nombre: string;
-  ventas: number;
+  ventas: number | null;
   monto_total: string;
 }
 
@@ -58,6 +58,21 @@ export interface EstadoCuentaVendedor {
   numero_ajustes: number;
 }
 
+const SIN_DATOS = "Sin datos";
+
+function celdaMonto(valor: string | null): string {
+  return valor === null ? SIN_DATOS : `USD ${valor}`;
+}
+
+function celdaConteo(valor: number | null): string {
+  return valor === null ? SIN_DATOS : `${valor}`;
+}
+
+function subtituloVentas(valor: number | null): string {
+  if (valor === null) return "Sin datos de ventas";
+  return valor === 1 ? "1 venta registrada" : `${valor} ventas registradas`;
+}
+
 export function renderP05Tablero(
   metricas: MetricaTablero,
   ventasMes: VentaPorMes[],
@@ -68,10 +83,10 @@ export function renderP05Tablero(
     .map(
       (v) => `
       <tr class="fila-interactiva" onclick="abrirEstadoCuentaVendedor('${v.vendedor_id}')">
-        <td><strong>${v.nombre}</strong></td>
-        <td class="td-der">${v.ventas}</td>
-        <td class="td-der">USD ${v.monto_total}</td>
-        <td class="td-der comision-resaltada">USD ${v.comision_total}</td>
+        <td><strong>Vendedor: ${v.nombre}</strong></td>
+        <td class="td-der">${celdaConteo(v.ventas)}</td>
+        <td class="td-der">${celdaMonto(v.monto_total)}</td>
+        <td class="td-der comision-resaltada">${celdaMonto(v.comision_total)}</td>
         <td class="td-der">${v.pendientes > 0 ? `<span class="chip chip-alerta">${v.pendientes} pend</span>` : "-"}</td>
       </tr>
     `
@@ -82,8 +97,8 @@ export function renderP05Tablero(
     .map(
       (p) => `
       <tr>
-        <td>${p.nombre}</td>
-        <td class="td-der">${p.ventas}</td>
+        <td>Propiedad: ${p.nombre}</td>
+        <td class="td-der">${celdaConteo(p.ventas)}</td>
         <td class="td-der">USD ${p.monto_total}</td>
       </tr>
     `
@@ -112,17 +127,17 @@ export function renderP05Tablero(
       <div class="grid-metricas">
         <div class="tarjeta tarjeta-metrica">
           <span class="metrica-titulo">Ventas del Período</span>
-          <strong class="metrica-valor">USD ${metricas.ventas_mes}</strong>
-          <p class="metrica-subtitulo">${metricas.numero_ventas} reservas registradas</p>
+          <strong class="metrica-valor">${celdaMonto(metricas.ventas_mes)}</strong>
+          <p class="metrica-subtitulo">${subtituloVentas(metricas.numero_ventas)}</p>
         </div>
         <div class="tarjeta tarjeta-metrica variante-exito">
           <span class="metrica-titulo">Comisiones Validadas</span>
-          <strong class="metrica-valor">USD ${metricas.comisiones_validadas}</strong>
+          <strong class="metrica-valor">${celdaMonto(metricas.comisiones_validadas)}</strong>
           <p class="metrica-subtitulo">Listas para cierre contable</p>
         </div>
         <div class="tarjeta tarjeta-metrica variante-alerta">
           <span class="metrica-titulo">Comisiones Pendientes</span>
-          <strong class="metrica-valor">USD ${metricas.comisiones_pendientes}</strong>
+          <strong class="metrica-valor">${celdaMonto(metricas.comisiones_pendientes)}</strong>
           <p class="metrica-subtitulo">En ventas por validar</p>
         </div>
       </div>
