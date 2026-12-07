@@ -94,6 +94,7 @@
 | **Ola 40** | `T-498` (`seguridad`) · `T-517` (`web_huespedes`) · `T-461` (`panel_operativo`) | Aviso ampliado; pie del sitio |
 | **Ola 41** | `T-518` (`seguridad`) · `T-519` (`agente`) · `T-520` (`pms_conector`) · `T-521` (`arm_jarvis`) | Plazo de 12 meses en las salas |
 | **Ola 42** | `T-522` (pasillo) · `T-464` (`panel_operativo`) | Purga programada con el plazo de 12 meses |
+| **Ola 43** | `T-533` (`panel_operativo`) · `T-534` (`canal_whatsapp`) | WhatsApp caído o incierto: el panel lo dice y el canal lo concilia |
 
 Estados: `pendiente` → `boceto` → `sellada` · `bloqueada`.
 
@@ -2344,7 +2345,7 @@ arbitro = "tests/app_core/test_lazo_audio.py; tests/app_core; tests/canal_whatsa
 
 [limites]
 "app_core/lazo_huesped.py" = "Solo el camino del audio (R1 a R7, R12 y R13) y el parámetro audio_activo."
-"app_core/contenedor.py" = "Solo la línea que construye LazoHuesped, para pasarle audio_activo, y la construcción de CanalWhatsappService, para pasarle cliente_http=crear_cliente_meta(...)."
+"app_core/contenedor.py" = "Solo la línea que construye LazoHuesped, para pasarle audio_activo, la construcción de CanalWhatsappService, para pasarle cliente_http=crear_cliente_meta(...), y enviar y enviar_plantilla de _AdaptadorCanalParaArm (R15)."
 ".env.example" = "Solo la línea AUDIO_TRANSCRIPCION."
 "infra/gcp/cloudrun.yaml" = "Solo la variable AUDIO_TRANSCRIPCION en env, sin secretKeyRef."
 "docs/modulos/app_core.md" = "Solo la sección del audio en el lazo del huésped."
@@ -2803,12 +2804,14 @@ propiedad = [
   "features/panel_operativo/panel_operativo_service.py",
   "features/panel_operativo/ui/p05_tablero.ts",
   "tests/panel_operativo/test_t438b_tablero_textos.py",
+  "features/panel_operativo/estaticos/app.js",
 ]
 crea = ["tests/panel_operativo/test_t438b_tablero_textos.py"]
 consume = ["arm_jarvis_service", "comisiones_service"]
 arbitro = "tests/panel_operativo/test_t438b_tablero_textos.py; tests/panel_operativo; arnés Exit Code 0"
 [limites]
 "features/panel_operativo/panel_operativo_service.py" = "Solo la clave ventas_disponibles de tablero_comisiones y la rama sin comisiones de estado_cuenta_vendedor."
+"features/panel_operativo/estaticos/app.js" = "Solo el texto del botón del inicio que navega a handoffs."
 "features/panel_operativo/ui/p05_tablero.ts" = "Solo los textos de listas vacías, la columna Por validar, el selector de período, el título del modal y las celdas sin dato del estado de cuenta."
 ```
 Entregables: el tablero distingue «sin ventas» de «sin fuente de ventas», muestra la comisión pendiente en «Por validar», arma el selector de período con `periodo_id` y rotula el modal como R9 de T-438. Textos de UXUI Glamping (`briefs\2026-12-06_UXUI_revision_T-438.md`). Dueña: UXUI Glamping.
@@ -4501,6 +4504,70 @@ arbitro = "tests/panel_operativo/test_t464_token_anfitrion.py; arnés Exit Code 
 "tests/panel_operativo/dobles.py" = "Solo tokenizar del doble de seguridad."
 ```
 Entregables: alta de anfitrión que falla cerrada.
+
+---
+
+## Ola 43 — WhatsApp caído o incierto
+
+### T-533 — Panel operativo: un envío por WhatsApp que falla se dice, y nunca va a un número inventado
+`¤panel-operativo`
+```toml
+id = "T-533"
+ola = 43
+fase = 9
+estado = "pendiente"
+sala = "panel_operativo"
+rol = "¤¤frontend-developer"
+requisitos = ["RF-PAN-01", "RF-PAN-05", "RF-PAN-08", "RF-PAN-13"]
+depende_de = []
+bloqueada_por = []
+propiedad = [
+  "features/panel_operativo/sesiones_internal.py",
+  "features/panel_operativo/panel_operativo_service.py",
+  "features/panel_operativo/bff_internal.py",
+  "tests/panel_operativo/test_t533_whatsapp_no_disponible.py",
+  "features/panel_operativo/ui/tests/acceso/whatsapp_no_disponible.spec.ts",
+]
+crea = [
+  "tests/panel_operativo/test_t533_whatsapp_no_disponible.py",
+  "features/panel_operativo/ui/tests/acceso/whatsapp_no_disponible.spec.ts",
+]
+consume = ["canal_whatsapp_service"]
+arbitro = "tests/panel_operativo/test_t533_whatsapp_no_disponible.py; tests/panel_operativo; tests/e2e; humo Playwright; arnés Exit Code 0"
+[limites]
+"features/panel_operativo/sesiones_internal.py" = "Solo el envío de la plantilla en solicitar_codigo."
+"features/panel_operativo/panel_operativo_service.py" = "Solo responder, responder_inbox, resolver_incidencia y los valores por defecto de huesped_telefono (registrar_handoff_interno, registrar_conversacion_inbox, registrar_incidencia_interna y las vistas del inbox). No toca registrar_anfitrion (T-464)."
+"features/panel_operativo/bff_internal.py" = "Solo los endpoints POST /sesion/codigo y POST /incidencias/{incidencia_id}/resolver."
+```
+Entregables: con WhatsApp caído (`ErrorCanalWhatsapp`, incluida `ApiMetaNoDisponible`), el login se queda en el paso del correo con su texto, y responder y responder_inbox rechazan sin guardar el mensaje; resolver_incidencia resuelve y dice que el huésped no fue avisado; ninguna conversación sin número envía a `+593990000000`. Textos de UXUI Glamping. Prioridad: T-440 no se fusiona sin esta ficha.
+
+### T-534 — Canal WhatsApp: un envío que Meta pudo recibir queda «incierto» y el webhook lo concilia
+`¤canal-whatsapp`
+```toml
+id = "T-534"
+ola = 43
+fase = 9
+estado = "pendiente"
+sala = "canal_whatsapp"
+rol = "¤¤backend-developer"
+requisitos = ["RF-GW-02"]
+depende_de = ["T-440"]
+bloqueada_por = []
+propiedad = [
+  "features/canal_whatsapp/envio_internal.py",
+  "features/canal_whatsapp/persistencia_internal.py",
+  "features/canal_whatsapp/canal_whatsapp_service.py",
+  "tests/canal_whatsapp/test_t534_envio_incierto.py",
+]
+crea = ["tests/canal_whatsapp/test_t534_envio_incierto.py"]
+consume = []
+arbitro = "tests/canal_whatsapp/test_t534_envio_incierto.py; tests/canal_whatsapp; arnés Exit Code 0"
+[limites]
+"features/canal_whatsapp/envio_internal.py" = "Solo la rama de _ejecutar_con_reintentos que corta por reintentable=False."
+"features/canal_whatsapp/persistencia_internal.py" = "Solo el CHECK de estado de canal.mensajes_meta y la consulta de conciliación."
+"features/canal_whatsapp/canal_whatsapp_service.py" = "Solo actualizar_estado y la lectura de recipient_id del estado del webhook."
+```
+Entregables: un fallo no reintentable deja una fila `incierto` con el destinatario tokenizado; el primer estado del webhook con un wamid desconocido para ese destinatario, dentro de 24 h, la concilia. La migración `docs/spec/migraciones/202612070001_canal_whatsapp_estado_incierto.sql` entra con el commit de gobernanza que trae la ficha (ADR-0023) y se aplica antes de desplegar.
 
 ---
 
