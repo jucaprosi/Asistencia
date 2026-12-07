@@ -3791,7 +3791,7 @@ arbitro = "tests/arm_jarvis/test_t543_notificador_sin_falso_envio.py; tests/arm_
 [limites]
 "features/arm_jarvis/dobles_internal.py" = "Solo lo que devuelven enviar y enviar_plantilla de DobleCanalWhatsApp."
 ```
-Entregables: `notificar_validacion` y `notificar_rechazo` devuelven `True` solo si el canal devolvió un resultado con `estado` `sent`, `delivered` o `read`; `None`, `failed`, un resultado sin `estado` o un canal sin método de envío acaban en `notificaciones_fallidas` sin texto del error. Prioridad media, antes del tráfico real.
+Entregables: `notificar_validacion` y `notificar_rechazo` devuelven `True` solo si el canal devolvió un resultado con `estado` `sent`, `delivered` o `read`; `None`, `failed`, un resultado sin `estado` o un canal sin método de envío acaban en `notificaciones_fallidas` sin texto del error y emiten el evento `NOTIFICACION_FALLIDA` sin destinatario. Prioridad media, antes del tráfico real.
 
 ## Ola 36 — Embeddings en producción
 
