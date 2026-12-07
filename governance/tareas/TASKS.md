@@ -78,9 +78,9 @@
 | **Ola 24** | `T-427` (pasillo) · `T-431` (`observabilidad`) · `T-440` (`canal_whatsapp`) · `T-451` (`panel_operativo`) | Audio en el lazo; evaluaciones de ventas; envío con falla cerrada; nombres en el tablero |
 | **Ola 25** | `T-429` (`arm_jarvis`) · `T-430` (pasillo) · `T-454` (`panel_operativo`) · `T-455` (`observabilidad`) | Seguridad en el ARM; arranque productivo; alta de vendedores; transporte de alertas |
 | **Ola 26** | `T-441` (`infraestructura`) · `T-442` (pasillo) · `T-444` (`panel_operativo`) · `T-452` (`infraestructura`) | Manifiestos completos; producción sin dobles; Web Push; alertas sin sondeo por minuto |
-| **Ola 27** | `T-443` (pasillo) · `T-459` (`observabilidad`) · `T-460` (`crm_conector`) | Tareas programadas; «CRM no conectado»; métricas con muestra; CRM sin envíos fingidos |
-| **Ola 28** | `T-448` (pasillo) · `T-446` (`canal_whatsapp`) | Arranque del panel en producción; salud sin cifras fijas; medios en Cloud Storage |
-| **Ola 29** | `T-463` (`seguridad`) · `T-469` (pasillo) | Identificadores de usuario sin la terminación; token del remitente con clave; retención de medios |
+| **Ola 27** | `T-443` (pasillo) · `T-459` (`observabilidad`) · `T-460` (`crm_conector`) · `T-526` (`panel_operativo`) | Tareas programadas; «CRM no conectado»; métricas con muestra; CRM sin envíos fingidos; textos del tablero |
+| **Ola 28** | `T-448` (pasillo) · `T-446` (`canal_whatsapp`) · `T-527` (`seguridad`) · `T-528` (`observabilidad`) | Arranque del panel en producción; salud sin cifras fijas; medios en Cloud Storage; evaluación PII sin la bóveda; alertas sin bloque |
+| **Ola 29** | `T-463` (`seguridad`) · `T-469` (pasillo) · `T-529` (`herramientas_glamping`) | Identificadores de usuario sin la terminación; token del remitente con clave; retención de medios; id de respaldo de 5 dígitos |
 | **Ola 30** | `T-466` (`arm_jarvis`) · `T-473` (pasillo) · `T-474` (`seguridad`) | Token del anfitrión; el ARM reconoce al vendedor tras el cambio; plazos de medios; identificadores sin escritura |
 | **Ola 31** | `T-475` (`panel_operativo`) · `T-487` (`infraestructura`) · `T-489` (`canal_whatsapp`) · `T-490` (`observabilidad`) | Borrado a pedido; red de Cloud Run; retención de eventos y de trazas |
 | **Ola 32** | `T-476` (`seguridad`) · `T-477` (`agente`) · `T-478` (`canal_whatsapp`) · `T-479` (`pms_conector`) | Aviso con la voz; borrado de memoria, canal y reservas |
@@ -89,7 +89,7 @@
 | **Ola 35** | `T-483` (`panel_operativo`) · `T-445` (`conocimiento`) · `T-493` (`seguridad`) | Borrado en todas las salas; embeddings y audiencia; numero_hash con clave |
 | **Ola 36** | `T-485` (pasillo) · `T-488` (`infraestructura`) · `T-492` (`infraestructura`) · `T-702` (`panel_operativo`) | Embeddings en producción; retirada del compose de producción; rotación de copias |
 | **Ola 37** | `T-499` (`seguridad`) · `T-500` (`infraestructura`) · `T-512` (`crm_conector`) · `T-513` (`seguridad`) | Inventario; respaldo; reintentos del CRM; teléfonos |
-| **Ola 38** | `T-494` (`infraestructura`) · `T-496` (`seguridad`) · `T-457` (`panel_operativo`) | Variables de privacidad; datos sensibles |
+| **Ola 38** | `T-494` (`infraestructura`) · `T-496` (`seguridad`) · `T-457` (`panel_operativo`) · `T-530` (`infraestructura`) | Variables de privacidad; datos sensibles; clave del respaldo solo por el entorno |
 | **Ola 39** | `T-495` (`web_huespedes`) · `T-497` (pasillo) · `T-514` (`seguridad`) · `T-458` (`panel_operativo`) | Página de privacidad; derivación; testigo de la clave |
 | **Ola 40** | `T-498` (`seguridad`) · `T-517` (`web_huespedes`) · `T-461` (`panel_operativo`) | Aviso ampliado; pie del sitio |
 | **Ola 41** | `T-518` (`seguridad`) · `T-519` (`agente`) · `T-520` (`pms_conector`) · `T-521` (`arm_jarvis`) | Plazo de 12 meses en las salas |
@@ -2392,6 +2392,7 @@ depende_de = ["T-426", "T-432"]
 bloqueada_por = []
 propiedad = [
   "features/canal_whatsapp/envio_internal.py",
+  "features/canal_whatsapp/cliente_meta_internal.py",
   "features/canal_whatsapp/medios_internal.py",
   "docs/modulos/canal_whatsapp.md",
   "tests/integracion/test_fase4.py",
@@ -2404,13 +2405,14 @@ consume = []
 arbitro = "tests/canal_whatsapp/test_t440_falla_cerrada.py; arnés Exit Code 0"
 [limites]
 "features/canal_whatsapp/envio_internal.py" = "Solo _ejecutar_con_reintentos."
+"features/canal_whatsapp/cliente_meta_internal.py" = "Solo el atributo reintentable de ErrorClienteMeta y los puntos de ClienteMeta que lo fijan."
 "features/canal_whatsapp/medios_internal.py" = "Solo la rama sin cliente y el log MEDIO_DESCARGADO de descargar_medio."
 "docs/modulos/canal_whatsapp.md" = "Solo la sección nueva de esta ficha."
 "tests/integracion/test_fase4.py" = "Solo inyectar el cliente de Meta simulado."
 "tests/integracion/test_fase7.py" = "Solo inyectar el cliente de Meta simulado."
 "tests/integracion/test_terminal_movil_despliegue.py" = "Solo inyectar el cliente de Meta simulado."
 ```
-Entregables: nada marcado `sent` sin envío; registros sin identificadores en claro.
+Entregables: nada marcado `sent` sin envío; registros sin identificadores en claro; solo se reintenta lo que Meta no llegó a recibir (R7 y R8, enmienda del 2026-12-06).
 
 ### T-451 — Panel operativo: el tablero muestra el nombre del vendedor
 `¤panel-operativo`
@@ -2785,6 +2787,32 @@ Entregables: el transporte sin URL falla y la venta queda en la cola.
 
 **contrato_pendiente:** la publicación sin URL cuenta como intento y fija `proximo_intento`; corregirlo es de otra ficha.
 
+### T-526 — Panel operativo: textos del tablero de comisiones (vacíos, «Por validar», período y modal)
+`¤panel-operativo`
+```toml
+id = "T-526"
+ola = 27
+fase = 9
+estado = "pendiente"
+sala = "panel_operativo"
+rol = "¤¤frontend-developer"
+requisitos = ["RF-PAN-04", "RF-ARM-08"]
+depende_de = ["T-438", "T-451", "T-524"]
+bloqueada_por = []
+propiedad = [
+  "features/panel_operativo/panel_operativo_service.py",
+  "features/panel_operativo/ui/p05_tablero.ts",
+  "tests/panel_operativo/test_t438b_tablero_textos.py",
+]
+crea = ["tests/panel_operativo/test_t438b_tablero_textos.py"]
+consume = ["arm_jarvis_service", "comisiones_service"]
+arbitro = "tests/panel_operativo/test_t438b_tablero_textos.py; tests/panel_operativo; arnés Exit Code 0"
+[limites]
+"features/panel_operativo/panel_operativo_service.py" = "Solo la clave ventas_disponibles de tablero_comisiones y la rama sin comisiones de estado_cuenta_vendedor."
+"features/panel_operativo/ui/p05_tablero.ts" = "Solo los textos de listas vacías, la columna Por validar, el selector de período, el título del modal y las celdas sin dato del estado de cuenta."
+```
+Entregables: el tablero distingue «sin ventas» de «sin fuente de ventas», muestra la comisión pendiente en «Por validar», arma el selector de período con `periodo_id` y rotula el modal como R9 de T-438. Textos de UXUI Glamping (`briefs\2026-12-06_UXUI_revision_T-438.md`). Dueña: UXUI Glamping.
+
 ## Ola 28 — Arranque del panel, salud sin cifras fijas, embeddings y almacén de medios
 
 ### T-448 — Pasillo central: arranque del panel en producción
@@ -2851,6 +2879,54 @@ arbitro = "tests/canal_whatsapp/test_almacen_medios.py; arnés Exit Code 0"
 "docs/modulos/canal_whatsapp.md" = "Solo la sección nueva de esta ficha."
 ```
 Entregables: los medios sobreviven a una instancia nueva, vencen según ADR-0025 y se borran a pedido.
+
+### T-527 — Seguridad: `evaluar_pii` mide con una bóveda propia en memoria
+`¤seguridad-canal`
+```toml
+id = "T-527"
+ola = 28
+fase = 9
+estado = "pendiente"
+sala = "seguridad"
+rol = "¤¤security-engineer"
+requisitos = ["RF-SEC-05"]
+depende_de = ["T-413"]
+bloqueada_por = []
+propiedad = [
+  "features/seguridad/seguridad_service.py",
+  "tests/seguridad/test_t413b_boveda_propia.py",
+]
+crea = ["tests/seguridad/test_t413b_boveda_propia.py"]
+consume = []
+arbitro = "tests/seguridad/test_t413b_boveda_propia.py; tests/seguridad/test_evaluar_pii.py; arnés Exit Code 0"
+[limites]
+"features/seguridad/seguridad_service.py" = "Solo evaluar_pii."
+```
+Entregables: la evaluación de PII no deja filas en la bóveda de la instancia; las métricas no cambian.
+
+### T-528 — Observabilidad: sin bloque `alertas`, `ErrorObservabilidad` y no `KeyError`
+`¤observabilidad`
+```toml
+id = "T-528"
+ola = 28
+fase = 9
+estado = "pendiente"
+sala = "observabilidad"
+rol = "¤¤devops-engineer"
+requisitos = ["RF-OBS-04"]
+depende_de = ["T-455"]
+bloqueada_por = []
+propiedad = [
+  "features/observabilidad/observabilidad_service.py",
+  "tests/observabilidad/test_t455b_alertas_ausentes.py",
+]
+crea = ["tests/observabilidad/test_t455b_alertas_ausentes.py"]
+consume = []
+arbitro = "tests/observabilidad/test_t455b_alertas_ausentes.py; tests/observabilidad/test_t455_transporte_alertas.py; arnés Exit Code 0"
+[limites]
+"features/observabilidad/observabilidad_service.py" = "Solo la lectura de alertas.canal_aviso en crear_transporte_alertas."
+```
+Entregables: una configuración sin `alertas`, o con `alertas` que no es un mapa, falla al construir con `ErrorObservabilidad`.
 
 ## Ola 29 — Identificadores, token del remitente y retención de medios
 
@@ -2920,6 +2996,33 @@ arbitro = "tests/seguridad/test_t463_token_con_clave.py; arnés Exit Code 0"
 "features/seguridad/seguridad_service.py" = "Solo la inyección de la clave en la identidad y recalcular_token."
 ```
 Entregables: token HMAC y recálculo de lo guardado.
+
+### T-529 — Herramientas: el id de respaldo de la incidencia pasa a 5 dígitos
+`¤herramientas-glamping`
+```toml
+id = "T-529"
+ola = 29
+fase = 9
+estado = "pendiente"
+sala = "herramientas_glamping"
+rol = "¤¤backend-developer"
+requisitos = ["RF-SEC-05"]
+depende_de = ["T-419"]
+bloqueada_por = []
+propiedad = [
+  "features/herramientas_glamping/herramientas_internal.py",
+  "tests/herramientas_glamping/test_t419_incidencia_id.py",
+  "docs/modulos/herramientas_glamping.md",
+]
+crea = []
+consume = ["pms_conector_service"]
+arbitro = "tests/herramientas_glamping/test_t419_incidencia_id.py; arnés Exit Code 0"
+[limites]
+"features/herramientas_glamping/herramientas_internal.py" = "Solo el id de respaldo de reportar_incidencia."
+"tests/herramientas_glamping/test_t419_incidencia_id.py" = "Solo test_r4: cinco dígitos en vez de cuatro."
+"docs/modulos/herramientas_glamping.md" = "Solo la frase del id de respaldo."
+```
+Entregables: el id de respaldo es `I-<año UTC>-NNNNN`, que el pattern de T-419 ya admite. Si el propietario confirma que el PMS nunca omite el id, la ficha se cierra sin código.
 
 ## Ola 30 — Token del anfitrión y reconocimiento del vendedor
 
@@ -3047,7 +3150,7 @@ estado = "pendiente"
 sala = "infraestructura"
 rol = "¤¤devops-engineer"
 requisitos = ["RNF-10", "RNF-14", "INV_RED_AISLADA", "INV_MISMO_COMPOSE"]
-depende_de = ["T-441", "T-443"]
+depende_de = ["T-441", "T-443", "T-440"]
 bloqueada_por = []
 propiedad = [
   "infra/gcp/cloudrun.yaml",
@@ -3059,11 +3162,11 @@ crea = ["tests/test_manifiestos_red.py"]
 consume = []
 arbitro = "tests/test_manifiestos_red.py; arnés Exit Code 0"
 [limites]
-"infra/gcp/cloudrun.yaml" = "Solo las anotaciones de ingress y de red."
+"infra/gcp/cloudrun.yaml" = "Solo las anotaciones de ingress y de red, y las variables META_PHONE_NUMBER_ID y META_WABA_ID en env, sin secretKeyRef."
 "infra/gcp/cloudbuild.yaml" = "Solo las banderas de ingress y de red, el Job migrar, la retirada del paso de migración desde Cloud Build y sus sustituciones."
 "infra/gcp/README.md" = "Solo la sección de red."
 ```
-Entregables: conector de VPC, ingress y migraciones por el Job migrar, declarados y comprobados.
+Entregables: conector de VPC, ingress y migraciones por el Job migrar, declarados y comprobados; `META_PHONE_NUMBER_ID` y `META_WABA_ID` en el manifiesto (R10), con lo que empieza el envío real por Meta: por eso depende de T-440.
 
 ### T-489 — Canal WhatsApp: los eventos entrantes se borran a los 7 días
 `¤canal-whatsapp`
@@ -3938,6 +4041,34 @@ arbitro = "tests/panel_operativo/test_t457_crm_no_conectado.py; arnés Exit Code
 "tests/panel_operativo/test_bff_ventas.py" = "Solo test_reintentar_publicacion_crm."
 ```
 Entregables: la salud del sistema declara que no hay CRM.
+
+### T-530 — Infraestructura: la clave del respaldo solo por el entorno, nunca como argumento
+`¤infra-hibrida`
+```toml
+id = "T-530"
+ola = 38
+fase = 9
+estado = "pendiente"
+sala = "infraestructura"
+rol = "¤¤devops-engineer"
+requisitos = ["RNF-15"]
+depende_de = ["T-500"]
+bloqueada_por = []
+propiedad = [
+  "infra/backups/backup.sh",
+  "infra/backups/restaurar.sh",
+  "infra/backups/README.md",
+  "tests/test_t530_clave_por_entorno.py",
+]
+crea = ["tests/test_t530_clave_por_entorno.py"]
+consume = []
+arbitro = "tests/test_t530_clave_por_entorno.py; tests/test_respaldo_falla_cerrado.py; arnés Exit Code 0"
+[limites]
+"infra/backups/backup.sh" = "Solo la lectura de la clave y la línea de uso."
+"infra/backups/restaurar.sh" = "Solo la lectura de la clave y la línea de uso."
+"infra/backups/README.md" = "Solo los ejemplos de uso y la procedencia de la clave."
+```
+Entregables: los guiones ya no aceptan la clave como argumento (se ve en la lista de procesos); solo `BACKUP_ENCRYPTION_KEY`, cargada desde Secret Manager.
 
 ## Ola 39 — Página de privacidad, derivación y testigo
 
