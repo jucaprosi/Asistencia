@@ -28,7 +28,7 @@ propiedades:
     hora_checkout: "11:00"
     unidades: "Domo Lago (2 pax), Domo Montaña (2 pax), Tienda Safari (4 pax)"
     resumen_politicas: "Cancelación gratuita hasta 5 días antes de la llegada. Reembolso del 50% entre 5 y 2 días antes."
-    contacto_humano: "+593991234567"
+    contacto_humano: ${CONTACTO_HUMANO_GLAMPING:-}
     nombre_gestor: "Carlos Alvear"
   departamento_centro:
     propiedad_id: "departamento_centro"
@@ -39,9 +39,9 @@ propiedades:
     hora_checkout: "12:00"
     unidades: "Suite Colonial 101, Suite Balcón 202"
     resumen_politicas: "Cancelación gratuita hasta 48 horas antes."
-    contacto_humano: "+593997654321"
+    contacto_humano: ${CONTACTO_HUMANO_DEPARTAMENTO_CENTRO:-}
     nombre_gestor: "María Elena Morales"
 escalamiento:
-  contacto_humano_defecto: "+593991234567"
+  contacto_humano_defecto: ${CONTACTO_HUMANO_DEFECTO:-}
   nombre_gestor_defecto: "Carlos Alvear"
   mensaje_escalamiento: "Para brindarte una atención personalizada, te comunico con nuestro equipo humano: {contacto_humano} ({nombre_gestor})."

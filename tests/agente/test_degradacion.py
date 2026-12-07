@@ -136,13 +136,15 @@ def test_el_pms_no_responde_no_inventa_disponibilidad_y_ofrece_humano() -> None:
 
 
 # ¤agente-enrutador
-def test_escalamiento_antes_de_la_fase_4() -> None:
+def test_escalamiento_antes_de_la_fase_4(monkeypatch: pytest.MonkeyPatch) -> None:
     """Escenario: Escalamiento antes de la fase 4 (@RF-AG-05 @RF-MCP-06).
 
     Dado una instalación sin bandeja de handoff activa
     Cuando el agente debe escalar
     Entonces entrega el contacto humano configurado y registra el motivo en la traza
     """
+    # T-536 A4: el contacto llega por variable de entorno (número ficticio: tras 593, un nacional que empieza por 0).
+    monkeypatch.setenv("CONTACTO_HUMANO_GLAMPING", "593000000182")
     config = cargar_config()
     obs = DobleObservabilidad()
     herramientas = DobleHerramientas()
@@ -179,7 +181,7 @@ def test_escalamiento_antes_de_la_fase_4() -> None:
 
     # Entrega contacto humano configurado
     assert "Carlos Alvear" in respuesta.texto
-    assert "+593991234567" in respuesta.texto
+    assert "593000000182" in respuesta.texto
 
     # Registra motivo en la traza
     logs_traza = [log for log in obs.logs if "motivo" in log]
