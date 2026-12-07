@@ -32,6 +32,7 @@ import math
 import os
 import random
 import time
+import traceback
 from decimal import Decimal
 from pathlib import Path
 from typing import Any, Callable, Literal, Mapping
@@ -271,7 +272,27 @@ class InferenciaService:
     def transcribir(
         self, audio: bytes, mime: str, plazo_s: float, perfil: Literal["principal", "economico"] = "economico"
     ) -> Transcripcion:
-        """Texto de un audio con Gemini en Vertex (T-425). El audio se procesa y se descarta: no se guarda ni se registra."""
+        """Texto de un audio con Gemini en Vertex (T-425). El audio se procesa y se descarta: no se guarda ni se registra.
+
+        R10: si algo falla, la excepción que sale es nueva, sin cadena y sin marcos que lleguen a los bytes.
+        """
+        clase: type[InferenciaNoDisponible] = InferenciaNoDisponible
+        motivo = ""
+        try:
+            return self._transcribir(audio, mime, plazo_s, perfil)
+        except Exception as exc:  # noqa: BLE001 - R10: ninguna excepción sale con el audio
+            if type(exc) in (InferenciaNoDisponible, TiempoAgotado, RespuestaNoUtilizable):
+                clase, motivo = type(exc), str(exc)
+            else:
+                motivo = f"error_interno:{type(exc).__name__}"
+            traceback.clear_frames(exc.__traceback__)
+        del audio
+        # Fuera del except: sin __context__ ni __cause__ que apunten a la excepción original.
+        raise clase(motivo)
+
+    # ¤inferencia
+    def _transcribir(self, audio: bytes, mime: str, plazo_s: float, perfil: str) -> Transcripcion:
+        """Trabajo de ``transcribir``. Orden (R2): falla cerrada, perfil, plazo, configuración, MIME, tamaño, cuota."""
         limite = time.monotonic() + plazo_s
         motivo = self._motivo_no_disponible()
         if motivo:
@@ -282,17 +303,29 @@ class InferenciaService:
         ajustes = self._config.get("audio")
         if not isinstance(ajustes, Mapping):
             raise InferenciaNoDisponible("configuracion_invalida")
+        mimes = ajustes.get("mimes_permitidos")
+        max_bytes = ajustes.get("max_bytes")
+        por_token = ajustes.get("bytes_por_token_estimado")
+        instruccion = ajustes.get("instruccion")
+        if not (
+            isinstance(mimes, list)
+            and mimes
+            and all(isinstance(m, str) for m in mimes)
+            and all(isinstance(n, int) and not isinstance(n, bool) and n > 0 for n in (max_bytes, por_token))
+            and isinstance(instruccion, str)
+            and instruccion.strip()
+        ):
+            raise InferenciaNoDisponible("configuracion_invalida")
         # R1: la entrada se valida antes de reservar cuota o llamar al proveedor.
         tipo = str(mime).split(";", 1)[0].strip().lower()
-        if tipo not in (ajustes.get("mimes_permitidos") or ()):
+        if tipo not in mimes:
             raise InferenciaNoDisponible("audio_formato_no_permitido")
-        if not 0 < len(audio) <= int(ajustes["max_bytes"]):
+        if not 0 < len(audio) <= max_bytes:
             raise InferenciaNoDisponible("audio_tamano_invalido")
-        instruccion = str(ajustes["instruccion"])
         respuesta, real = self._llamar_con_reintento(
             modelo,
             [{"role": "user", "parts": [{"inline_data": {"mime_type": tipo, "data": audio}}]}],
-            math.ceil(len(audio) / int(ajustes["bytes_por_token_estimado"])),
+            math.ceil(len(audio) / por_token),
             limite,
             lambda restante, max_salida: {
                 "system_instruction": instruccion,
