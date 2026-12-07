@@ -11,14 +11,16 @@ from __future__ import annotations
 import ast
 import base64
 import dataclasses
+import gc
 import inspect
 import logging
 import math
+import os
 import re
 import sys
 from decimal import Decimal
 from pathlib import Path
-from types import ModuleType, SimpleNamespace
+from types import CellType, FrameType, FunctionType, ModuleType, SimpleNamespace
 from typing import Any, Callable
 
 import pytest
@@ -392,6 +394,104 @@ def _recorrer(
 
 
 # ¤inferencia
+def _audio_unico(tamano: int = 4096) -> bytes:
+    """Audio con una marca aleatoria, construido en tiempo de ejecución: su identidad es única para ``gc``."""
+    return os.urandom(16) + _audio(tamano)
+
+
+# ¤inferencia
+def _describir_referente(referente: Any, audio: bytes) -> str:
+    """Tipo del referente y, si se puede, su dueño (módulo, clase o instancia) y la clave que guarda el audio."""
+    tipo = f"{type(referente).__module__}.{type(referente).__qualname__}"
+    if isinstance(referente, FrameType):
+        return f"{tipo} {referente.f_code.co_qualname} ({referente.f_code.co_filename})"
+    if isinstance(referente, dict):
+        claves = [repr(k) for k, v in referente.items() if v is audio]
+        duenos = []
+        for dueno in gc.get_referrers(referente):
+            if isinstance(dueno, ModuleType):
+                duenos.append(f"módulo {dueno.__name__}")
+            elif isinstance(dueno, type):
+                duenos.append(f"clase {dueno.__module__}.{dueno.__qualname__}")
+            elif getattr(dueno, "__dict__", None) is referente:
+                duenos.append(f"instancia de {type(dueno).__module__}.{type(dueno).__qualname__}")
+        return f"{tipo} claves={claves} dueños={duenos}"
+    if isinstance(referente, CellType):
+        funciones = [
+            f.__qualname__
+            for tupla in gc.get_referrers(referente) if isinstance(tupla, tuple)
+            for f in gc.get_referrers(tupla) if isinstance(f, FunctionType)
+        ]
+        return f"{tipo} cierre de {funciones}"
+    nombre = getattr(referente, "__qualname__", None) or getattr(getattr(referente, "func", None), "__qualname__", "")
+    return f"{tipo} {nombre}".strip()
+
+
+# ¤inferencia
+def _apariciones_en_el_doble(audio: bytes, cliente: Any) -> int:
+    """Cuántas referencias directas al objeto ``audio`` tienen el doble y sus estructuras (por identidad)."""
+    total = 0
+    for contenedor in _contenedores_del_doble(cliente):
+        if isinstance(contenedor, dict):
+            total += sum(1 for k in contenedor if k is audio) + sum(1 for v in contenedor.values() if v is audio)
+        else:
+            total += sum(1 for v in contenedor if v is audio)
+    return total
+
+
+# ¤inferencia
+def _contenedores_del_doble(cliente: Any) -> list[Any]:
+    """Diccionarios, listas y tuplas que cuelgan del doble, cada uno una vez (incluye el ``__dict__`` de sus objetos)."""
+    vistos: set[int] = set()
+    contenedores: list[Any] = []
+    pendientes: list[Any] = [cliente]
+    while pendientes:
+        actual = pendientes.pop()
+        if isinstance(actual, (bytes, bytearray, str, int, float, type(None))) or id(actual) in vistos:
+            continue
+        vistos.add(id(actual))
+        if isinstance(actual, (dict, list, tuple, set, frozenset)):
+            contenedores.append(actual)
+            if isinstance(actual, dict):
+                pendientes.extend(actual.keys())
+                pendientes.extend(actual.values())
+            else:
+                pendientes.extend(actual)
+        elif hasattr(actual, "__dict__") and not isinstance(actual, type):
+            pendientes.append(vars(actual))
+    return contenedores
+
+
+# ¤inferencia
+def _referentes_del_audio(audio: bytes, cliente: Any, testigo: bytes) -> list[str]:
+    """R5 por identidad: tras ``gc.collect()``, quién sigue apuntando al objeto ``audio``.
+
+    Dos medidas que no dependen de enumerar tipos de contenedor:
+    - ``gc.get_referrers(audio)``, permitiendo por ``id()`` solo los marcos de esta prueba y el doble con sus
+      estructuras; caza deque, global, atributo, cierre. Da el tipo y el dueño del referente.
+    - el conteo de referencias: ``gc`` deja de rastrear las tuplas de solo atómicos (``functools.partial.args``),
+      así que se exige ``getrefcount(audio) - apariciones en el doble == getrefcount(testigo)``. El testigo es otro
+      audio único que la prueba guarda y pasa igual que ``audio`` pero no entrega a la sala.
+    Las copias (slices, base64) las busca aparte el recorrido por la marca.
+    """
+    gc.collect()
+    permitidos = {id(c) for c in _contenedores_del_doble(cliente)}
+    marco: FrameType | None = sys._getframe()
+    while marco is not None:
+        if _es_de_esta_prueba(marco):
+            permitidos.add(id(marco))
+        marco = marco.f_back
+    del marco
+    hallazgos = [_describir_referente(r, audio) for r in gc.get_referrers(audio) if id(r) not in permitidos]
+    del permitidos
+    en_el_doble = _apariciones_en_el_doble(audio, cliente)
+    sobrantes = sys.getrefcount(audio) - en_el_doble - sys.getrefcount(testigo)
+    if sobrantes:
+        hallazgos.append(f"{sobrantes} referencia(s) de más según getrefcount (si gc no las lista: tupla o partial)")
+    return hallazgos
+
+
+# ¤inferencia
 def _registros(caplog: pytest.LogCaptureFixture) -> str:
     return " ".join(f"{r.getMessage()} {r.args!r} {r.__dict__!r}" for r in caplog.records)
 
@@ -399,7 +499,7 @@ def _registros(caplog: pytest.LogCaptureFixture) -> str:
 # ¤inferencia
 def test_r5_se_procesa_y_se_descarta(caplog: pytest.LogCaptureFixture, monkeypatch: pytest.MonkeyPatch) -> None:
     caplog.set_level(logging.DEBUG)
-    audio = _audio(1000)
+    audio, testigo = _audio_unico(), _audio_unico()
     servicio, guion, _ = _servicio(_respuesta("hola"))
     _transcribir_de(servicio)(audio, "audio/ogg", 10.0)
     assert _valor(guion.llamadas[0]["contents"][0], "parts"), "control: el doble sí recibió el audio"
@@ -407,7 +507,11 @@ def test_r5_se_procesa_y_se_descarta(caplog: pytest.LogCaptureFixture, monkeypat
     hallazgos: list[str] = []
     atributos = {k: v for k, v in vars(servicio).items() if k != "_cliente"}
     _recorrer(atributos, audio, "servicio", set(), hallazgos)
+    del atributos
     assert hallazgos == [], f"el servicio conserva el audio en {hallazgos}"
+    # R5 por identidad: fuera de esta prueba y del doble, nada apunta al objeto audio.
+    referentes = _referentes_del_audio(audio, guion, testigo)
+    assert referentes == [], f"la sala conserva una referencia al audio: {referentes}"
     registros = _registros(caplog)
     assert not any(str(r) in registros for r in _rastros_del_audio(audio)[1:]), "el audio llegó a los logs"
     assert repr(audio[:16]) not in registros
@@ -431,7 +535,8 @@ def test_r5_se_procesa_y_se_descarta(caplog: pytest.LogCaptureFixture, monkeypat
         assert hallazgos == [], f"tras fallar, el servicio conserva el audio en {hallazgos}"
     for exc in excepciones:
         texto = f"{exc} {exc.args!r}"
-        assert not any(_contiene(a, audio) for a in exc.args), type(exc).__name__
+        # Comprensión de lista y no generador: un generador capturaría ``audio`` en una celda de la prueba.
+        assert [a for a in exc.args if _contiene(a, audio)] == [], type(exc).__name__
         assert MARCA.decode("ascii") not in texto and repr(audio[:16]) not in texto
     assert MARCA.decode("ascii") not in _registros(caplog)
 
@@ -642,18 +747,19 @@ def _globales_del_modulo() -> list[tuple[Any, str]]:
 # ¤inferencia
 def test_r10_la_excepcion_no_lleva_el_audio(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(modulo.random, "uniform", lambda minimo, maximo: 1.0)
-    audio = _audio(1000)
-    casos: list[tuple[str, Callable[[], tuple[Any, ...]], str, type, str]] = [
-        ("proveedor", lambda: (ErrorConAudio(503, audio), ErrorConAudio(503, audio)), "audio/ogg",
+    # Los pasos reciben el audio como argumento: ningún cierre de la prueba lo captura.
+    casos: list[tuple[str, Callable[[bytes], tuple[Any, ...]], str, type, str]] = [
+        ("proveedor", lambda a: (ErrorConAudio(503, a), ErrorConAudio(503, a)), "audio/ogg",
          InferenciaNoDisponible, "proveedor_no_disponible:ErrorConAudio"),
-        ("entrada_invalida", lambda: (), "video/mp4", InferenciaNoDisponible, "audio_formato_no_permitido"),
-        ("respuesta_no_utilizable", lambda: (_respuesta("x", final="SAFETY"),), "audio/ogg",
+        ("entrada_invalida", lambda a: (), "video/mp4", InferenciaNoDisponible, "audio_formato_no_permitido"),
+        ("respuesta_no_utilizable", lambda a: (_respuesta("x", final="SAFETY"),), "audio/ogg",
          RespuestaNoUtilizable, "safety"),
-        ("no_tipada", lambda: (RespuestaQueLanza(audio),), "audio/ogg",
+        ("no_tipada", lambda a: (RespuestaQueLanza(a),), "audio/ogg",
          InferenciaNoDisponible, "error_interno:ValueError"),
     ]
     for nombre, pasos, mime, clase, motivo in casos:
-        servicio, guion, _ = _servicio(*pasos())
+        audio, testigo = _audio_unico(), _audio_unico()
+        servicio, guion, _ = _servicio(*pasos(audio))
         transcribir = _transcribir_de(servicio)
         obtenida: BaseException | None = None
         try:
@@ -671,6 +777,10 @@ def test_r10_la_excepcion_no_lleva_el_audio(monkeypatch: pytest.MonkeyPatch) -> 
         # R5: tras la falla, ninguna global del módulo de inferencia guarda el audio ni la excepción interna.
         fugas = _fugas(_globales_del_modulo(), audio, guion)
         assert fugas == [], f"{nombre}: el módulo conserva el audio en {fugas}"
+        # R5 por identidad: soltada la excepción, nada fuera de esta prueba y del doble apunta al objeto audio.
+        del obtenida
+        referentes = _referentes_del_audio(audio, guion, testigo)
+        assert referentes == [], f"{nombre}: la sala conserva una referencia al audio: {referentes}"
 
 
 # ¤inferencia
