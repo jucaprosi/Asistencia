@@ -1671,7 +1671,7 @@ sala = "arm_jarvis"
 rol = "¤¤backend-developer"
 requisitos = ["RF-ARM-02", "RF-SEC-05"]
 depende_de = ["T-602", "T-407", "T-409", "T-434"]
-bloqueada_por = ["diseño con el Arquitecto: falla cerrada de inferencia y salida estructurada"]
+bloqueada_por = []
 propiedad = [
   "features/arm_jarvis/arm_jarvis_service.py",
   "features/arm_jarvis/extractor_internal.py",
