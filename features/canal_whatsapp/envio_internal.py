@@ -7,7 +7,6 @@ from __future__ import annotations
 import time
 from datetime import datetime, timezone
 from typing import Any, Callable, Mapping
-from uuid import uuid4
 
 from features.canal_whatsapp.persistencia_internal import RepositorioCanal
 from features.canal_whatsapp.plantillas_internal import armar_payload_plantilla, validar_plantilla
@@ -197,37 +196,38 @@ class GestorEnvio:
         return ResultadoEnvio(mensaje_id=mensaje_id, estado="sent")
 
     def _ejecutar_con_reintentos(self, payload: dict[str, Any]) -> str:
-        """RF-GW-02 (b): Backoff exponencial hasta 3 veces; error en bitácora si agota."""
-        ultimo_error: Exception | None = None
-        for intento in range(self.max_reintentos + 1):
-            try:
-                if hasattr(self.cliente_meta, "enviar"):
-                    respuesta = self.cliente_meta.enviar(payload)
-                elif hasattr(self.cliente_meta, "post"):
-                    respuesta = self.cliente_meta.post(payload)
-                else:
-                    respuesta = {"messages": [{"id": f"wamid.{uuid4().hex}"}]}
+        """RF-GW-02 (b): reintenta con espera solo lo que Meta no recibió (T-440 R1, R2, R5, R8).
 
-                if isinstance(respuesta, dict) and "messages" in respuesta and respuesta["messages"]:
-                    return respuesta["messages"][0]["id"]
-                return f"wamid.{uuid4().hex}"
-            except Exception as exc:
-                ultimo_error = exc
+        Sin cliente no hay envío ni espera. Una respuesta sin ``messages[0].id`` cuenta como intento fallido.
+        ``ENVIO_META_FALLIDO`` lleva solo la clase del error y las llamadas hechas: nunca el número ni el texto del error.
+        """
+        enviar = getattr(self.cliente_meta, "enviar", None) or getattr(self.cliente_meta, "post", None)
+        error_clase = "SinCliente"
+        intentos = 0
+        reintentable: bool | None = None
+        if enviar is not None:
+            for intento in range(self.max_reintentos + 1):
+                intentos += 1
+                try:
+                    respuesta = enviar(payload)
+                except Exception as exc:  # noqa: BLE001 - se registra solo la clase (R5)
+                    error_clase = type(exc).__name__
+                    reintentable = getattr(exc, "reintentable", None)
+                    if reintentable is False:
+                        break  # R8: Meta pudo haberlo recibido; repetirlo podría duplicar el mensaje
+                else:
+                    mensajes = respuesta.get("messages") if isinstance(respuesta, dict) else None
+                    primero = mensajes[0] if isinstance(mensajes, list) and mensajes else None
+                    mensaje_id = primero.get("id") if isinstance(primero, dict) else None
+                    if isinstance(mensaje_id, str) and mensaje_id:
+                        return mensaje_id
+                    error_clase, reintentable = "RespuestaSinIdentificador", None  # R2
                 if intento < self.max_reintentos:
-                    tiempo_espera = self.backoff_s[intento] if intento < len(self.backoff_s) else 10
-                    self._sleep(tiempo_espera)
-                else:
-                    break
+                    self._sleep(self.backoff_s[intento] if intento < len(self.backoff_s) else 10)
 
+        campos: dict[str, Any] = {"error_clase": error_clase, "intentos": intentos}
+        if reintentable is False:
+            campos["reintentable"] = False
         if self.observabilidad and hasattr(self.observabilidad, "log"):
-            self.observabilidad.log(
-                "ERROR",
-                "ENVIO_META_FALLIDO",
-                destinatario=payload.get("to"),
-                error=str(ultimo_error),
-                intentos=self.max_reintentos,
-            )
-
-        raise ApiMetaNoDisponible(
-            f"Fallo persistente tras {self.max_reintentos} reintentos: {ultimo_error}"
-        )
+            self.observabilidad.log("ERROR", "ENVIO_META_FALLIDO", **campos)
+        raise ApiMetaNoDisponible(f"{error_clase} tras {intentos} intentos")

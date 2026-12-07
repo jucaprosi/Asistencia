@@ -12,7 +12,7 @@ from pathlib import PurePosixPath
 from typing import Any, Callable, Mapping, TypeVar
 
 from features.canal_whatsapp.persistencia_internal import RepositorioCanal
-from features.canal_whatsapp.tipos import ErrorCanalWhatsapp, MedioNoPermitido
+from features.canal_whatsapp.tipos import ApiMetaNoDisponible, ErrorCanalWhatsapp, MedioNoPermitido
 
 T = TypeVar("T")
 
@@ -98,9 +98,8 @@ class GestorMedios:
             tipo_medio = self._determinar_tipo(mime)
             contenido_bytes = cliente_meta.descargar_bytes(url)
         else:
-            contenido_bytes = b"simulated_media_content"
-            tipo_medio = "imagen"
-            extension = ".jpg"
+            # T-440 R3: sin cliente de Meta no hay descarga ni medio fabricado.
+            raise ApiMetaNoDisponible("cliente_no_configurado")
 
         if len(contenido_bytes) > self.max_mb * 1024 * 1024:
             raise MedioNoPermitido(f"El archivo excede el tamaño máximo permitido de {self.max_mb} MB")
@@ -117,13 +116,10 @@ class GestorMedios:
         )
 
         if observabilidad and hasattr(observabilidad, "log"):
-            observabilidad.log(
-                "INFO",
-                "MEDIO_DESCARGADO",
-                medio_id=medio_id,
-                medio_ref=medio_ref,
-                bytes=len(contenido_bytes),
-            )
+            # T-440 R4: huella solo con letras; el filtro de PII rechaza las rachas de dígitos.
+            hexa = hashlib.sha256(medio_id.encode("utf-8")).hexdigest()[:16]
+            huella = "m" + hexa.translate(str.maketrans("0123456789abcdef", "abcdefghijklmnop"))
+            observabilidad.log("INFO", "MEDIO_DESCARGADO", medio=huella, bytes=len(contenido_bytes))
 
         return medio_ref
 

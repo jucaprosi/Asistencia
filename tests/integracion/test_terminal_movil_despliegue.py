@@ -28,8 +28,11 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
+import app_core.contenedor as modulo_contenedor
 from app_core.app_core_service import Contenedor, construir
 from app_core.panel_crm_router import montar_panel_y_crm
+from features.canal_whatsapp.canal_whatsapp_service import CanalWhatsappService
+from tests.canal_whatsapp.dobles import ApiMetaSimulada
 from features.panel_operativo.panel_operativo_service import (
     AvisoMovil,
     PanelOperativoService,
@@ -419,8 +422,15 @@ def test_tolerancia_fallos_transporte_webpush_no_afecta_negocio() -> None:
 
 
 # ¤infra-hibrida
-def test_integracion_http_pwa_despliegue_completo() -> None:
+def test_integracion_http_pwa_despliegue_completo(monkeypatch: pytest.MonkeyPatch) -> None:
     """Verifica el flujo HTTP completo de la PWA del panel a través del contenedor pasillo central."""
+
+    # T-440: sin cliente de Meta el canal falla cerrado; el doble se inyecta a la vista.
+    def fabricar(config: Any, **kwargs: Any) -> CanalWhatsappService:
+        kwargs["cliente_http"] = ApiMetaSimulada()
+        return CanalWhatsappService(config, **kwargs)
+
+    monkeypatch.setattr(modulo_contenedor, "CanalWhatsappService", fabricar)
     app = FastAPI()
     contenedor = construir(entorno=ENTORNO_PRUEBA)
     contenedor.canal.aprobar_plantilla("codigo_acceso_panel")
