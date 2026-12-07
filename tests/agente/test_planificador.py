@@ -10,6 +10,7 @@ from typing import Any
 
 from features.agente.agente_service import AgenteService, cargar_config
 from features.canal_whatsapp.tipos import Plantilla, ResultadoEnvio
+from tests.agente.dobles import DobleSeguridadNulo
 
 
 # ¤agente-enrutador
@@ -62,7 +63,7 @@ def test_planificador_envia_checkins_del_dia_con_plantilla() -> None:
         ),
     ])
 
-    servicio = AgenteService(config=config, canal=canal, pms=pms)
+    servicio = AgenteService(config=config, seguridad=DobleSeguridadNulo(), canal=canal, pms=pms)
     hoy = date(2026, 12, 1)
 
     enviados = servicio.enviar_checkins_del_dia(hoy)
@@ -101,7 +102,7 @@ def test_inv_envio_unico_reinicio_del_planificador_no_duplica() -> None:
         ),
     ])
 
-    servicio = AgenteService(config=config, canal=canal, pms=pms)
+    servicio = AgenteService(config=config, seguridad=DobleSeguridadNulo(), canal=canal, pms=pms)
     hoy = date(2026, 12, 1)
 
     # Primer disparo del planificador

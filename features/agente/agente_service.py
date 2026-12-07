@@ -82,18 +82,6 @@ class _DobleObservabilidadNulo:
 
 
 # ¤agente-enrutador
-class _DobleSeguridadNulo:
-    def tokenizar(self, texto: str, conversacion_id: str = "") -> str:
-        return texto
-
-    def rehidratar(self, texto: str, conversacion_id: str = "") -> str:
-        return texto
-
-    def filtrar_salida(self, texto: str, conversacion_id: str = "") -> str:
-        return texto
-
-
-# ¤agente-enrutador
 class _DobleHerramientasNulo:
     def listar(self, *args: Any, **kwargs: Any) -> tuple[Any, ...]:
         return ()
@@ -116,7 +104,7 @@ class AgenteService:
         self,
         config: Mapping[str, Any],
         *,
-        seguridad: Any = None,
+        seguridad: Any,
         herramientas: Any = None,
         conocimiento: Any = None,
         canal: Any = None,
@@ -127,7 +115,7 @@ class AgenteService:
         inferencia: Any = None,
     ) -> None:
         self._config = config
-        self._seguridad = seguridad or _DobleSeguridadNulo()
+        self._seguridad = seguridad
         self._herramientas = herramientas or _DobleHerramientasNulo()
         self._conocimiento = conocimiento
         self._canal = canal
@@ -156,6 +144,7 @@ class AgenteService:
             cliente_modelo=self._cliente_modelo,
             herramientas_service=self._herramientas,
             observabilidad=self._observabilidad,
+            seguridad=self._seguridad,
         )
 
     # ¤agente-enrutador

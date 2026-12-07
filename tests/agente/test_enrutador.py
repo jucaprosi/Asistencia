@@ -23,6 +23,7 @@ from features.agente.tipos import (
     RespuestaModelo,
 )
 from features.seguridad.seguridad_service import Identidad, MensajeLimpio, Rol
+from tests.agente.dobles import DobleSeguridadNulo
 
 
 # ¤agente-enrutador
@@ -145,6 +146,7 @@ def test_atender_mensaje_ambiguo_no_llama_herramientas_y_devuelve_lista() -> Non
     modelo = DobleClienteModelo([RespuestaModelo(texto="No debería llamarse")])
     servicio = AgenteService(
         config=config,
+        seguridad=DobleSeguridadNulo(),
         herramientas=herramientas,
         observabilidad=obs,
         cliente_modelo=modelo,
@@ -171,6 +173,7 @@ def test_propiedad_resuelta_se_persiste_en_contexto() -> None:
     modelo = DobleClienteModelo([RespuestaModelo(texto="Con gusto le atiendo en Suites Centro.")])
     servicio = AgenteService(
         config=config,
+        seguridad=DobleSeguridadNulo(),
         herramientas=herramientas,
         observabilidad=obs,
         cliente_modelo=modelo,
@@ -208,6 +211,7 @@ def test_inv_propiedad_resuelta_falla_si_falta_propiedad() -> None:
         cliente_modelo=modelo,
         herramientas_service=herramientas,
         observabilidad=obs,
+        seguridad=DobleSeguridadNulo(),
     )
 
     with pytest.raises(PropiedadRequeridaNoResuelta) as exc_info:
@@ -249,7 +253,7 @@ def test_inv_sin_fuga_entre_propiedades_aislamiento_estricto() -> None:
 # ¤agente-enrutador
 def test_enrutador_evaluar_archivo_20_casos() -> None:
     config = cargar_config()
-    servicio = AgenteService(config)
+    servicio = AgenteService(config, seguridad=DobleSeguridadNulo())
     archivo_eval = Path(__file__).resolve().parent.parent.parent / "evals" / "enrutador.jsonl"
     metricas = servicio.evaluar(archivo_eval)
     assert metricas["total"] == 20.0

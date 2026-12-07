@@ -12,6 +12,7 @@ from features.agente.agente_service import AgenteService, cargar_config
 from features.agente.cliente_modelo_internal import DobleClienteModelo
 from features.agente.tipos import DefinicionHerramienta, RespuestaModelo
 from features.seguridad.seguridad_service import Identidad, MensajeLimpio, Rol
+from tests.agente.dobles import DobleSeguridadNulo
 
 
 # ¤agente-enrutador
@@ -58,7 +59,7 @@ class DobleHerramientasFiltradas:
 # ¤agente-enrutador
 def test_huesped_potencial_no_ve_herramientas_de_ventas() -> None:
     config = cargar_config()
-    servicio = AgenteService(config)
+    servicio = AgenteService(config, seguridad=DobleSeguridadNulo())
     herramientas = servicio.herramientas_para("huesped_potencial")
 
     assert "registrar_venta" not in herramientas
@@ -71,7 +72,7 @@ def test_huesped_potencial_no_ve_herramientas_de_ventas() -> None:
 # ¤agente-enrutador
 def test_vendedor_no_ve_herramientas_de_reservas() -> None:
     config = cargar_config()
-    servicio = AgenteService(config)
+    servicio = AgenteService(config, seguridad=DobleSeguridadNulo())
     herramientas = servicio.herramientas_para("vendedor")
 
     assert "consultar_disponibilidad" not in herramientas
@@ -84,7 +85,7 @@ def test_vendedor_no_ve_herramientas_de_reservas() -> None:
 # ¤agente-enrutador
 def test_huesped_activo_incluye_checkin_e_incidencias() -> None:
     config = cargar_config()
-    servicio = AgenteService(config)
+    servicio = AgenteService(config, seguridad=DobleSeguridadNulo())
     herramientas = servicio.herramientas_para("huesped_activo")
 
     assert "obtener_instrucciones_checkin" in herramientas
@@ -95,7 +96,7 @@ def test_huesped_activo_incluye_checkin_e_incidencias() -> None:
 # ¤agente-enrutador
 def test_lider_incluye_validacion_y_reportes() -> None:
     config = cargar_config()
-    servicio = AgenteService(config)
+    servicio = AgenteService(config, seguridad=DobleSeguridadNulo())
     herramientas = servicio.herramientas_para("lider")
 
     assert "validar_venta" in herramientas
@@ -107,7 +108,7 @@ def test_lider_incluye_validacion_y_reportes() -> None:
 # ¤agente-enrutador
 def test_anfitrion_incluye_herramientas_de_anfitrion() -> None:
     config = cargar_config()
-    servicio = AgenteService(config)
+    servicio = AgenteService(config, seguridad=DobleSeguridadNulo())
     herramientas = servicio.herramientas_para("anfitrion")
 
     assert "responder_solicitud" in herramientas
@@ -119,7 +120,7 @@ def test_anfitrion_incluye_herramientas_de_anfitrion() -> None:
 # ¤agente-enrutador
 def test_rol_desconocido_retorna_vacio() -> None:
     config = cargar_config()
-    servicio = AgenteService(config)
+    servicio = AgenteService(config, seguridad=DobleSeguridadNulo())
     herramientas = servicio.herramientas_para("desconocido")
     assert herramientas == ()
 
@@ -132,6 +133,7 @@ def test_traza_registra_conjunto_de_herramientas_expuestas() -> None:
 
     servicio = AgenteService(
         config=config,
+        seguridad=DobleSeguridadNulo(),
         observabilidad=obs,
         cliente_modelo=modelo,
     )

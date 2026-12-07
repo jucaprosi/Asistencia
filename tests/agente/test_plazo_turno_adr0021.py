@@ -11,6 +11,7 @@ from features.agente.bucle_herramientas_internal import BucleHerramientas
 from features.agente.cliente_modelo_internal import ClienteModelo, DobleClienteModelo
 from features.agente.tipos import DefinicionHerramienta, LlamadaHerramienta, ResultadoHerramienta, RespuestaModelo
 from features.inferencia.tipos import RespuestaNoUtilizable
+from tests.agente.dobles import DobleSeguridadNulo
 
 HERRAMIENTA = DefinicionHerramienta(
     nombre="buscar_politica", descripcion="Política", esquema_entrada={"type": "object"},
@@ -76,6 +77,7 @@ def test_c1_el_plazo_es_del_turno_y_no_de_cada_vuelta() -> None:
     modelo = _DobleConPlazo(_con_herramienta(1), _con_herramienta(2), RespuestaModelo(texto="listo"))
     bucle = BucleHerramientas(
         {"timeout_modelo_s": 45, "tope_iteraciones": 6}, modelo, _Herramientas(), _Obs(), reloj=_reloj(0, 0, 20, 50),
+        seguridad=DobleSeguridadNulo(),
     )
     respuesta = _ejecutar(bucle)
     assert modelo.plazos == [45, 25]
@@ -110,7 +112,7 @@ def test_m3_max_tokens_queda_registrado_en_el_log() -> None:
 
     obs = _Obs()
     cliente = ClienteModelo({"timeout_modelo_s": 45}, inferencia=_Inferencia())
-    bucle = BucleHerramientas({"timeout_modelo_s": 45}, cliente, _Herramientas(), obs)
+    bucle = BucleHerramientas({"timeout_modelo_s": 45}, cliente, _Herramientas(), obs, seguridad=DobleSeguridadNulo())
     respuesta = _ejecutar(bucle)
     assert respuesta.degradada
     registro = [l for l in obs.logs if l["evento"] == "modelo_no_disponible"]
