@@ -29,7 +29,9 @@ if ! gcloud sql instances describe "${INSTANCE_NAME}" --project="${PROJECT_ID}" 
     --storage-size=10GB \
     --storage-auto-increase \
     --backup-start-time=03:00 \
-    --enable-point-in-time-recovery
+    --enable-point-in-time-recovery \
+    --retained-backups-count=7 \
+    --retained-transaction-log-days=7
 else
   echo "La instancia ${INSTANCE_NAME} ya existe."
 fi
