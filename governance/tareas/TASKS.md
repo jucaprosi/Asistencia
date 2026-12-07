@@ -4883,6 +4883,8 @@ requisitos = ["RF-PAN-01"]
 depende_de = ["T-533"]
 bloqueada_por = []
 propiedad = [
+  "features/panel_operativo/panel_operativo_service.py",
+  "docs/modulos/panel_operativo.md",
   "features/panel_operativo/sesiones_internal.py",
   "features/panel_operativo/persistencia_internal.py",
   "features/panel_operativo/bff_internal.py",
@@ -4893,10 +4895,12 @@ crea = ["tests/panel_operativo/test_t545_limite_codigo.py"]
 consume = []
 arbitro = "tests/panel_operativo/test_t545_limite_codigo.py; tests/panel_operativo; tests/e2e; humo Playwright; arnés Exit Code 0"
 [limites]
-"features/panel_operativo/sesiones_internal.py" = "Solo los límites, el registro y la purga en solicitar_codigo, y el parámetro reloj de GestorSesiones."
-"features/panel_operativo/persistencia_internal.py" = "Solo la tabla solicitudes_codigo, sus consultas y la purga de codigos_acceso vencidos."
+"features/panel_operativo/sesiones_internal.py" = "Solo los límites, el registro y la purga en solicitar_codigo, y los parámetros reloj y observabilidad de GestorSesiones."
+"features/panel_operativo/persistencia_internal.py" = "Solo la tabla solicitudes_codigo, sus consultas y purgar_codigos."
 "features/panel_operativo/bff_internal.py" = "Solo POST /sesion/codigo: la IP del cliente y la respuesta 429."
 "features/panel_operativo/config_panel_operativo.yaml" = "Solo acceso.limites y acceso.proxies_confiables."
+"features/panel_operativo/panel_operativo_service.py" = "Solo solicitar_codigo (parámetro ip), reloj_sesiones y observabilidad para GestorSesiones, proxies_confiables y el auxiliar privado que expande las variables de acceso."
+"docs/modulos/panel_operativo.md" = "Solo la tabla solicitudes_codigo, la purga y el límite, junto a codigos_acceso."
 ```
 Entregables: como mucho 3 códigos por correo y 10 por IP cada 15 minutos, igual para todos los correos; solo claves HMAC en la tabla; purga de códigos vencidos. Prioridad alta, antes del tráfico real.
 
@@ -4995,10 +4999,11 @@ requisitos = ["RNF-12", "RF-OBS-04"]
 depende_de = []
 bloqueada_por = []
 propiedad = [
+  "scripts/comprobar_certificado.py",
   ".github/workflows/ci.yml",
   "tests/test_t549_ci_certificado.py",
 ]
-crea = ["tests/test_t549_ci_certificado.py"]
+crea = ["tests/test_t549_ci_certificado.py", "scripts/comprobar_certificado.py"]
 consume = []
 arbitro = "tests/test_t549_ci_certificado.py; arnés Exit Code 0"
 [limites]
