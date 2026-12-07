@@ -47,6 +47,8 @@
 | `¤frontend-glamping` (+ `¤frontend-alcance` … `¤frontend-fases`) | `docs/FRONTEND.md` | Diseño del panel operativo: pantallas, navegación, componentes, tokens, BFF, seguridad, stack. |
 | `¤negocio-glamping` | `docs/negocio/README.md` | Checklist del corpus del RAG, que vive fuera del repositorio. |
 
+**Alias de fichas.** `T-562` es la antigua `S-3` (`¤seguridad-canal`, secretos sin `CLAVE_DEFECTO_BOVEDA`), renumerada el 2026-12-07 para tener prompt.
+
 ## 3. Roles del proyecto (`¤¤`)
 
 `¤¤solutions-architect`, `¤¤integration-engineer`, `¤¤security-engineer`, `¤¤machine-learning-engineer`, `¤¤data-engineer`, `¤¤backend-developer`, `¤¤frontend-developer`, `¤¤devops-engineer`, `¤¤qa-engineer`. Títulos de industria (ESCO/O*NET); sin roles genéricos.
