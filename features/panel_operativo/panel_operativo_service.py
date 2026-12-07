@@ -87,6 +87,38 @@ class ErrorPanel(Exception):
         self.detalle_tecnico = detalle_tecnico
 
 
+_PATRON_VARIABLE = re.compile(r"\$\{([A-Z][A-Z0-9_]*)(?::-([^}]*))?\}")
+
+
+# ¤panel-operativo
+def _expandir_variable(valor: Any) -> Any:
+    """T-545 R7b: sustituye ``${VAR}`` y ``${VAR:-defecto}`` con el entorno; sin valor ni defecto queda vacío.
+
+    Propio de la sala (DPD): no se importa el auxiliar del contenedor. Un valor ya resuelto pasa igual.
+    """
+    if not isinstance(valor, str):
+        return valor
+
+    def _sustituir(coincidencia: re.Match[str]) -> str:
+        actual = os.environ.get(coincidencia.group(1), "")
+        if actual != "":
+            return actual
+        return coincidencia.group(2) or ""
+
+    return _PATRON_VARIABLE.sub(_sustituir, valor)
+
+
+# ¤panel-operativo
+def _config_acceso_expandida(config: Mapping[str, Any]) -> Mapping[str, Any]:
+    """T-545 R7b: copia de la configuración con ``acceso.proxies_confiables`` y ``acceso.limites`` expandidos."""
+    acceso = dict(config.get("acceso") or {})
+    if "proxies_confiables" in acceso:
+        acceso["proxies_confiables"] = _expandir_variable(acceso["proxies_confiables"])
+    if isinstance(acceso.get("limites"), Mapping):
+        acceso["limites"] = {clave: _expandir_variable(valor) for clave, valor in acceso["limites"].items()}
+    return {**dict(config), "acceso": acceso}
+
+
 # ¤panel-operativo
 def cargar_config(ruta: Path = RUTA_CONFIG) -> Mapping[str, Any]:
     with ruta.open(encoding="utf-8") as archivo:
@@ -150,6 +182,7 @@ class PanelOperativoService:
         persistencia: PersistenciaPanel | None = None,
         webpush_sender: Any = None,
         reloj: Callable[[], date] | None = None,
+        reloj_sesiones: Callable[[], datetime] | None = None,
     ) -> None:
         self._reloj = _hoy_ecuador if reloj is None else reloj
         self._config = config
@@ -172,11 +205,14 @@ class PanelOperativoService:
         self._vapid_sub = os.environ.get("VAPID_CLAIMS_SUB") or str(vapid_cfg.get("sub") or "mailto:admin@glampingimbabura.com")
 
         self._persistencia = persistencia or PersistenciaPanel()
+        # T-545 R7: el reloj de instantes y la observabilidad llegan al gestor; R7b: variables expandidas en la sala.
         self._gestor_sesiones = GestorSesiones(
-            config,
+            _config_acceso_expandida(config),
             self._persistencia,
             seguridad=self._seguridad,
             canal=self._canal,
+            reloj=reloj_sesiones,
+            observabilidad=self._observabilidad,
         )
 
         # Repositorio en memoria de handoffs e incidencias para la sala panel_operativo
@@ -298,8 +334,12 @@ class PanelOperativoService:
             )
 
     # sesión
-    def solicitar_codigo(self, correo: str) -> dict[str, Any]:
-        return self._gestor_sesiones.solicitar_codigo(correo)
+    def solicitar_codigo(self, correo: str, *, ip: str | None = None) -> dict[str, Any]:
+        return self._gestor_sesiones.solicitar_codigo(correo, ip=ip)
+
+    def proxies_confiables(self) -> int:
+        """T-545 R4/R7: proxies de confianza delante del panel; el BFF toma la IP N-ésima desde la derecha."""
+        return self._gestor_sesiones.proxies_confiables
 
     def iniciar_sesion(self, correo: str, codigo_un_uso: str) -> tuple[Sesion, str]:
         return self._gestor_sesiones.verificar_codigo(correo, codigo_un_uso)
