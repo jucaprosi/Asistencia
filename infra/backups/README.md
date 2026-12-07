@@ -5,7 +5,7 @@
 
 ## 1. Alcance
 Este directorio contiene las herramientas de respaldo y recuperación ante desastres para el despliegue productivo del agente Glamping Imbabura en el servidor propio. Cumple con:
-- **RNF-15 (Durabilidad y PITR ≥ 7 días):** Respaldos diarios automatizados con rotación semanal y prueba obligatoria de restauración por fase.
+- **RNF-15 (Durabilidad y PITR ≥ 7 días):** Respaldos diarios automatizados con rotación de 7 días y prueba obligatoria de restauración por fase.
 - **S-08 (Servidor Contable y Aislamiento):** Cifrado en reposo simétrico (AES-256-CBC con PBKDF2 y 100.000 iteraciones) sin almacenar claves ni credenciales en el repositorio (`INV_SIN_SECRETOS_EN_REPO`).
 
 ## 2. Generación de Respaldo (`backup.sh`)
@@ -23,7 +23,12 @@ Salida:
 ./infra/backups/restaurar.sh /var/backups/glamping/dump_glamping_YYYYMMDD_HHMMSSZ.sql.enc "clave_secreta_segura"
 ```
 
-## 4. Registro de Ensayos de Recuperación
+## 4. Rotación y regla de restauración
+- Las copias no se editan: se generan una vez y solo se leen o se borran.
+- Las copias cifradas caducan a los 7 días: `backup.sh` borra de su destino las que superan 7 días.
+- Tras restaurar una copia, se repiten los borrados (solicitudes de supresión de datos) antes de atender.
+
+## 5. Registro de Ensayos de Recuperación
 Conforme a `RNF-15`, cada hito de producción documenta la prueba de restauración en `governance/artefactos/`.
 
 ---
