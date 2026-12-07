@@ -29,7 +29,7 @@ Archivo generado por `scripts/generar_trazabilidad.py`. No se edita a mano.
 | RF-RAG-06 | T-201 | plataforma.feature: Evaluación bajo umbral |
 | RF-PMS-01 | T-202 | plataforma.feature: Contrato del conector PMS |
 | RF-PMS-02 | T-202, T-212, T-442 | plataforma.feature: Escritura deshabilitada |
-| RF-PMS-03 | T-202, T-535 | plataforma.feature: Errores del PMS |
+| RF-PMS-03 | T-202, T-556, T-535 | plataforma.feature: Errores del PMS |
 | RF-PMS-04 | T-202 | plataforma.feature: Sin clientes de OTA |
 | RF-PMS-05 | T-202 | reservas.feature: Una reserva preliminar sin pago expira |
 | RF-PMS-06 | T-202 | plataforma.feature: Validar al titular sin llamar al PMS |
@@ -117,7 +117,7 @@ Archivo generado por `scripts/generar_trazabilidad.py`. No se edita a mano.
 | RNF-05 | T-410, T-452 | por árbitro de la tabla del PRD |
 | RNF-06 | T-410, T-411 | por árbitro de la tabla del PRD |
 | RNF-07 | T-401, T-551, T-552, T-554 | por árbitro de la tabla del PRD |
-| RNF-08 | T-110, T-902, T-903, T-555 | por árbitro de la tabla del PRD |
+| RNF-08 | T-110, T-902, T-903, T-555, T-556 | por árbitro de la tabla del PRD |
 | RNF-09 | T-601, T-611 | por árbitro de la tabla del PRD |
 | RNF-10 | T-210, T-410, T-411, T-611, T-902, T-441, T-442, T-448, T-487 | por árbitro de la tabla del PRD |
 | RNF-11 | T-110 | por árbitro de la tabla del PRD |

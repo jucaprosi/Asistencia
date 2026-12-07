@@ -93,7 +93,7 @@
 | **Ola 39** | `T-495` (`web_huespedes`) · `T-497` (pasillo) · `T-514` (`seguridad`) · `T-458` (`panel_operativo`) | Página de privacidad; derivación; testigo de la clave |
 | **Ola 40** | `T-498` (`seguridad`) · `T-517` (`web_huespedes`) · `T-461` (`panel_operativo`) · `T-530` (`infraestructura`) | Aviso ampliado; pie del sitio |
 | **Ola 41** | `T-518` (`seguridad`) · `T-519` (`agente`) · `T-520` (`pms_conector`) · `T-521` (`arm_jarvis`) | Plazo de 12 meses en las salas |
-| **Ola 42** | `T-522` (pasillo) · `T-464` (`panel_operativo`) · `T-499` (`seguridad`) | Purga programada con el plazo de 12 meses; alta de anfitrión que falla cerrada |
+| **Ola 42** | `T-522` (pasillo) · `T-464` (`panel_operativo`) · `T-499` (`seguridad`) · `T-556` (`infraestructura`) | Purga programada con el plazo de 12 meses; alta de anfitrión que falla cerrada; contacto de emergencia en `.env.example` |
 | **Ola 43** | `T-533` (`panel_operativo`) · `T-534` (`canal_whatsapp`) · `T-535` (`pms_conector`) · `T-536` (`agente`) | WhatsApp caído o incierto; contactos de emergencia y humano sin números inventados |
 | **Ola 44** | `T-537` (`crm_conector`) · `T-538` (`web_huespedes`) · `T-540` (`panel_operativo`) · `T-541` (`seguridad`) | Contacto de escalamiento y WhatsApp público sin números inventados; Service Worker sin precarga a medias; diario de supresiones |
 | **Ola 45** | `T-542` (`infraestructura`) · `T-544` (pasillo) · `T-545` (`panel_operativo`) · `T-546` (`arm_jarvis`) | Bucket del diario, restauración en cuatro pasos y variables nuevas; producción sin sal ni diario efímeros; límite de /sesion/codigo; nombre del vendedor en las plantillas |
@@ -4537,6 +4537,27 @@ arbitro = "tests/app_core/test_t555_entorno_e2e.py; tests/e2e; humo Playwright; 
 ```
 Entregables: ENTORNO_TEST con un número ficticio (593000000000) para que la web pública no falle cerrada en las pruebas de extremo a extremo. Prioridad alta (desbloquea T-538).
 
+### T-556 — Infraestructura: `.env.example` declara el contacto de emergencia del glamping
+`¤infra-hibrida`
+```toml
+id = "T-556"
+ola = 42
+fase = 9
+estado = "pendiente"
+sala = "infraestructura"
+rol = "¤¤devops-engineer"
+requisitos = ["RF-PMS-03", "RNF-08"]
+depende_de = []
+bloqueada_por = []
+propiedad = [".env.example"]
+crea = []
+consume = []
+arbitro = "tests/test_compose.py::test_env_example_cubre_las_variables_referenciadas; arnés Exit Code 0"
+[limites]
+".env.example" = "Solo la línea CONTACTO_EMERGENCIA_GLAMPING_IMBABURA= vacía, con su comentario."
+```
+Entregables: `.env.example` cubre la variable que referencia T-535; desbloquea el PR #64 de la tanda H.
+
 ---
 
 ## Ola 43 — WhatsApp caído o incierto
@@ -4617,7 +4638,7 @@ estado = "pendiente"
 sala = "pms_conector"
 rol = "¤¤backend-developer"
 requisitos = ["RF-PMS-03"]
-depende_de = []
+depende_de = ["T-556"]
 bloqueada_por = []
 propiedad = [
   "features/pms_conector/fake_internal.py",
@@ -4805,7 +4826,7 @@ arbitro = "tests/test_t542_diario_supresiones_infra.py; tests/test_t492_rotacion
 [limites]
 "infra/gcp/cloudrun.yaml" = "Solo las nueve variables nuevas, con secretKeyRef."
 "infra/backups/README.md" = "Solo añadir los cuatro pasos a la sección 4, sin quitar ninguna frase."
-".env.example" = "Solo las siete variables que faltan de T-535 a T-537 y T-541, sin valor."
+".env.example" = "Solo las seis variables que faltan de T-536, T-537 y T-541, sin valor (CONTACTO_EMERGENCIA_GLAMPING_IMBABURA la añade T-556)."
 ```
 Entregables: script del bucket con retención bloqueada (lo corre Antigravity por brief del CTO), procedimiento de restauración en cuatro pasos y las variables nuevas declaradas sin valor. ADR-0028 (Aceptado).
 
