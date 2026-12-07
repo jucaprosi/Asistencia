@@ -3,11 +3,11 @@
 
 | Campo | Valor |
 | :--- | :--- |
-| Estado | **Propuesto** `[DECISIÓN PENDIENTE]` |
-| Fecha | 2026-12-07 |
-| Decisores | Propietario (pendiente); redacción del Arquitecto G.I [8d5159] a pedido del CTO Glamping [b9533f] |
+| Estado | **Aceptado** (A: perfil `principal`; B: leer con las reglas) |
+| Fecha | 2026-12-07 (propuesto y aceptado) |
+| Decisores | Propietario (decidió A y B el 2026-12-07, comunicado por el CTO Glamping [b9533f]); redacción del Arquitecto G.I [8d5159] a pedido del CTO Glamping [b9533f] |
 | Fuente | T-507 (decisiones abiertas A y B); ADR-0021; T-430; `features/inferencia/config_inferencia.yaml` |
-| Bloquea | Nada de la tanda K: T-507 implementa la recomendación de forma provisional y cambiarla es barato (ver «Si se elige la otra») |
+| Bloquea | T-507 (la spec fija el perfil `principal` antes de su rojo); el tráfico real de la extracción hasta medir la precisión |
 
 ## Contexto
 
@@ -50,33 +50,35 @@ Datos medidos en el repositorio:
 
 ## Decisión
 
-Pendiente del propietario. Propuesta:
+**Decisión del propietario (2026-12-07):**
 
-- **A: `economico`**, con la condición de medir la precisión con `evals/ventas.jsonl` antes del tráfico real. Si un perfil falla claramente más que el otro, se cambia.
-- **B: leer con las reglas** (opción 1).
+- **A: `principal`** (opción 2). No es la recomendación de la redacción, que era `economico`: el propietario prefiere la mejor lectura de los casos difíciles a un coste unas cuatro veces mayor por mensaje. Se mantiene la condición de medir la precisión con `evals/ventas.jsonl` antes del tráfico real.
+- **B: leer con las reglas** (opción 1), como se recomendaba.
 
-T-507 ya implementa las dos recomendaciones de forma provisional.
+La redacción proponía `economico` para A y la opción 1 para B.
 
 ## Consecuencias
 
-### Si se elige la otra
+### Lo que cambiaba cada alternativa (registro de la propuesta)
 
-- **A, `principal`:** se cambia una línea de configuración, `extraccion.perfil` en `features/arm_jarvis/config_arm_jarvis.yaml`. Ninguna prueba fija el valor. Conviene revisar el tope diario de gasto, porque cada mensaje reserva más.
+- **A, `principal`:** se cambia una línea de configuración, `extraccion.perfil` en `features/arm_jarvis/config_arm_jarvis.yaml` (es la que se eligió; ver «Con lo decidido»). Conviene revisar el tope diario de gasto, porque cada mensaje reserva más.
 - **B, no registrar y avisar:** una ficha nueva del ARM y del pasillo.
   - Cambia R13 de T-507: con la inferencia no disponible también se falla cerrado.
   - Se reescribe A15 de T-507.
   - Se adaptan las 17 pruebas citadas para construir con un doble de inferencia disponible.
   - Cabe en una ficha de una tanda; no cambia nada en producción.
 
-### Con la propuesta
+### Con lo decidido
 
-Ningún cambio de código. Queda pendiente la medición de precisión de A antes del tráfico real.
+- **A:** T-507 fija `extraccion.perfil: principal` en `features/arm_jarvis/config_arm_jarvis.yaml` y una fila de su spec lo comprueba (mutación: perfil `economico`). Una extracción con `principal` reserva más del tope diario compartido (salida máxima de 2.048 tokens a 7,50 USD por millón, unos 0,017 USD por reserva antes de conciliar) y gasta, conciliada, unos 0,0023 USD por mensaje (estimación por medir).
+- **B:** sin cambios; A15 de T-507 ya fija la opción 1.
+- Queda pendiente la medición de precisión antes del tráfico real.
 
 ## Criterios de verificación (árbitro)
 
-- **A.** La prueba de T-507 lee el perfil de la configuración, y `config_arm_jarvis.yaml` lleva el valor decidido. Antes del tráfico real se adjunta un informe de `evals/ventas.jsonl` con el perfil elegido.
+- **A.** A24 de T-507 comprueba que `config_arm_jarvis.yaml` lleva `extraccion.perfil: principal` y que la petición al modelo sale con ese perfil. Antes del tráfico real se adjunta un informe de `evals/ventas.jsonl` con `principal`.
 - **B.** A15 de T-507 (`test_r13_inferencia_no_disponible_por_configuracion_usa_las_reglas`) fija la opción 1. Si se elige la 2, la ficha nueva la sustituye por una prueba de falla cerrada.
-- En los dos casos, la línea `[DECISIÓN PENDIENTE]` de T-507 pasa a citar este ADR con su estado.
+- Las líneas `[DECISIÓN PENDIENTE]` A y B de T-507 citan este ADR como decididas.
 
 `¤adr-glamping/`
 

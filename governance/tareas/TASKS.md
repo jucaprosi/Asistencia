@@ -1681,7 +1681,7 @@ propiedad = [
 ]
 crea = ["tests/arm_jarvis/test_extraccion_inferencia.py"]
 consume = ["inferencia_service", "seguridad_service (tokenizar_estructura)", "comisiones_service", "crm_conector_service", "canal_whatsapp_service", "observabilidad_service"]
-arbitro = "tests/arm_jarvis/test_extraccion_inferencia.py (extracción correcta, inferencia falla cerrada, salida inválida no crea venta, reserva y conciliación de cuota); tests/test_interfaz_purificada.py; arnés Exit Code 0"
+arbitro = "tests/arm_jarvis/test_extraccion_inferencia.py (extracción correcta, inferencia falla cerrada, salida inválida no crea venta, reserva y conciliación de cuota, perfil principal del ADR-0029); tests/test_interfaz_purificada.py; arnés Exit Code 0"
 ```
 Entregables: `ArmJarvisService(..., inferencia=None)` acepta la compuerta como parámetro opcional (la firma solo crece); `extractor_internal.py` extrae de texto (nunca imágenes, Decisión 12 del ADR-0021) con prompts y esquema propios del ARM, y lo que envía a `inferencia` va tokenizado por `seguridad`. Las pruebas inyectan `inferencia` con `inyectar_cliente_de_prueba()`. No toca `app_core/`: la inyección en `app_core/contenedor.py` es de `T-508`, en la ola 19.
 
