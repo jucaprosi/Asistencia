@@ -1061,7 +1061,7 @@ Entregables: remoción de captura silenciosa `try/except Exception` en `app_core
 id = "T-462"
 ola = 13
 fase = 9
-estado = "pendiente"
+estado = "sellada"
 sala = "seguridad"
 rol = "¤¤security-engineer"
 requisitos = ["RF-SEC-05"]
@@ -1088,7 +1088,7 @@ Entregables: HMAC estable del número y estado de la clave.
 id = "T-439"
 ola = 13
 fase = 9
-estado = "pendiente"
+estado = "sellada"
 sala = "panel_operativo"
 rol = "¤¤backend-developer"
 requisitos = ["RF-PAN-01"]
@@ -1114,7 +1114,7 @@ Entregables: sal efímera sin secreto, HMAC-SHA256 y `sesion_con_sal_efimera`.
 id = "T-453"
 ola = 13
 fase = 9
-estado = "pendiente"
+estado = "sellada"
 sala = "comisiones"
 rol = "¤¤backend-developer"
 requisitos = ["RF-COM-02", "RF-COM-04", "RF-SEC-02"]
@@ -1175,7 +1175,7 @@ Entregables: derivación programática de compuertas consumidas desde `FIRMAS_CO
 id = "T-437"
 ola = 14
 fase = 9
-estado = "pendiente"
+estado = "sellada"
 sala = "panel_operativo"
 rol = "¤¤frontend-developer"
 requisitos = ["RF-PAN-04", "RF-PAN-05"]
@@ -1198,7 +1198,7 @@ Entregables: parámetro `reloj`, período por defecto, serie de meses, confirmac
 id = "T-467"
 ola = 14
 fase = 9
-estado = "pendiente"
+estado = "sellada"
 sala = "seguridad"
 rol = "¤¤security-engineer"
 requisitos = ["RF-SEC-05", "RF-PRIV-01"]
@@ -1222,7 +1222,7 @@ Entregables: los números extranjeros y los ecuatorianos con separadores no lleg
 id = "T-470"
 ola = 14
 fase = 9
-estado = "pendiente"
+estado = "sellada"
 sala = "pms_conector"
 rol = "¤¤backend-developer"
 requisitos = ["RF-PRIV-03"]
@@ -1275,7 +1275,7 @@ Entregables: prueba `tests/test_escritura_conforme.py` que audita UTF-8 sin BOM,
 id = "T-434"
 ola = 15
 fase = 9
-estado = "pendiente"
+estado = "sellada"
 sala = "arm_jarvis"
 rol = "¤¤backend-developer"
 requisitos = ["RF-ARM-02", "RF-ARM-07", "RF-ARM-09"]
@@ -1302,7 +1302,7 @@ Entregables: parámetro `reloj` en la compuerta; fecha de venta y períodos por 
 id = "T-435"
 ola = 15
 fase = 9
-estado = "pendiente"
+estado = "sellada"
 sala = "herramientas_glamping"
 rol = "¤¤backend-developer"
 requisitos = ["RF-MCP-09"]
@@ -1326,7 +1326,7 @@ Entregables: parámetro `reloj`, período por defecto y doble del ARM sembrado d
 id = "T-436"
 ola = 15
 fase = 9
-estado = "pendiente"
+estado = "sellada"
 sala = "pms_conector"
 rol = "¤¤integration-engineer"
 requisitos = ["RF-PMS-07", "RF-PMS-08"]
@@ -1754,7 +1754,7 @@ Entregables: el motivo de cada degradación viaja en `Respuesta.motivo_degradaci
 id = "T-418"
 ola = 19
 fase = 5
-estado = "pendiente"
+estado = "sellada"
 sala = "web_huespedes"
 rol = "¤¤frontend-developer"
 requisitos = ["RF-WEB-01"]
@@ -1795,7 +1795,7 @@ arbitro = "tests/herramientas_glamping/test_t419_incidencia_id.py; tests/herrami
 
 [limites]
 "features/herramientas_glamping/esquemas/reportar_incidencia.json" = "Solo el pattern de incidencia_id pasa a ^I-[0-9]{4}-[0-9]{4,5}$ y se le agrega x-pii-exento."
-"features/herramientas_glamping/herramientas_internal.py" = "Solo el id de respaldo (línea 487) pasa de 4 hexadecimales a 4 dígitos decimales."
+"features/herramientas_glamping/herramientas_internal.py" = "Solo el id de respaldo (línea 496) pasa de 4 hexadecimales a 4 dígitos decimales."
 "tests/herramientas_glamping/test_x_pii_esquemas.py" = "Solo añade a la tabla R1 la entrada (\"reportar_incidencia\", \"incidencia_id\"): {\"x-pii-exento\": True}."
 ```
 Entregables: `incidencia_id` queda acotado a `^I-[0-9]{4}-[0-9]{4,5}$` y declarado `x-pii-exento`, para que nunca tenga forma de teléfono. Se descarta `{4,8}`: el Arquitecto midió que con sufijos de 6 a 8 dígitos cerca del 90 % se detecta como TELEFONO. El id de respaldo de `herramientas_internal.py` usa 4 dígitos decimales en lugar de 4 hexadecimales, para cumplir el pattern. `docs/modulos/herramientas_glamping.md` documenta el pattern y la exención. `tests/herramientas_glamping/test_x_pii_esquemas.py` lo creó T-408 y ya está en `main`; su caso `test_r1_anotaciones_obligatorias` exige que las rutas anotadas sean exactamente las de la tabla `R1`, así que la propiedad lo incorpora, solo para añadir a `R1` la entrada de `incidencia_id` (decisión del CTO, 2026-11-25). Su A10 admite la exención de incidencia_id solo si el pattern rechaza sufijos de 6 dígitos o más, y T-419 la cumple sin tocarla. `test_t419_incidencia_id.py` prueba el pattern acotado, la exención declarada, las cero fugas del detector sobre ids válidos y el id de respaldo en dígitos.
@@ -2059,7 +2059,7 @@ Entregables: sin montos inventados; «Sin datos», error de lectura y rótulos p
 id = "T-456"
 ola = 21
 fase = 9
-estado = "pendiente"
+estado = "sellada"
 sala = "crm_conector"
 rol = "¤¤integration-engineer"
 requisitos = ["RF-CRM-02", "RF-CRM-04"]
@@ -2121,7 +2121,7 @@ Entregables: `InferenciaService.transcribir` convierte un audio en texto con Gem
 id = "T-426"
 ola = 22
 fase = 5
-estado = "pendiente"
+estado = "sellada"
 sala = "canal_whatsapp"
 rol = "¤¤integration-engineer"
 requisitos = ["RF-GW-05"]
@@ -2264,7 +2264,7 @@ Entregables: `SeguridadService.filtrar_transcripcion(admitido, texto)` filtra la
 id = "T-447"
 ola = 23
 fase = 9
-estado = "pendiente"
+estado = "sellada"
 sala = "observabilidad"
 rol = "¤¤devops-engineer"
 requisitos = ["RF-OBS-04"]
