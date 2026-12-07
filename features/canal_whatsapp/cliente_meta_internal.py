@@ -18,7 +18,14 @@ _NO_UTILIZABLE = "Meta respondió algo no utilizable"
 
 # ¤canal-whatsapp
 class ErrorClienteMeta(Exception):
-    """Fallo del cliente; su mensaje no lleva cuerpo, payload, URL ni token."""
+    """Fallo del cliente; su mensaje no lleva cuerpo, payload, URL ni token.
+
+    ``reintentable`` es ``True`` solo si Meta no llegó a recibir la petición o la rechazó sin procesarla (T-440 R7).
+    """
+
+    def __init__(self, mensaje: str, *, reintentable: bool = False) -> None:
+        super().__init__(mensaje)
+        self.reintentable = reintentable
 
 
 # ¤canal-whatsapp
@@ -97,7 +104,10 @@ class ClienteMeta:
                 metodo, url, headers=self._cabeceras, timeout=self._timeout_s, **kwargs
             ) as respuesta:
                 if not respuesta.is_success:
-                    raise ErrorClienteMeta(f"Meta respondió con el estado {respuesta.status_code}")
+                    raise ErrorClienteMeta(
+                        f"Meta respondió con el estado {respuesta.status_code}",
+                        reintentable=respuesta.status_code in (429, 503),
+                    )
                 cuerpo = bytearray()
                 for trozo in respuesta.iter_bytes():
                     cuerpo += trozo
@@ -106,6 +116,9 @@ class ClienteMeta:
                 return bytes(cuerpo)
         except ErrorClienteMeta:
             raise
+        except (httpx.ConnectError, httpx.ConnectTimeout, httpx.PoolTimeout):
+            # La petición no salió hacia Meta (PoolTimeout salta antes de escribirla): repetirla no duplica (R7).
+            raise ErrorClienteMeta(_SIN_RESPUESTA, reintentable=True) from None
         except Exception:
             # El mensaje de la biblioteca puede traer la URL o la cabecera.
             raise ErrorClienteMeta(_SIN_RESPUESTA) from None

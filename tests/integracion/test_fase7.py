@@ -32,8 +32,11 @@ import uuid
 import pytest
 from fastapi.testclient import TestClient
 
+import app_core.contenedor as modulo_contenedor
 from app_core.app_core_service import Contenedor, construir
+from features.canal_whatsapp.canal_whatsapp_service import CanalWhatsappService
 from features.canal_whatsapp.tipos import Plantilla
+from tests.canal_whatsapp.dobles import ApiMetaSimulada
 from tests.comisiones.dobles import DobleSeguridad as DobleSeguridadComisiones
 from features.seguridad.seguridad_service import Identidad, Rol
 from features.comisiones.comisiones_service import (
@@ -132,7 +135,15 @@ def entorno_fase7(receptor_crm: ReceptorSimuladoCRM) -> dict[str, str]:
 
 
 @pytest.fixture
-def contenedor_fase7(entorno_fase7: dict[str, str], receptor_crm: ReceptorSimuladoCRM) -> Contenedor:
+def contenedor_fase7(
+    entorno_fase7: dict[str, str], receptor_crm: ReceptorSimuladoCRM, monkeypatch: pytest.MonkeyPatch
+) -> Contenedor:
+    # T-440: sin cliente de Meta el canal falla cerrado; el doble se inyecta a la vista.
+    def fabricar(config: Any, **kwargs: Any) -> CanalWhatsappService:
+        kwargs["cliente_http"] = ApiMetaSimulada()
+        return CanalWhatsappService(config, **kwargs)
+
+    monkeypatch.setattr(modulo_contenedor, "CanalWhatsappService", fabricar)
     c = construir(entorno=entorno_fase7)
 
     # 1. Adaptador CRM apuntando al receptor simulado con verificación HMAC

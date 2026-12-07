@@ -2395,6 +2395,7 @@ depende_de = ["T-426", "T-432"]
 bloqueada_por = []
 propiedad = [
   "features/canal_whatsapp/envio_internal.py",
+  "features/canal_whatsapp/canal_whatsapp_service.py",
   "features/canal_whatsapp/cliente_meta_internal.py",
   "features/canal_whatsapp/medios_internal.py",
   "docs/modulos/canal_whatsapp.md",
@@ -2408,11 +2409,12 @@ consume = []
 arbitro = "tests/canal_whatsapp/test_t440_falla_cerrada.py; arnés Exit Code 0"
 [limites]
 "features/canal_whatsapp/envio_internal.py" = "Solo _ejecutar_con_reintentos."
+"features/canal_whatsapp/canal_whatsapp_service.py" = "Solo envio_disponible y su export (R9)."
 "features/canal_whatsapp/cliente_meta_internal.py" = "Solo el atributo reintentable de ErrorClienteMeta y los puntos de ClienteMeta que lo fijan."
 "features/canal_whatsapp/medios_internal.py" = "Solo la rama sin cliente y el log MEDIO_DESCARGADO de descargar_medio."
 "docs/modulos/canal_whatsapp.md" = "Solo la sección nueva de esta ficha."
 "tests/integracion/test_fase4.py" = "Solo inyectar el cliente de Meta simulado."
-"tests/integracion/test_fase7.py" = "Solo inyectar el cliente de Meta simulado."
+"tests/integracion/test_fase7.py" = "Solo inyectar el cliente de Meta simulado en la fixture contenedor_fase7 y en los tres casos citados en la spec, sin cambiar sus afirmaciones."
 "tests/integracion/test_terminal_movil_despliegue.py" = "Solo inyectar el cliente de Meta simulado."
 ```
 Entregables: nada marcado `sent` sin envío; registros sin identificadores en claro, tampoco en logs propios del cliente (A13); solo se reintenta lo que Meta no llegó a recibir (R7 y R8, enmienda del 2026-12-06).

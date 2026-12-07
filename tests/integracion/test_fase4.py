@@ -20,11 +20,13 @@ from typing import Any
 import pytest
 from fastapi.testclient import TestClient
 
+import app_core.contenedor as modulo_contenedor
 from app_core.app_core_service import Contenedor, construir
 from app_core.panel_crm_router import montar_panel_y_crm
 from app_core.worker import checkin_del_dia
 from features.agente.agente_service import AgenteService, ContextoConversacion, ModoAgente
-from features.canal_whatsapp.canal_whatsapp_service import Plantilla
+from features.canal_whatsapp.canal_whatsapp_service import CanalWhatsappService, Plantilla
+from tests.canal_whatsapp.dobles import ApiMetaSimulada
 from features.crm_conector.crm_conector_service import (
     CRMConectorService,
     EventoCRM,
@@ -307,8 +309,19 @@ def test_handoff_por_zona_y_ciclo_de_vida() -> None:
     assert h_devuelto.devuelto_por == "vencimiento"
 
 
+# ¤canal-whatsapp
+def _con_meta_simulada(monkeypatch: pytest.MonkeyPatch) -> None:
+    """T-440: sin cliente de Meta el canal falla cerrado; aquí el doble se inyecta a la vista."""
+
+    def fabricar(config: Any, **kwargs: Any) -> CanalWhatsappService:
+        kwargs["cliente_http"] = ApiMetaSimulada()
+        return CanalWhatsappService(config, **kwargs)
+
+    monkeypatch.setattr(modulo_contenedor, "CanalWhatsappService", fabricar)
+
+
 # ¤pasillo-central
-def test_panel_operativo_por_rol_y_acceso_seguro() -> None:
+def test_panel_operativo_por_rol_y_acceso_seguro(monkeypatch: pytest.MonkeyPatch) -> None:
     """Escenarios @US-10 @RF-PAN-07 @INV_PANEL_POR_ROL @US-13 @RF-PAN-01:
 
     - Acceso al panel con código por WhatsApp (6 dígitos, 10 min, 12h de sesión).
@@ -317,6 +330,7 @@ def test_panel_operativo_por_rol_y_acceso_seguro() -> None:
     - Gestor de zona A ve solo handoffs de zona A; petición a zona B responde 403 (INV_PANEL_POR_ROL).
     - Devolver al asistente reanuda la conversación del agente.
     """
+    _con_meta_simulada(monkeypatch)
     contenedor = construir(entorno=ENTORNO_PRUEBA)
     panel = contenedor.panel
 
