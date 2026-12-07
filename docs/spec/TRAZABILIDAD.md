@@ -86,7 +86,7 @@ Archivo generado por `scripts/generar_trazabilidad.py`. No se edita a mano.
 | RF-PAN-02 | T-505 | ventas.feature: Validar una venta<br>ventas.feature: Conflicto entre dos usuarios |
 | RF-PAN-03 | T-505 | plataforma.feature: Detalle de venta<br>plataforma.feature: Desglose de comisión |
 | RF-PAN-04 | T-604, T-437, T-438, T-451, T-526 | comisiones.feature: Tablero que cuadra<br>plataforma.feature: Estado de cuenta por vendedor |
-| RF-PAN-05 | T-604, T-437, T-449, T-539, T-533 | comisiones.feature: Cierre de período |
+| RF-PAN-05 | T-604, T-437, T-449, T-533, T-539 | comisiones.feature: Cierre de período |
 | RF-PAN-06 | T-505 | administracion.feature: Pregunta al asistente |
 | RF-PAN-07 | T-303, T-701 | incidencias_handoff.feature: Bandeja por zona<br>incidencias_handoff.feature: Devolver al asistente |
 | RF-PAN-08 | T-303, T-533, T-553 | plataforma.feature: Resolver incidencia |
@@ -94,7 +94,7 @@ Archivo generado por `scripts/generar_trazabilidad.py`. No se edita a mano.
 | RF-PAN-10 | T-404, T-551, T-550, T-552 | plataforma.feature: Calidad del panel |
 | RF-PAN-11 | T-801, T-810, T-524, T-525, T-444, T-448, T-540, T-550 | plataforma.feature: Instalar la terminal móvil |
 | RF-PAN-12 | T-801, T-810, T-444, T-554 | plataforma.feature: Aviso de venta por validar |
-| RF-PAN-13 | T-801, T-539, T-533 | plataforma.feature: Sin red |
+| RF-PAN-13 | T-801, T-533, T-539 | plataforma.feature: Sin red |
 | RF-PAN-14 | T-801 | plataforma.feature: Doble toque con red inestable |
 | RF-WEB-01 | T-105, T-418 | web_publica.feature: Ver el catálogo sin datos del PMS |
 | RF-WEB-02 | T-205 | web_publica.feature: Buscar por fechas<br>web_publica.feature: El PMS no responde durante la búsqueda |
@@ -116,7 +116,7 @@ Archivo generado por `scripts/generar_trazabilidad.py`. No se edita a mano.
 | RNF-04 | T-201 | por árbitro de la tabla del PRD |
 | RNF-05 | T-410, T-452 | por árbitro de la tabla del PRD |
 | RNF-06 | T-410, T-411 | por árbitro de la tabla del PRD |
-| RNF-07 | T-401, T-551, T-554, T-552 | por árbitro de la tabla del PRD |
+| RNF-07 | T-401, T-551, T-552, T-554 | por árbitro de la tabla del PRD |
 | RNF-08 | T-110, T-902, T-903 | por árbitro de la tabla del PRD |
 | RNF-09 | T-601, T-611 | por árbitro de la tabla del PRD |
 | RNF-10 | T-210, T-410, T-411, T-611, T-902, T-441, T-442, T-448, T-487 | por árbitro de la tabla del PRD |
