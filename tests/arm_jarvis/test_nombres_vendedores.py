@@ -4,8 +4,8 @@
 """T-450: el ARM publica el nombre del vendedor a líder y administrador (A1 a A6).
 
 El método y la excepción se buscan sin importarlos por nombre, para que el rojo falle por aserción y no por
-``ImportError``. A6 mira solo ``exportar_ventas_csv``: ``exportar_csv`` ya trae hoy el nombre en
-``ventas_por_vendedor`` (hueco avisado al Arquitecto).
+``ImportError``. A6 (enmienda del 2026-12-07): ``exportar_ventas_csv`` no lleva el nombre y ``exportar_csv``, que ya
+lo trae en ``ventas_por_vendedor`` para líder y administrador, queda idéntico byte a byte a su salida de antes.
 """
 from __future__ import annotations
 
@@ -23,6 +23,16 @@ from features.observabilidad.observabilidad_service import ObservabilidadService
 NOMBRE_ACTIVO = "Carlota Zambrano Ibarra"
 NOMBRE_INACTIVO = "Rodrigo Pazmiño Lasso"
 MENSAJE = "No tienes permiso para consultar vendedores."
+# Salida de exportar_csv("2026-11") del escenario de A6, medida en 85558ee antes de la ficha.
+CSV_TABLERO_ANTES = (
+    "seccion,concepto,monto,cantidad\n"
+    "totales,comisiones_validadas,50.00,\n"
+    "totales,comisiones_pendientes,0.00,\n"
+    "totales,por_validar,,0\n"
+    "ventas_por_mes,2026-11,500.00,\n"
+    f"ventas_por_vendedor,{NOMBRE_ACTIVO},500.00,1\n"
+    "ventas_por_propiedad,glamping,500.00,\n"
+)
 
 
 class _Actor:
@@ -125,3 +135,4 @@ def test_r4_csv() -> None:
     csv_ventas = servicio.exportar_ventas_csv("2026-11")
     assert activo in csv_ventas, "el período no tiene la venta que se quería exportar"
     assert NOMBRE_ACTIVO not in csv_ventas
+    assert servicio.exportar_csv("2026-11") == CSV_TABLERO_ANTES, "exportar_csv cambió"
