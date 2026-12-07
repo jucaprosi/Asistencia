@@ -15,9 +15,10 @@ import inspect
 import logging
 import math
 import re
+import sys
 from decimal import Decimal
 from pathlib import Path
-from types import SimpleNamespace
+from types import ModuleType, SimpleNamespace
 from typing import Any, Callable
 
 import pytest
@@ -361,23 +362,33 @@ def _contiene(valor: Any, audio: bytes) -> bool:
 
 
 # ¤inferencia
-def _recorrer(objeto: Any, audio: bytes, ruta: str, vistos: set[int], hallazgos: list[str]) -> None:
+def _recorrer(
+    objeto: Any,
+    audio: bytes,
+    ruta: str,
+    vistos: set[int],
+    hallazgos: list[str],
+    excepciones: list[tuple[BaseException | None, str]] | None = None,
+) -> None:
+    """Busca el audio en profundidad. Las excepciones halladas van a ``excepciones`` para recorrer su cadena y marcos."""
     if id(objeto) in vistos:
         return
     vistos.add(id(objeto))
     if _contiene(objeto, audio):
         hallazgos.append(ruta)
         return
+    if excepciones is not None and isinstance(objeto, BaseException):
+        excepciones.append((objeto, ruta))
     if isinstance(objeto, dict):
         for clave, valor in objeto.items():
-            _recorrer(clave, audio, f"{ruta}[clave]", vistos, hallazgos)
-            _recorrer(valor, audio, f"{ruta}[{clave!r}]", vistos, hallazgos)
+            _recorrer(clave, audio, f"{ruta}[clave]", vistos, hallazgos, excepciones)
+            _recorrer(valor, audio, f"{ruta}[{clave!r}]", vistos, hallazgos, excepciones)
     elif isinstance(objeto, (list, tuple, set, frozenset)):
         for indice, valor in enumerate(objeto):
-            _recorrer(valor, audio, f"{ruta}[{indice}]", vistos, hallazgos)
+            _recorrer(valor, audio, f"{ruta}[{indice}]", vistos, hallazgos, excepciones)
     elif hasattr(objeto, "__dict__") and not isinstance(objeto, type):
         for clave, valor in vars(objeto).items():
-            _recorrer(valor, audio, f"{ruta}.{clave}", vistos, hallazgos)
+            _recorrer(valor, audio, f"{ruta}.{clave}", vistos, hallazgos, excepciones)
 
 
 # ¤inferencia
@@ -564,12 +575,22 @@ def _es_de_esta_prueba(marco: Any) -> bool:
 
 
 # ¤inferencia
-def _fugas_de_excepcion(exc: BaseException, audio: bytes, cliente: Any) -> list[str]:
-    """Rutas donde la excepción llega al audio: args, atributos, cadena y locales de cada marco (sin ``_cliente``)."""
+def _fugas(raices: list[tuple[Any, str]], audio: bytes, cliente: Any) -> list[str]:
+    """Rutas desde las raíces hasta el audio, sin entrar en ``_cliente``.
+
+    Toda excepción, sea raíz o hallada dentro de un atributo, un argumento o una variable local, entra en la cola:
+    de ella se recorren su texto, ``args``, ``vars``, ``__cause__``, ``__context__`` y las variables locales de cada
+    marco de su ``__traceback__``.
+    """
     hallazgos: list[str] = []
     vistos: set[int] = {id(cliente)}
     revisadas: set[int] = set()
-    pendientes: list[tuple[BaseException | None, str]] = [(exc, "exc")]
+    pendientes: list[tuple[BaseException | None, str]] = []
+    for raiz, ruta in raices:
+        if isinstance(raiz, BaseException):
+            pendientes.append((raiz, ruta))
+        else:
+            _recorrer(raiz, audio, ruta, vistos, hallazgos, pendientes)
     while pendientes:
         actual, ruta = pendientes.pop()
         if actual is None or id(actual) in revisadas:
@@ -577,18 +598,45 @@ def _fugas_de_excepcion(exc: BaseException, audio: bytes, cliente: Any) -> list[
         revisadas.add(id(actual))
         if _contiene(str(actual), audio):
             hallazgos.append(f"{ruta}.str")
-        _recorrer(list(actual.args), audio, f"{ruta}.args", vistos, hallazgos)
-        _recorrer(dict(vars(actual)), audio, f"{ruta}.vars", vistos, hallazgos)
+        _recorrer(list(actual.args), audio, f"{ruta}.args", vistos, hallazgos, pendientes)
+        _recorrer(dict(vars(actual)), audio, f"{ruta}.vars", vistos, hallazgos, pendientes)
         enlace = actual.__traceback__
         while enlace is not None:
             marco = enlace.tb_frame
             # El marco de la propia prueba y los del doble (el ``_cliente``) tienen el audio por diseño.
             if not _es_de_esta_prueba(marco):
-                _recorrer(dict(marco.f_locals), audio, f"{ruta}@{marco.f_code.co_name}", vistos, hallazgos)
+                _recorrer(dict(marco.f_locals), audio, f"{ruta}@{marco.f_code.co_name}", vistos, hallazgos, pendientes)
             enlace = enlace.tb_next
         pendientes.append((actual.__cause__, f"{ruta}.__cause__"))
         pendientes.append((actual.__context__, f"{ruta}.__context__"))
     return hallazgos
+
+
+# ¤inferencia
+def _fugas_de_excepcion(exc: BaseException, audio: bytes, cliente: Any) -> list[str]:
+    """Rutas donde la excepción llega al audio: args, atributos, cadena y locales de cada marco (sin ``_cliente``)."""
+    return _fugas([(exc, "exc")], audio, cliente)
+
+
+# ¤inferencia
+def _globales_del_modulo() -> list[tuple[Any, str]]:
+    """Estado de nivel de módulo de ``inferencia_service``, sin seguir a otros módulos.
+
+    Se toman sus globales y el ``__dict__`` de las clases definidas en él. Se saltan los módulos importados y los
+    objetos de tipos de otros módulos (``_LOG``, ``Decimal``, ``Path``), salvo las excepciones.
+    """
+    nombre = InferenciaService.__module__
+    raices: list[tuple[Any, str]] = []
+    for clave, valor in vars(sys.modules[nombre]).items():
+        if isinstance(valor, ModuleType):
+            continue
+        if isinstance(valor, type):
+            if valor.__module__ == nombre:
+                raices.append((dict(vars(valor)), f"{nombre}.{clave}"))
+            continue
+        if isinstance(valor, BaseException) or type(valor).__module__ in ("builtins", nombre):
+            raices.append((valor, f"{nombre}.{clave}"))
+    return raices
 
 
 # ¤inferencia
@@ -620,6 +668,9 @@ def test_r10_la_excepcion_no_lleva_el_audio(monkeypatch: pytest.MonkeyPatch) -> 
         fugas = _fugas_de_excepcion(obtenida, audio, guion)
         assert fugas == [], f"{nombre}: la excepción llega al audio en {fugas}"
         assert obtenida.__cause__ is None and obtenida.__context__ is None, f"{nombre}: la cadena sigue viva"
+        # R5: tras la falla, ninguna global del módulo de inferencia guarda el audio ni la excepción interna.
+        fugas = _fugas(_globales_del_modulo(), audio, guion)
+        assert fugas == [], f"{nombre}: el módulo conserva el audio en {fugas}"
 
 
 # ¤inferencia
