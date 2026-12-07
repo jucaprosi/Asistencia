@@ -97,7 +97,7 @@
 | **Ola 43** | `T-533` (`panel_operativo`) · `T-534` (`canal_whatsapp`) · `T-535` (`pms_conector`) · `T-536` (`agente`) | WhatsApp caído o incierto; contactos de emergencia y humano sin números inventados |
 | **Ola 44** | `T-537` (`crm_conector`) · `T-538` (`web_huespedes`) · `T-540` (`panel_operativo`) · `T-541` (`seguridad`) | Contacto de escalamiento y WhatsApp público sin números inventados; Service Worker sin precarga a medias; diario de supresiones |
 | **Ola 45** | `T-542` (`infraestructura`) · `T-544` (pasillo) · `T-545` (`panel_operativo`) · `T-546` (`arm_jarvis`) | Bucket del diario, restauración en cuatro pasos y variables nuevas; producción sin sal ni diario efímeros; límite de /sesion/codigo; nombre del vendedor en las plantillas |
-| **Ola 46** | `T-547` (pasillo) | El adaptador del ARM sin relleno «Vendedor» |
+| **Ola 46** | `T-547` (pasillo) · `T-548` (`web_huespedes`) · `T-549` (`infraestructura`) | El adaptador del ARM sin relleno «Vendedor»; IP del cliente de la web pública desde la derecha; certificado en el artefacto de CI |
 
 Estados: `pendiente` → `boceto` → `sellada` · `bloqueada`.
 
@@ -4953,6 +4953,58 @@ arbitro = "tests/app_core/test_t547_plantillas_con_nombre.py; tests/app_core; te
 "app_core/contenedor.py" = "Solo _AdaptadorCanalParaArm: el nombre en la conversión de enviar y el relleno de enviar_plantilla."
 ```
 Entregables: el adaptador pone el nombre del vendedor como primera variable y ya no rellena con «Vendedor». Retira el límite declarado de T-442. Prioridad media.
+
+### T-548 — Web pública: la IP del cliente desde la derecha de X-Forwarded-For
+`¤web-huespedes`
+```toml
+id = "T-548"
+ola = 46
+fase = 9
+estado = "pendiente"
+sala = "web_huespedes"
+rol = "¤¤backend-developer"
+requisitos = ["RF-WEB-05"]
+depende_de = ["T-538"]
+bloqueada_por = []
+propiedad = [
+  "features/web_huespedes/rutas.py",
+  "features/web_huespedes/web_huespedes_service.py",
+  "features/web_huespedes/config_web_huespedes.yaml",
+  "tests/web_huespedes/test_t548_ip_cliente.py",
+]
+crea = ["tests/web_huespedes/test_t548_ip_cliente.py"]
+consume = []
+arbitro = "tests/web_huespedes/test_t548_ip_cliente.py; tests/web_huespedes; tests/e2e; arnés Exit Code 0"
+[limites]
+"features/web_huespedes/rutas.py" = "Solo _extraer_ip_cliente y su llamada."
+"features/web_huespedes/web_huespedes_service.py" = "Solo la lectura de limites.proxies_confiables en el constructor y proxies_confiables."
+"features/web_huespedes/config_web_huespedes.yaml" = "Solo limites.proxies_confiables."
+```
+Entregables: el límite por IP de la web pública no se esquiva cambiando la primera entrada de X-Forwarded-For. Prioridad alta, antes de abrir la web pública.
+
+### T-549 — Infraestructura: CI publica el certificado .test_verdict.json y falla si no existe
+`¤infra-hibrida`
+```toml
+id = "T-549"
+ola = 46
+fase = 9
+estado = "pendiente"
+sala = "infraestructura"
+rol = "¤¤devops-engineer"
+requisitos = ["RNF-12", "RF-OBS-04"]
+depende_de = []
+bloqueada_por = []
+propiedad = [
+  ".github/workflows/ci.yml",
+  "tests/test_t549_ci_certificado.py",
+]
+crea = ["tests/test_t549_ci_certificado.py"]
+consume = []
+arbitro = "tests/test_t549_ci_certificado.py; arnés Exit Code 0"
+[limites]
+".github/workflows/ci.yml" = "Solo el paso Publicar certificado y un paso nuevo inmediatamente antes que comprueba el certificado."
+```
+Entregables: el artefacto test_verdict de CI contiene .test_verdict.json y CI falla si el certificado falta o no trae veredicto. Prioridad media.
 
 ---
 

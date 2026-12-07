@@ -72,7 +72,7 @@ Archivo generado por `scripts/generar_trazabilidad.py`. No se edita a mano.
 | RF-OBS-01 | T-103 | plataforma.feature: Logs sin datos personales |
 | RF-OBS-02 | T-103, T-414, T-459 | plataforma.feature: Traza por mensaje |
 | RF-OBS-03 | T-402, T-416, T-413, T-531, T-532 | plataforma.feature: Evaluación bajo umbral |
-| RF-OBS-04 | T-402, T-447, T-455, T-452, T-443, T-528 | plataforma.feature: Alertas |
+| RF-OBS-04 | T-402, T-447, T-455, T-452, T-443, T-528, T-549 | plataforma.feature: Alertas |
 | RF-MCP-01 | T-203 | reservas.feature: Consulta con disponibilidad<br>reservas.feature: Consulta sin disponibilidad |
 | RF-MCP-02 | T-203 | reservas.feature: Consulta con disponibilidad |
 | RF-MCP-03 | T-203 | reservas.feature: Reserva preliminar<br>reservas.feature: Reintento idempotente |
@@ -100,7 +100,7 @@ Archivo generado por `scripts/generar_trazabilidad.py`. No se edita a mano.
 | RF-WEB-02 | T-205 | web_publica.feature: Buscar por fechas<br>web_publica.feature: El PMS no responde durante la búsqueda |
 | RF-WEB-03 | T-205, T-538 | web_publica.feature: Comparar propiedades |
 | RF-WEB-04 | T-105, T-205 | web_publica.feature: Pasar a WhatsApp con contexto<br>web_publica.feature: La web no reserva |
-| RF-WEB-05 | T-105 | web_publica.feature: Exceso de consultas |
+| RF-WEB-05 | T-105, T-548 | web_publica.feature: Exceso de consultas |
 | RF-WEB-06 | T-105 | web_publica.feature: Calidad pública |
 | RF-ANF-01 | T-305, T-404, T-464 | anfitriones.feature: Alta de un anfitrión<br>anfitriones.feature: Alta sin términos aceptados |
 | RF-ANF-02 | T-305, T-404 | anfitriones.feature: El equipo publica un hospedaje |
@@ -121,7 +121,7 @@ Archivo generado por `scripts/generar_trazabilidad.py`. No se edita a mano.
 | RNF-09 | T-601, T-611 | por árbitro de la tabla del PRD |
 | RNF-10 | T-210, T-410, T-411, T-611, T-902, T-441, T-442, T-448, T-487 | por árbitro de la tabla del PRD |
 | RNF-11 | T-110 | por árbitro de la tabla del PRD |
-| RNF-12 | T-110 | por árbitro de la tabla del PRD |
+| RNF-12 | T-110, T-549 | por árbitro de la tabla del PRD |
 | RNF-13 | T-402, T-411 | por árbitro de la tabla del PRD |
 | RNF-14 | T-110, T-210, T-610, T-441, T-487, T-488 | por árbitro de la tabla del PRD |
 | RNF-15 | T-610, T-446, T-492, T-500, T-530, T-541, T-542, T-544 | por árbitro de la tabla del PRD |
