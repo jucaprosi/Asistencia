@@ -64,7 +64,7 @@
 | **Ola 9** | `T-110` (`webhook_router`) · `T-210` (`compose` + RAG arnés) · `T-310` (`worker` + `panel_crm_router`) · `T-510` (`contenedor` + `.env.example`) | Ensamblaje modular completo en `pasillo_central` (`app_core`) |
 | **Ola 10** | `T-111` (Meta WhatsApp Cloud API) · `T-211` (Gemini en Vertex AI + RAG Corpus Real) · `T-311` (PostgreSQL RLS + Multi-propiedad) · `T-410` (Carga 200 msg/min + `agent-net`) | TASK-001, TASK-002, TASK-003, TASK-004 y carga beta |
 | **Ola 11** | `T-610` (Respaldos y restauración en Cloud SQL) | TASK-005, TASK-006, producción en Google Cloud y terminal móvil |
-| **Ola 12** | `T-611` (Proveedor CRM Cloud Real + Cierre Producción) · `T-524` (`panel_operativo`, caché del Service Worker) · `T-810` (HTTPS de Cloud Run + claves VAPID) | TASK-007 y TASK-008; la versión de la caché del panel sale del contenido precargado |
+| **Ola 12** | `T-611` (Proveedor CRM Cloud Real + Cierre Producción) · `T-524` (`panel_operativo`, caché del Service Worker) · `T-810` (HTTPS de Cloud Run + claves VAPID) · `T-558` (pasillo, `.env.example` de privacidad y rotación) | TASK-007 y TASK-008; la versión de la caché del panel sale del contenido precargado |
 | **Ola 13** | `T-901` (C1, pasillo) · `T-439` (`panel_operativo`) · `T-453` (`comisiones`) · `T-462` (`seguridad`) | Fail-fast del montaje; sal de sesión; comisiones autoriza de verdad; identificador con clave |
 | **Ola 14** | `T-902` (C2 — Profundizar pruebas de contrato dobles vs compuertas) · `T-437` (C4, `panel_operativo`) · `T-467` (`seguridad`) · `T-470` (`pms_conector`) | Contratos tipados y mutantes muertos; períodos del panel desde el reloj; teléfonos internacionales; remitente en la reserva |
 | **Ola 15** | `T-903` (C3 — Árbitro real de escritura conforme y casos sintéticos) · `T-434` (C4, `arm_jarvis`) · `T-435` (C4, `herramientas_glamping`) · `T-436` (C4, `pms_conector`) | Escritura conforme; reloj inyectable y pruebas sin fecha fija |
@@ -1040,6 +1040,27 @@ comando_arbitro = "pytest tests/integracion/test_terminal_movil_despliegue.py"
 ```
 Entregables: Cloud Run termina TLS y no se despliega proxy propio; se conserva `Cache-Control: no-store`; las claves VAPID viven en Secret Manager (las declara `T-441`); el envío cifrado lo entrega `T-444`; prueba en `tests/integracion/test_terminal_movil_despliegue.py`. **Estado:** Pendiente de verificación bajo el dominio HTTPS de producción (validada con servidor de pruebas local).
 
+### T-558 — Pasillo central: `.env.example` declara `PRIVACIDAD_URL` y `PII_VAULT_KEY_ANTERIOR` antes que seguridad las use
+`¤pasillo-central`
+```toml
+id = "T-558"
+ola = 12
+fase = 9
+estado = "pendiente"
+sala = "pasillo_central"
+rol = "¤¤devops-engineer"
+requisitos = ["RF-PRIV-01", "RNF-08"]
+depende_de = []
+bloqueada_por = []
+propiedad = [".env.example"]
+crea = []
+consume = []
+arbitro = "tests/test_compose.py::test_env_example_cubre_las_variables_referenciadas; arnés Exit Code 0"
+[limites]
+".env.example" = "Solo las líneas PRIVACIDAD_URL=https://example.com/privacidad y PII_VAULT_KEY_ANTERIOR= (vacía), con sus comentarios."
+```
+Entregables: `.env.example` cubre las variables que añaden T-422 y T-423 antes de que lleguen; T-509 deja de tocar `.env.example`.
+
 ---
 
 ## Ola 13 — Tanda 13 Corrección C1 Pasillo Central
@@ -1857,7 +1878,7 @@ estado = "pendiente"
 sala = "seguridad"
 rol = "¤¤security-engineer"
 requisitos = ["RF-PRIV-01", "RF-SEC-05"]
-depende_de = ["S-3"]
+depende_de = ["S-3", "T-558"]
 bloqueada_por = []
 propiedad = [
   "features/seguridad/consentimiento_internal.py",
@@ -1965,13 +1986,12 @@ estado = "pendiente"
 sala = "pasillo_central"
 rol = "¤¤solutions-architect"
 requisitos = ["RF-PRIV-01", "RF-GW-06", "RF-SEC-01", "RF-AG-05"]
-depende_de = ["T-421", "T-422", "T-508"]
+depende_de = ["T-421", "T-422", "T-508", "T-558"]
 bloqueada_por = []
 propiedad = [
   "app_core/lazo_huesped.py",
   "app_core/contenedor.py",
   "tests/app_core/test_contenedor.py",
-  ".env.example",
   "infra/gcp/cloudrun.yaml",
   "docs/modulos/app_core.md",
   "tests/app_core/test_lazo_huesped.py",
@@ -1989,7 +2009,6 @@ arbitro = "tests/app_core/test_lazo_huesped.py; tests/app_core/test_contenedor.p
 [limites]
 "app_core/contenedor.py" = "Solo la línea que registra el receptor de huéspedes."
 "tests/app_core/test_contenedor.py" = "Solo la aserción del receptor de huéspedes."
-".env.example" = "Solo la línea PRIVACIDAD_URL."
 "infra/gcp/cloudrun.yaml" = "Solo la variable PRIVACIDAD_URL en env, sin secretKeyRef."
 "docs/modulos/app_core.md" = "Solo la sección del lazo del huésped."
 ```
@@ -2005,7 +2024,7 @@ estado = "pendiente"
 sala = "seguridad"
 rol = "¤¤security-engineer"
 requisitos = ["RF-SEC-05", "RF-SEC-08"]
-depende_de = ["T-412", "S-3", "T-422"]
+depende_de = ["T-412", "S-3", "T-422", "T-558"]
 bloqueada_por = []
 propiedad = [
   "features/seguridad/rotacion_internal.py",
@@ -4676,7 +4695,7 @@ crea = []
 consume = []
 arbitro = "tests/test_compose.py::test_env_example_cubre_las_variables_referenciadas; arnés Exit Code 0"
 [limites]
-".env.example" = "Solo las once líneas de T-536, T-537, T-541, T-545 y T-548 (docs/spec/tareas/T-557.md), con sus comentarios; las de contacto y DIARIO_SUPRESIONES_URI vacías."
+".env.example" = "Solo las diez líneas de T-536, T-537, T-541, T-545 y T-548 (docs/spec/tareas/T-557.md), con sus comentarios; las de contacto y DIARIO_SUPRESIONES_URI vacías."
 ```
 Entregables: `.env.example` cubre las variables que añaden T-536, T-537, T-541, T-545 y T-548; `test_compose` no cae con ninguna.
 
