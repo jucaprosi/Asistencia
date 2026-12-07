@@ -9,6 +9,23 @@ let filtroHandoffs = 'esperando';
 let conversacionActual = null;
 let incidenciasData = [];
 
+// T-551 R1: único escape del panel. Todo dato del servidor o del usuario que cae en HTML o en un atributo pasa por aquí.
+function escaparHtml(valor) {
+  return String(valor ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
+    .replace(/`/g, '&#96;');
+}
+
+// T-551 R3: la clase de la burbuja solo admite remitentes de la lista; cualquier otro valor da la clase neutra.
+const REMITENTES_CONOCIDOS = ['huesped', 'asistente', 'gestor'];
+function claseRemitente(remitente) {
+  return REMITENTES_CONOCIDOS.includes(remitente) ? 'mensaje-' + remitente : 'mensaje-neutro';
+}
+
 function generarIdempotencyKey() {
   if (typeof crypto !== 'undefined' && crypto.randomUUID) {
     return crypto.randomUUID();
@@ -81,11 +98,11 @@ function renderizarAcceso() {
       <div class="pantalla-acceso tarjeta" style="max-width: 420px; margin: 40px auto;">
         <h1 class="marca" style="display: block; margin-bottom: 8px;">Glamping Imbabura · Panel</h1>
         <p style="color: var(--texto-secundario); margin-bottom: 20px;">Ingresa tu correo registrado para recibir tu código por WhatsApp.</p>
-        ${estadoAcceso.error ? `<div class="alerta alerta-error">${estadoAcceso.error}</div>` : ''}
-        <form onsubmit="event.preventDefault(); solicitarCodigo();">
+        ${estadoAcceso.error ? `<div class="alerta alerta-error">${escaparHtml(estadoAcceso.error)}</div>` : ''}
+        <form id="form-correo">
           <div class="campo">
             <label for="campo-correo">Correo electrónico</label>
-            <input type="email" id="campo-correo" required placeholder="tu-correo@glampingimbabura.ec" value="${estadoAcceso.correo}">
+            <input type="email" id="campo-correo" required placeholder="tu-correo@glampingimbabura.ec" value="${escaparHtml(estadoAcceso.correo)}">
           </div>
           <button type="submit" class="boton boton-primario" style="width: 100%;" ${estadoAcceso.cargando ? 'disabled' : ''}>
             ${estadoAcceso.cargando ? 'Enviando...' : 'Enviarme el código'}
@@ -98,8 +115,8 @@ function renderizarAcceso() {
       <div class="pantalla-acceso tarjeta" style="max-width: 420px; margin: 40px auto;">
         <h1 class="marca" style="display: block; margin-bottom: 8px;">Código de Acceso</h1>
         <p style="margin-bottom: 20px;">Si tu correo está registrado, te enviamos un código de 6 dígitos por WhatsApp. Ingrésalo aquí.</p>
-        ${estadoAcceso.error ? `<div class="alerta alerta-error">${estadoAcceso.error}</div>` : ''}
-        <form onsubmit="event.preventDefault(); verificarCodigo();">
+        ${estadoAcceso.error ? `<div class="alerta alerta-error">${escaparHtml(estadoAcceso.error)}</div>` : ''}
+        <form id="form-codigo">
           <div class="campo">
             <label for="campo-codigo">Código de 6 dígitos</label>
             <input type="text" id="campo-codigo" maxlength="6" pattern="[0-9]{6}" required placeholder="123456" autofocus>
@@ -108,7 +125,7 @@ function renderizarAcceso() {
             ${estadoAcceso.cargando ? 'Verificando...' : 'Entrar al panel'}
           </button>
           <p style="color: var(--texto-secundario); font-size: 0.9em; margin-bottom: 10px;">¿No te llegó? Revisa el correo que escribiste o pide ayuda a quien administra el panel.</p>
-          <button type="button" class="boton boton-secundario" style="width: 100%;" onclick="estadoAcceso.paso = 'correo'; estadoAcceso.error = null; renderizarAcceso();">
+          <button type="button" class="boton boton-secundario" style="width: 100%;" data-accion="cambiar-correo">
             Cambiar de correo
           </button>
         </form>
@@ -181,11 +198,11 @@ async function navegar(vista) {
       const tarjetasHtml = (inicio.tarjetas || [])
         .map(
           (t) => `
-        <div class="tarjeta tarjeta-metrica" onclick="navegar('${t.accion.replace('/', '')}')">
-          <div style="font-size: 14px; color: var(--texto-secundario);">${t.titulo}</div>
-          <div class="metrica-valor">${t.valor}</div>
-          <div style="font-size: 14px; color: var(--acento); font-weight: 600;">Ver sección →</div>
-        </div>
+        <button type="button" class="tarjeta tarjeta-metrica" style="width: 100%; text-align: left; font: inherit; color: inherit;" data-accion="navegar" data-vista="${escaparHtml(String(t.accion ?? '').replace('/', ''))}">
+          <span style="display: block; font-size: 14px; color: var(--texto-secundario);">${escaparHtml(t.titulo)}</span>
+          <span class="metrica-valor" style="display: block;">${escaparHtml(t.valor)}</span>
+          <span style="display: block; font-size: 14px; color: var(--acento); font-weight: 600;">Ver sección →</span>
+        </button>
       `
         )
         .join('');
@@ -195,8 +212,8 @@ async function navegar(vista) {
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
             <h2>Panel Principal</h2>
             <div style="display: flex; gap: 8px;">
-              <button class="boton boton-secundario" onclick="navegar('handoffs')">Handoffs</button>
-              <button class="boton boton-secundario" onclick="navegar('incidencias')">Incidencias</button>
+              <button class="boton boton-secundario" data-accion="navegar" data-vista="handoffs">Handoffs</button>
+              <button class="boton boton-secundario" data-accion="navegar" data-vista="incidencias">Incidencias</button>
             </div>
           </div>
           <div class="grid-metricas">
@@ -205,21 +222,21 @@ async function navegar(vista) {
         </div>
       `;
     } catch (err) {
-      contenedor.innerHTML = `<div class="alerta alerta-error">${err.message}</div>`;
+      contenedor.innerHTML = `<div class="alerta alerta-error">${escaparHtml(err.message)}</div>`;
     }
   } else if (vista === 'handoffs') {
     try {
       handoffsData = await apiFetch('/panel/api/handoffs');
       renderizarHandoffs();
     } catch (err) {
-      contenedor.innerHTML = `<div class="alerta alerta-error">${err.message}</div>`;
+      contenedor.innerHTML = `<div class="alerta alerta-error">${escaparHtml(err.message)}</div>`;
     }
   } else if (vista === 'incidencias') {
     try {
       incidenciasData = await apiFetch('/panel/api/incidencias');
       renderizarIncidencias();
     } catch (err) {
-      contenedor.innerHTML = `<div class="alerta alerta-error">${err.message}</div>`;
+      contenedor.innerHTML = `<div class="alerta alerta-error">${escaparHtml(err.message)}</div>`;
     }
   }
 }
@@ -238,16 +255,16 @@ function renderizarHandoffs() {
           (h) => `
       <article class="tarjeta">
         <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
-          <strong>${h.propiedad}</strong>
-          <span class="chip">${h.zona_id}</span>
+          <strong>${escaparHtml(h.propiedad)}</strong>
+          <span class="chip">${escaparHtml(h.zona_id)}</span>
         </div>
-        <p style="font-size: 14px; margin-bottom: 6px;"><strong>Motivo:</strong> ${h.motivo}</p>
-        <p style="font-size: 14px; color: var(--texto-secundario); margin-bottom: 12px;">${h.resumen}</p>
+        <p style="font-size: 14px; margin-bottom: 6px;"><strong>Motivo:</strong> ${escaparHtml(h.motivo)}</p>
+        <p style="font-size: 14px; color: var(--texto-secundario); margin-bottom: 12px;">${escaparHtml(h.resumen)}</p>
         <div class="acciones-tarjeta">
-          <button class="boton boton-secundario" onclick="verConversacion('${h.conversacion_id}')">Ver detalle</button>
+          <button class="boton boton-secundario" data-accion="ver-conversacion" data-conversacion-id="${escaparHtml(h.conversacion_id)}">Ver detalle</button>
           ${
             !h.asignado_a
-              ? `<button class="boton boton-primario" onclick="tomarHandoff('${h.conversacion_id}')">Tomar</button>`
+              ? `<button class="boton boton-primario" data-accion="tomar-handoff" data-conversacion-id="${escaparHtml(h.conversacion_id)}">Tomar</button>`
               : h.asignado_a === sesionActiva.usuario_id
               ? `<span class="chip chip-exito">Asignado a ti</span>`
               : `<span class="chip">Tomado</span>`
@@ -264,10 +281,10 @@ function renderizarHandoffs() {
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 10px;">
         <h2>Handoffs por Zona</h2>
         <div style="display: flex; gap: 8px;">
-          <button class="chip ${filtroHandoffs === 'esperando' ? 'chip-activo' : ''}" onclick="filtroHandoffs = 'esperando'; renderizarHandoffs();">Esperando</button>
-          <button class="chip ${filtroHandoffs === 'mias' ? 'chip-activo' : ''}" onclick="filtroHandoffs = 'mias'; renderizarHandoffs();">Mías</button>
-          <button class="chip ${filtroHandoffs === 'todas' ? 'chip-activo' : ''}" onclick="filtroHandoffs = 'todas'; renderizarHandoffs();">Todas</button>
-          <button class="boton boton-secundario" style="min-height: 32px; padding: 4px 10px;" onclick="navegar('inicio')">← Volver</button>
+          <button class="chip ${filtroHandoffs === 'esperando' ? 'chip-activo' : ''}" data-accion="filtrar-handoffs" data-filtro="esperando">Esperando</button>
+          <button class="chip ${filtroHandoffs === 'mias' ? 'chip-activo' : ''}" data-accion="filtrar-handoffs" data-filtro="mias">Mías</button>
+          <button class="chip ${filtroHandoffs === 'todas' ? 'chip-activo' : ''}" data-accion="filtrar-handoffs" data-filtro="todas">Todas</button>
+          <button class="boton boton-secundario" style="min-height: 32px; padding: 4px 10px;" data-accion="navegar" data-vista="inicio">← Volver</button>
         </div>
       </div>
       <div>${filas}</div>
@@ -277,7 +294,7 @@ function renderizarHandoffs() {
 
 async function tomarHandoff(id) {
   try {
-    await apiFetch(`/panel/api/handoffs/${id}/tomar`, { method: 'POST' });
+    await apiFetch(`/panel/api/handoffs/${encodeURIComponent(id)}/tomar`, { method: 'POST' });
     navegar('handoffs');
   } catch (err) {
     alert(err.message);
@@ -287,13 +304,13 @@ async function tomarHandoff(id) {
 async function verConversacion(id) {
   const contenedor = document.getElementById('app');
   try {
-    conversacionActual = await apiFetch(`/panel/api/handoffs/${id}`);
+    conversacionActual = await apiFetch(`/panel/api/handoffs/${encodeURIComponent(id)}`);
     const mensajesHtml = (conversacionActual.mensajes || [])
       .map(
         (m) => `
-      <div class="mensaje-burbuja mensaje-${m.remitente}">
-        <div style="font-size: 11px; opacity: 0.8; margin-bottom: 4px;">${m.remitente.toUpperCase()} · ${m.hora}</div>
-        <div>${m.texto}</div>
+      <div class="mensaje-burbuja ${escaparHtml(claseRemitente(m.remitente))}">
+        <div style="font-size: 11px; opacity: 0.8; margin-bottom: 4px;">${escaparHtml(String(m.remitente ?? '').toUpperCase())} · ${escaparHtml(m.hora)}</div>
+        <div>${escaparHtml(m.texto)}</div>
       </div>
     `
       )
@@ -302,9 +319,9 @@ async function verConversacion(id) {
     contenedor.innerHTML = `
       <div>
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
-          <button class="boton boton-secundario" onclick="navegar('handoffs')">← Volver</button>
-          <h3 style="font-size: 18px;">${conversacionActual.propiedad} · ${conversacionActual.huesped_nombre}</h3>
-          <button class="boton boton-aviso" onclick="devolverAlAsistente('${conversacionActual.conversacion_id}')">Devolver al asistente</button>
+          <button class="boton boton-secundario" data-accion="navegar" data-vista="handoffs">← Volver</button>
+          <h3 style="font-size: 18px;">${escaparHtml(conversacionActual.propiedad)} · ${escaparHtml(conversacionActual.huesped_nombre)}</h3>
+          <button class="boton boton-aviso" data-accion="devolver-asistente" data-conversacion-id="${escaparHtml(conversacionActual.conversacion_id)}">Devolver al asistente</button>
         </div>
 
         <div class="tarjeta hilo-chat" style="margin-bottom: 16px;">
@@ -316,7 +333,7 @@ async function verConversacion(id) {
             <label for="campo-respuesta">Responder al huésped por WhatsApp:</label>
             <textarea id="campo-respuesta" rows="3" placeholder="Escribe tu mensaje..."></textarea>
           </div>
-          <button class="boton boton-primario" onclick="enviarRespuesta('${conversacionActual.conversacion_id}')">Enviar por WhatsApp</button>
+          <button class="boton boton-primario" data-accion="enviar-respuesta" data-conversacion-id="${escaparHtml(conversacionActual.conversacion_id)}">Enviar por WhatsApp</button>
         </div>
       </div>
     `;
@@ -331,7 +348,7 @@ async function enviarRespuesta(id) {
   if (!texto) return;
 
   try {
-    await apiFetch(`/panel/api/handoffs/${id}/responder`, {
+    await apiFetch(`/panel/api/handoffs/${encodeURIComponent(id)}/responder`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ texto }),
@@ -344,7 +361,7 @@ async function enviarRespuesta(id) {
 
 async function devolverAlAsistente(id) {
   try {
-    await apiFetch(`/panel/api/handoffs/${id}/devolver`, { method: 'POST' });
+    await apiFetch(`/panel/api/handoffs/${encodeURIComponent(id)}/devolver`, { method: 'POST' });
     navegar('handoffs');
   } catch (err) {
     alert(err.message);
@@ -359,24 +376,24 @@ function renderizarIncidencias() {
           (inc) => `
       <article class="tarjeta">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-          <strong>${inc.propiedad_id} · ${inc.categoria}</strong>
+          <strong>${escaparHtml(inc.propiedad_id)} · ${escaparHtml(inc.categoria)}</strong>
           <div>
-            <span class="chip">${inc.prioridad.toUpperCase()}</span>
-            <span class="chip chip-${inc.estado === 'resuelta' ? 'exito' : ''}">${inc.estado.toUpperCase()}</span>
+            <span class="chip">${escaparHtml(String(inc.prioridad ?? '').toUpperCase())}</span>
+            <span class="chip chip-${inc.estado === 'resuelta' ? 'exito' : ''}">${escaparHtml(String(inc.estado ?? '').toUpperCase())}</span>
           </div>
         </div>
-        <p style="font-size: 14px; margin-bottom: 12px;">${inc.descripcion}</p>
+        <p style="font-size: 14px; margin-bottom: 12px;">${escaparHtml(inc.descripcion)}</p>
         ${
           inc.estado === 'abierta'
             ? `
           <div style="display: flex; gap: 8px;">
-            <input type="text" id="nota-${inc.incidencia_id}" placeholder="Nota de resolución..." style="flex: 1; padding: 8px; border: 1px solid var(--borde); border-radius: var(--radio-boton);">
-            <button class="boton boton-primario" onclick="resolverIncidencia('${inc.incidencia_id}')">Resolver</button>
+            <input type="text" id="nota-${escaparHtml(inc.incidencia_id)}" placeholder="Nota de resolución..." style="flex: 1; padding: 8px; border: 1px solid var(--borde); border-radius: var(--radio-boton);">
+            <button class="boton boton-primario" data-accion="resolver-incidencia" data-incidencia-id="${escaparHtml(inc.incidencia_id)}">Resolver</button>
           </div>
         `
             : `
           <div style="font-size: 13px; color: var(--texto-secundario);">
-            <span>Resuelta por: ${inc.actor || 'Gestor'}</span> · <span>Nota: ${inc.nota || ''}</span>
+            <span>Resuelta por: ${escaparHtml(inc.actor || 'Gestor')}</span> · <span>Nota: ${escaparHtml(inc.nota || '')}</span>
           </div>
         `
         }
@@ -390,7 +407,7 @@ function renderizarIncidencias() {
     <div>
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
         <h2>Incidencias de la Zona</h2>
-        <button class="boton boton-secundario" style="min-height: 32px; padding: 4px 10px;" onclick="navegar('inicio')">← Volver</button>
+        <button class="boton boton-secundario" style="min-height: 32px; padding: 4px 10px;" data-accion="navegar" data-vista="inicio">← Volver</button>
       </div>
       <div>${listaHtml}</div>
     </div>
@@ -405,7 +422,7 @@ async function resolverIncidencia(id) {
     return;
   }
   try {
-    await apiFetch(`/panel/api/incidencias/${id}/resolver`, {
+    await apiFetch(`/panel/api/incidencias/${encodeURIComponent(id)}/resolver`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ nota }),
@@ -422,7 +439,7 @@ function actualizarEstadoRed() {
   if (banner) {
     banner.style.display = redConectada ? 'none' : 'flex';
   }
-  const botonesMutadores = document.querySelectorAll('.btn-validar, .btn-accion-mutadora, button[onclick*="resolverIncidencia"], button[onclick*="tomarHandoff"]');
+  const botonesMutadores = document.querySelectorAll('.btn-validar, .btn-accion-mutadora, button[data-accion="resolver-incidencia"], button[data-accion="tomar-handoff"]');
   botonesMutadores.forEach((btn) => {
     if (!redConectada) {
       btn.setAttribute('disabled', 'disabled');
@@ -526,6 +543,46 @@ async function activarAvisosWebPush() {
 if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('/panel/sw.js', { scope: '/panel/' }).catch(() => {});
+  });
+}
+
+// T-551 R2: sin código en línea. Las acciones van en data-accion y se enganchan aquí por delegación.
+const ACCIONES = {
+  'cambiar-correo': () => {
+    estadoAcceso.paso = 'correo';
+    estadoAcceso.error = null;
+    renderizarAcceso();
+  },
+  navegar: (el) => navegar(el.dataset.vista || ''),
+  'filtrar-handoffs': (el) => {
+    filtroHandoffs = el.dataset.filtro;
+    renderizarHandoffs();
+  },
+  'ver-conversacion': (el) => verConversacion(el.dataset.conversacionId),
+  'tomar-handoff': (el) => tomarHandoff(el.dataset.conversacionId),
+  'devolver-asistente': (el) => devolverAlAsistente(el.dataset.conversacionId),
+  'enviar-respuesta': (el) => enviarRespuesta(el.dataset.conversacionId),
+  'resolver-incidencia': (el) => resolverIncidencia(el.dataset.incidenciaId),
+  'cerrar-sesion': () => cerrarSesion(),
+};
+
+if (typeof document !== 'undefined') {
+  document.addEventListener('click', (evento) => {
+    const elemento = evento.target instanceof Element ? evento.target.closest('[data-accion]') : null;
+    if (!elemento || elemento.disabled) return;
+    const accion = ACCIONES[elemento.dataset.accion];
+    if (accion) accion(elemento);
+  });
+  // Los formularios de acceso escuchan submit, no el click del botón: así Enter sigue enviando.
+  document.addEventListener('submit', (evento) => {
+    const formulario = evento.target;
+    if (formulario.id === 'form-correo') {
+      evento.preventDefault();
+      solicitarCodigo();
+    } else if (formulario.id === 'form-codigo') {
+      evento.preventDefault();
+      verificarCodigo();
+    }
   });
 }
 
