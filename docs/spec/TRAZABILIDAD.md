@@ -72,7 +72,7 @@ Archivo generado por `scripts/generar_trazabilidad.py`. No se edita a mano.
 | RF-OBS-01 | T-103 | plataforma.feature: Logs sin datos personales |
 | RF-OBS-02 | T-103, T-414, T-459 | plataforma.feature: Traza por mensaje |
 | RF-OBS-03 | T-402, T-416, T-413, T-531, T-532 | plataforma.feature: Evaluación bajo umbral |
-| RF-OBS-04 | T-402, T-447, T-455, T-443, T-528, T-452, T-549 | plataforma.feature: Alertas |
+| RF-OBS-04 | T-402, T-447, T-455, T-443, T-452, T-528, T-549 | plataforma.feature: Alertas |
 | RF-MCP-01 | T-203 | reservas.feature: Consulta con disponibilidad<br>reservas.feature: Consulta sin disponibilidad |
 | RF-MCP-02 | T-203 | reservas.feature: Consulta con disponibilidad |
 | RF-MCP-03 | T-203 | reservas.feature: Reserva preliminar<br>reservas.feature: Reintento idempotente |
@@ -82,7 +82,7 @@ Archivo generado por `scripts/generar_trazabilidad.py`. No se edita a mano.
 | RF-MCP-07 | T-203 | plataforma.feature: Herramientas internas de CRM |
 | RF-MCP-08 | T-504 | plataforma.feature: El vendedor no se declara en la entrada |
 | RF-MCP-09 | T-504, T-435 | plataforma.feature: Consulta sin período |
-| RF-PAN-01 | T-303, T-901, T-439, T-448, T-533, T-545, T-560 | seguridad.feature: Acceso al panel<br>seguridad.feature: Correo no registrado<br>seguridad.feature: Demasiados intentos |
+| RF-PAN-01 | T-303, T-439, T-901, T-448, T-533, T-545, T-560 | seguridad.feature: Acceso al panel<br>seguridad.feature: Correo no registrado<br>seguridad.feature: Demasiados intentos |
 | RF-PAN-02 | T-505 | ventas.feature: Validar una venta<br>ventas.feature: Conflicto entre dos usuarios |
 | RF-PAN-03 | T-505 | plataforma.feature: Detalle de venta<br>plataforma.feature: Desglose de comisión |
 | RF-PAN-04 | T-604, T-437, T-438, T-451, T-526 | comisiones.feature: Tablero que cuadra<br>plataforma.feature: Estado de cuenta por vendedor |

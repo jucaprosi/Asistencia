@@ -107,7 +107,7 @@ def test_cada_tarea_tiene_prompt_al_dia_y_completo() -> None:
     ruta = RAIZ / "scripts" / "generar_prompts.py"
     resultado = subprocess.run([sys.executable, str(ruta), "--check"], capture_output=True, text=True, encoding="utf-8")
     assert resultado.returncode == 0, resultado.stdout
-    tareas = re.findall(r'^id = "(T-\d+)"', trazabilidad.TASKS.read_text(encoding="utf-8"), flags=re.M)
+    tareas = trazabilidad.ids_de_tareas()
     prompts = {p.stem: p.read_text(encoding="utf-8") for p in (SPEC / "prompts").glob("T-*.md")}
     assert set(prompts) == set(tareas)
     for tarea, texto in prompts.items():
@@ -155,7 +155,7 @@ def test_cada_requisito_tiene_tarea() -> None:
 def test_sin_identificadores_fantasma() -> None:
     conocidos = set(trazabilidad.ids_del_prd())
     fuentes = [
-        trazabilidad.PRD, trazabilidad.TASKS, RAIZ / "docs" / "ARQUITECTURA.md", RAIZ / "docs" / "FRONTEND.md",
+        trazabilidad.PRD, *(f for f in trazabilidad.FUENTES if f.is_file()), RAIZ / "docs" / "ARQUITECTURA.md", RAIZ / "docs" / "FRONTEND.md",
         *(RAIZ / "docs" / "modulos").glob("*.md"), *(RAIZ / "governance" / "tareas").glob("TASK-*.md"),
     ]
     fantasmas = {

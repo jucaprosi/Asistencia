@@ -12,6 +12,8 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parent.parent
 PRD = RAIZ / "docs" / "PRD.md"
 TASKS = RAIZ / "governance" / "tareas" / "TASKS.md"
+ARCHIVO = RAIZ / "governance" / "tareas" / "archivo" / "SELLADAS.md"
+FUENTES: tuple[Path, ...] = (TASKS, ARCHIVO)
 FEATURES = RAIZ / "docs" / "spec" / "features"
 SALIDA = RAIZ / "docs" / "spec" / "TRAZABILIDAD.md"
 PATRON_ID = re.compile(r"\b(?:RF-[A-Z]+-\d{2}|RNF-\d{2}|US-\d{2})\b")
@@ -27,12 +29,40 @@ def ids_del_prd() -> list[str]:
     return ids
 
 
+# ¤tareas-glamping
+def bloques_de_tareas(fuentes: tuple[Path, ...] = FUENTES) -> list[dict]:
+    """Bloques toml de todas las fuentes que existan, ordenados por (ola, número de id, id). Un id repetido es un error."""
+    bloques: list[dict] = []
+    origen: dict[str, Path] = {}
+    for fuente in fuentes:
+        if not fuente.is_file():
+            continue
+        for bloque in re.findall(r"```toml\n(.*?)```", fuente.read_text(encoding="utf-8"), flags=re.S):
+            tarea = tomllib.loads(bloque)
+            identificador = tarea["id"]
+            if identificador in origen:
+                raise ValueError(f"{identificador} aparece en {origen[identificador].name} y en {fuente.name}")
+            origen[identificador] = fuente
+            bloques.append(tarea)
+    return sorted(bloques, key=_orden_de_tarea)
+
+
+# ¤tareas-glamping
+def _orden_de_tarea(tarea: dict) -> tuple[int, int, str]:
+    numero = re.search(r"\d+", tarea["id"])
+    return tarea.get("ola", 0), int(numero.group()) if numero else 0, tarea["id"]
+
+
+# ¤tareas-glamping
+def ids_de_tareas(fuentes: tuple[Path, ...] = FUENTES) -> list[str]:
+    """Los ids T-<n> de bloques_de_tareas, en su orden."""
+    return [tarea["id"] for tarea in bloques_de_tareas(fuentes) if re.fullmatch(r"T-\d+", tarea["id"])]
+
+
 # ¤spec-glamping
-def tareas_por_id() -> dict[str, list[str]]:
-    texto = TASKS.read_text(encoding="utf-8")
+def tareas_por_id(fuentes: tuple[Path, ...] = FUENTES) -> dict[str, list[str]]:
     resultado: dict[str, list[str]] = {}
-    for bloque in re.findall(r"```toml\n(.*?)```", texto, flags=re.S):
-        tarea = tomllib.loads(bloque)
+    for tarea in bloques_de_tareas(fuentes):
         for requisito in tarea.get("requisitos", []):
             for identificador in PATRON_ID.findall(requisito):
                 resultado.setdefault(identificador, []).append(tarea["id"])

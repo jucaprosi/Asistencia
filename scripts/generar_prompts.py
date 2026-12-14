@@ -18,6 +18,8 @@ RAIZ = Path(__file__).resolve().parent.parent
 SPEC = RAIZ / "docs" / "spec"
 PRD = RAIZ / "docs" / "PRD.md"
 TASKS = RAIZ / "governance" / "tareas" / "TASKS.md"
+ARCHIVO = RAIZ / "governance" / "tareas" / "archivo" / "SELLADAS.md"
+FUENTES: tuple[Path, ...] = (TASKS, ARCHIVO)
 INVARIANTS = RAIZ / "governance" / "artefactos" / "INVARIANTS.md"
 SALIDA = SPEC / "prompts"
 ESQUEMA_POR_SALA = {
@@ -36,15 +38,18 @@ REGLAS = """1. Esta especificación es tu única fuente. No consultes cómo se i
 
 
 # ¤spec-glamping
-def tareas() -> list[dict]:
-    """Devuelve cada tarea con su título y sus entregables."""
-    texto = TASKS.read_text(encoding="utf-8")
+def tareas(fuentes: tuple[Path, ...] = FUENTES) -> list[dict]:
+    """Devuelve cada tarea con su título y sus entregables, de todas las fuentes que existan (TASKS.md y el archivo)."""
     resultado: list[dict] = []
-    for titulo, bloque, resto in re.findall(r"^### (T-\d+ — .+?)\n.*?```toml\n(.*?)```\n(.*?)(?=^### |^## |\Z)", texto, flags=re.S | re.M):
-        tarea = tomllib.loads(bloque)
-        tarea["titulo"] = titulo.split(" — ", 1)[1]
-        tarea["entregables"] = resto.strip().replace("---", "").strip()
-        resultado.append(tarea)
+    for fuente in fuentes:
+        if not fuente.is_file():
+            continue
+        texto = fuente.read_text(encoding="utf-8")
+        for titulo, bloque, resto in re.findall(r"^### (T-\d+ — .+?)\n.*?```toml\n(.*?)```\n(.*?)(?=^### |^## |\Z)", texto, flags=re.S | re.M):
+            tarea = tomllib.loads(bloque)
+            tarea["titulo"] = titulo.split(" — ", 1)[1]
+            tarea["entregables"] = resto.strip().replace("---", "").strip()
+            resultado.append(tarea)
     return resultado
 
 

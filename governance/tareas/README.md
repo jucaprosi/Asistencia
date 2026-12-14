@@ -4,6 +4,7 @@
 Dos niveles:
 
 - **[`TASKS.md`](TASKS.md) — tareas ejecutables por sala.** La unidad de trabajo de una sesión de IA o de una persona. Cada tarea (`T-NNN`) declara sala, rol, requisitos, rutas de propiedad exclusiva, compuertas que consume, dependencias, bloqueos y árbitro, agrupadas en **olas** de ejecución paralela sin colisiones. Árbitro: `tests/test_tareas_sin_colision.py`.
+- **[`archivo/SELLADAS.md`](archivo/SELLADAS.md) — fichas selladas archivadas.** Las mueve `scripts/archivar_selladas.py` cuando su sello se comprueba (`sellada_en`, un sha que es ancestro de `main`); los lectores de fichas consultan `TASKS.md` y este archivo (T-564).
 - **`TASK-00N-*.md` — hitos de fase.** Qué significa «fase completada» para las fases 0–8 del roadmap; los sella la tarea de integración (`T-N11`) de cada ola.
 
 El tablero de estado que lleva el servidor MCP ZERAG se alimenta de los cierres de sesión; aquí vive la especificación.

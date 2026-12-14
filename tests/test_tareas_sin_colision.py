@@ -22,6 +22,7 @@ compiten por un archivo; al sellarse, sus archivos quedan libres.
 """
 from __future__ import annotations
 
+import importlib.util
 import re
 import subprocess
 import tomllib
@@ -31,6 +32,10 @@ from pathlib import Path
 from tests.conftest import RAIZ, salas_en_catalogo
 
 TASKS = RAIZ / "governance" / "tareas" / "TASKS.md"
+_TRAZABILIDAD = importlib.util.spec_from_file_location("trazabilidad_t564", RAIZ / "scripts" / "generar_trazabilidad.py")
+_modulo_trazabilidad = importlib.util.module_from_spec(_TRAZABILIDAD)
+_TRAZABILIDAD.loader.exec_module(_modulo_trazabilidad)
+ARCHIVO: Path = _modulo_trazabilidad.ARCHIVO
 COORDINADOR = {"pasillo_central", "infraestructura"}
 RESERVADAS = (
     "app_core/", "compose.yaml", "compose.production.yaml", "Dockerfile", "infra/", ".env.example", "pyproject.toml",
@@ -59,11 +64,19 @@ def _es_conftest(ruta: str) -> bool:
 DEUDA_R1: frozenset[str] = frozenset()
 
 
-def _tareas() -> list[dict]:
-    texto = TASKS.read_text(encoding="utf-8")
-    bloques = re.findall(r"```toml\n(.*?)```", texto, flags=re.S)
+def _tareas(fuentes: tuple[Path, ...] = (TASKS, ARCHIVO)) -> list[dict]:
+    # T-564: lee TASKS.md y el archivo de selladas (si existe); un id en los dos es un error.
+    bloques = [
+        bloque
+        for fuente in fuentes
+        if fuente.is_file()
+        for bloque in re.findall(r"```toml\n(.*?)```", fuente.read_text(encoding="utf-8"), flags=re.S)
+    ]
     assert bloques, "TASKS.md no contiene bloques toml"
-    return [tomllib.loads(bloque) for bloque in bloques]
+    tareas = [tomllib.loads(bloque) for bloque in bloques]
+    repetidos = sorted({t["id"] for t in tareas if [u["id"] for u in tareas].count(t["id"]) > 1})
+    assert not repetidos, f"ids en TASKS.md y en el archivo de selladas: {repetidos}"
+    return tareas
 
 
 @lru_cache(maxsize=1)
