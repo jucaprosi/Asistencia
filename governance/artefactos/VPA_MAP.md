@@ -41,7 +41,7 @@
 | `¤adr-glamping` `¤adr-construir-adoptar` `¤adr-zerag` | `docs/adr/` | Registro de decisiones. |
 | `¤invariantes-glamping` | `governance/artefactos/INVARIANTS.md` | Leyes con árbitro. |
 | `¤fuentes-glamping` | `governance/artefactos/FUENTES_Y_BIBLIOGRAFIA.md` | Trazabilidad externa. |
-| `¤tareas-glamping` `¤coordinacion` | `governance/tareas/TASKS.md`, `governance/tareas/TASK-00N-*.md` | Tareas ejecutables por sala en olas sin colisión (árbitro `tests/test_tareas_sin_colision.py`) e hitos de fase. |
+| `¤tareas-glamping` `¤coordinacion` | `governance/tareas/TASKS.md`, `governance/tareas/archivo/SELLADAS.md`, `governance/tareas/TASK-00N-*.md` | Tareas ejecutables por sala en olas sin colisión (árbitro `tests/test_tareas_sin_colision.py`), archivo de fichas selladas con sello comprobable (árbitro `tests/test_archivo_tareas.py`) e hitos de fase. |
 | `¤prompts-glamping` | `docs/prompts/` | System prompts del enrutador, glamping y departamentos. |
 | `¤modulos-glamping` | `docs/modulos/` | Diseño detallado por sala: compuerta, tipos, configuración, errores, persistencia, tests. |
 | `¤frontend-glamping` (+ `¤frontend-alcance` … `¤frontend-fases`) | `docs/FRONTEND.md` | Diseño del panel operativo: pantallas, navegación, componentes, tokens, BFF, seguridad, stack. |
