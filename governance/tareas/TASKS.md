@@ -105,6 +105,7 @@
 | **Ola 50** | `T-553` (`panel_operativo`) · `T-552` (pasillo) | Resolver incidencia sin 500 por el aviso; CSP del panel |
 | **Ola 51** | `T-554` (`panel_operativo`) | La notificación solo abre rutas del panel |
 | **Ola 52** | `T-560` (`panel_operativo`) | Proxies del panel: N=0 y N negativo, probados |
+| **Ola 53** | `T-564` (`pasillo_central`) | Archivo de fichas selladas y trampas del entorno |
 
 Estados: `pendiente` → `boceto` → `sellada` · `bloqueada`.
 
@@ -5322,6 +5323,35 @@ arbitro = "tests/panel_operativo/test_t560_sin_proxy.py; arnés Exit Code 0"
 "tests/panel_operativo/test_t560_sin_proxy.py" = "Solo A6b y A6c; las pruebas pasan sobre el código de T-545 y deben matar m6b y m6c."
 ```
 Entregables: las pruebas de N=0 y N negativo que le faltaban a T-545; su exigencia es que mueran las mutaciones, no un rojo que falle. Prioridad media.
+---
+
+## Ola 53 — Archivo de fichas selladas y trampas del entorno
+
+### T-564 — Pasillo central: archivar las fichas selladas sin perder prompts ni trazabilidad, y `docs/TRAMPAS_Y_RETIRADOS.md`
+`¤tareas-glamping` `¤spec-glamping`
+```toml
+id = "T-564"
+ola = 53
+fase = 9
+estado = "sellada"
+sala = "pasillo_central"
+rol = "¤¤qa-engineer"
+requisitos = ["INV_ESPECIFICACION_VIVA"]
+depende_de = []
+bloqueada_por = []
+propiedad = ["scripts/generar_prompts.py", "scripts/generar_trazabilidad.py", "scripts/archivar_selladas.py", "tests/test_tareas_sin_colision.py", "tests/test_especificacion.py", "tests/test_archivo_tareas.py", "governance/tareas/archivo/SELLADAS.md", "governance/tareas/README.md", "docs/spec/TRAZABILIDAD.md", "docs/TRAMPAS_Y_RETIRADOS.md"]
+crea = ["scripts/archivar_selladas.py", "tests/test_archivo_tareas.py", "governance/tareas/archivo/SELLADAS.md", "docs/TRAMPAS_Y_RETIRADOS.md"]
+consume = []
+arbitro = "tests/test_archivo_tareas.py; arnés Exit Code 0"
+[limites]
+"tests/test_tareas_sin_colision.py" = "Solo _tareas() lee las dos fuentes; ninguna regla cambia."
+"tests/test_especificacion.py" = "Solo las líneas de ids de tareas y de fuentes de fantasmas pasan a las dos fuentes."
+"docs/spec/TRAZABILIDAD.md" = "Solo la regeneración con el orden (ola, id)."
+"governance/tareas/README.md" = "Solo una línea que presenta archivo/SELLADAS.md."
+"governance/tareas/archivo/SELLADAS.md" = "Se crea con su cabecera y sin fichas; las fichas llegan en el commit de gobernanza."
+```
+Entregables: los cuatro lectores de fichas consultan `TASKS.md` y `governance/tareas/archivo/SELLADAS.md`; `scripts/archivar_selladas.py` mueve las selladas con sello comprobable (`sellada_en`, ancestro de `origin/main`); la matriz se ordena por (ola, id); `docs/TRAMPAS_Y_RETIRADOS.md` con trampas del entorno y lo retirado. Spec en `docs/spec/tareas/T-564.md`. Fusionada en el PR #70 (`d925fdf`); se da de alta ya sellada en el commit de gobernanza que mueve las fichas.
+
 ---
 
 ## 4. Cómo tomar una tanda en paralelo
