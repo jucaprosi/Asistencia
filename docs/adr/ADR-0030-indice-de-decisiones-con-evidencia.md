@@ -3,11 +3,11 @@
 
 | Campo | Valor |
 | :--- | :--- |
-| Estado | **Propuesto** |
+| Estado | **Aceptado** (2026-12-13) |
 | Fecha | 2026-12-13 |
-| Decisores | Propietario (pendiente); redacción del Arquitecto ADPA Asistencia [9fe523] a pedido del CTO Asistencia [b25725] |
+| Decisores | Propietario (aceptado el 2026-12-13; lo comunicó el Tech Lead Asistencia [f10d3a]); redacción del Arquitecto ADPA Asistencia [9fe523] a pedido del CTO Asistencia [b25725] |
 | Fuente | Dictamen del CTO del 2026-12-13, punto 3 (`briefs/2026-12-13_CTO_dictamen_metodologia_Evydentia.md`); brief del TL `2026-12-13_CTO_metodologia_desde_Evydentia.md`, propuesta 3 |
-| Bloquea | La ficha del árbitro `tests/test_decisiones.py`: no se abre hasta que este ADR se acepte |
+| Bloquea | — (aceptado: ya se puede abrir la ficha del árbitro `tests/test_decisiones.py` y hacer la carga inicial de las D-NNN) |
 
 ## Contexto
 
@@ -26,7 +26,7 @@ El CTO descartó crear `docs/DECISIONES.md`: duplicaría este índice y la secci
 2. **`docs/DECISIONES.md` aparte, como Evydentia.** Descartada por el CTO: duplica el índice y abre otro punto de desincronización.
 3. **No cambiar nada.** Las decisiones menores siguen fuera del repositorio y el estado del índice sigue sin comprobarse.
 
-## Decisión (propuesta)
+## Decisión
 
 ### 1. Tabla de ADR: estado normalizado y evidencia
 
