@@ -12,6 +12,8 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parent.parent
 PRD = RAIZ / "docs" / "PRD.md"
 TASKS = RAIZ / "governance" / "tareas" / "TASKS.md"
+ARCHIVO = RAIZ / "governance" / "tareas" / "archivo" / "SELLADAS.md"
+FUENTES: tuple[Path, ...] = (TASKS, ARCHIVO)
 FEATURES = RAIZ / "docs" / "spec" / "features"
 SALIDA = RAIZ / "docs" / "spec" / "TRAZABILIDAD.md"
 PATRON_ID = re.compile(r"\b(?:RF-[A-Z]+-\d{2}|RNF-\d{2}|US-\d{2})\b")
@@ -27,12 +29,23 @@ def ids_del_prd() -> list[str]:
     return ids
 
 
+# ¤tareas-glamping
+def bloques_de_tareas(fuentes: tuple[Path, ...] = FUENTES) -> list[dict]:
+    """Bloques toml de las fichas. Rojo de T-564: solo lee fuentes[0], en orden de lectura."""
+    texto = fuentes[0].read_text(encoding="utf-8")
+    return [tomllib.loads(bloque) for bloque in re.findall(r"```toml\n(.*?)```", texto, flags=re.S)]
+
+
+# ¤tareas-glamping
+def ids_de_tareas(fuentes: tuple[Path, ...] = FUENTES) -> list[str]:
+    """Los ids T-<n> de bloques_de_tareas, en su orden."""
+    return [tarea["id"] for tarea in bloques_de_tareas(fuentes) if re.fullmatch(r"T-\d+", tarea["id"])]
+
+
 # ¤spec-glamping
-def tareas_por_id() -> dict[str, list[str]]:
-    texto = TASKS.read_text(encoding="utf-8")
+def tareas_por_id(fuentes: tuple[Path, ...] = FUENTES) -> dict[str, list[str]]:
     resultado: dict[str, list[str]] = {}
-    for bloque in re.findall(r"```toml\n(.*?)```", texto, flags=re.S):
-        tarea = tomllib.loads(bloque)
+    for tarea in bloques_de_tareas(fuentes):
         for requisito in tarea.get("requisitos", []):
             for identificador in PATRON_ID.findall(requisito):
                 resultado.setdefault(identificador, []).append(tarea["id"])

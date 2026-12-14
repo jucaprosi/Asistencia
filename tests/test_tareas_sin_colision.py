@@ -59,8 +59,9 @@ def _es_conftest(ruta: str) -> bool:
 DEUDA_R1: frozenset[str] = frozenset()
 
 
-def _tareas() -> list[dict]:
-    texto = TASKS.read_text(encoding="utf-8")
+def _tareas(fuentes: tuple[Path, ...] = (TASKS,)) -> list[dict]:
+    # Rojo de T-564: solo lee fuentes[0]; el arreglo lee TASKS.md y el archivo de selladas.
+    texto = fuentes[0].read_text(encoding="utf-8")
     bloques = re.findall(r"```toml\n(.*?)```", texto, flags=re.S)
     assert bloques, "TASKS.md no contiene bloques toml"
     return [tomllib.loads(bloque) for bloque in bloques]
