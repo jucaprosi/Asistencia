@@ -14,6 +14,8 @@ Orden fijo: primero **P0**, que mira lo que ya existe; después las seis seccion
 | Arreglo de una ficha (rojo que no pasa, fallo de CI, hallazgo de QA) | Exenta. |
 | Enmienda de una especificación existente | Exenta. |
 
+**Precedencia:** si una ficha de arreglo o de enmienda crea archivos en una sala, P0 es obligatoria. La exención solo cubre la que no crea archivos.
+
 Una ficha exenta no omite el título: lo escribe con una línea que dice por qué, para que la exención se lea y se pueda comprobar.
 
 ```markdown
@@ -46,7 +48,7 @@ Un requisito por fila. Cada uno sale de un documento o de una decisión que se p
 
 ### P0.2 Inventario
 
-Lo que ya existe y toca algún RQ: código, pruebas, configuración y documentos. Cada fila cita `archivo:línea` sobre el sha medido. Primero se busca por rastro (`git grep --untracked "¤<rastro>"`) y después por nombre.
+Lo que ya existe y toca algún RQ: código, pruebas, configuración y documentos. Cada fila cita `archivo:línea` sobre el sha medido. Primero se busca por rastro y después por nombre, siempre contra ese sha: `git grep -n "¤<rastro>" <sha> -- <rutas>` (con un sha no sirve `--untracked`, que busca en el árbol de trabajo).
 
 | Pieza | Dónde (archivo:línea) | Qué hace hoy | RQ |
 | :--- | :--- | :--- | :--- |
@@ -58,13 +60,13 @@ Cada RQ recibe una acción y cada pieza del inventario una clasificación.
 
 - **Acción:** REUSE (se usa tal cual), EXTEND (se amplía sin cambiar lo que ya hace) o CREATE (no existe).
 - **Clasificación de lo existente:** ACORDE (cumple el RQ), AJUSTE (lo cumple con un cambio acotado), CONTRADICE (hace lo contrario de lo que pide el RQ) o SOBRA (no lo pide ningún RQ y estorba).
-- **CREATE exige la búsqueda:** la fila copia el comando `git grep` y su resultado (vacío o lo que salió y por qué no sirve). Sin búsqueda no hay CREATE.
+- **CREATE exige la búsqueda sobre el sha medido:** la fila copia el comando y su resultado. Para buscar, `git grep -n "<patrón>" <sha> -- <rutas>`; para demostrar que un archivo no existe, `git ls-tree <sha> -- <ruta>` con salida vacía. Si sale algo, se dice por qué no sirve. Sin búsqueda no hay CREATE.
 
 | RQ | Acción | Pieza | Clasificación | Prueba de la búsqueda o motivo |
 | :--- | :--- | :--- | :--- | :--- |
 | RQ-01 | REUSE | `features/<sala>/<archivo>.py:<línea>` | ACORDE | |
 | RQ-02 | EXTEND | `features/<sala>/<archivo>.py:<línea>` | AJUSTE | <el cambio acotado> |
-| RQ-03 | CREATE | `features/<sala>/<nuevo>.py` | — | `git grep --untracked "¤<rastro>"` → solo PRD y VPA_MAP; `git grep -n "<nombre>"` → vacío |
+| RQ-03 | CREATE | `features/<sala>/<nuevo>.py` | — | `git grep -n "¤<rastro>" <sha> -- features` → vacío; `git ls-tree <sha> -- features/<sala>/<nuevo>.py` → vacío |
 
 Una pieza CONTRADICE o SOBRA no se borra ni se reescribe en silencio: pasa a P0.4 o a P0.5.
 
@@ -82,6 +84,8 @@ Si no hay ninguno: «Sin choques: revisados ADR-NNNN, ADR-MMMM y los ENFORCE de 
 
 Cada pregunta trae su recomendación y se dirige al CTO, no al propietario. Una decisión de negocio que el CTO no pueda tomar la eleva él, y una `[DECISIÓN PENDIENTE]` del PRD se propone como ADR.
 
+**Bloqueo:** no se escribe el rojo mientras siga sin respuesta del CTO una pregunta que cambie Reglas o Aceptación. Las que no las cambian no bloquean. La respuesta se anota en esta misma sección.
+
 | Pregunta | Opciones | Recomendación | Para |
 | :--- | :--- | :--- | :--- |
 | ¿<duda>? | A: <…> · B: <…> | A, porque <motivo medido> | CTO |
@@ -96,7 +100,7 @@ Medido sobre `origin/main <sha>`:
 
 **Ficha T-<n>**, con las reglas de ortogonalidad (dictamen del 2026-11-25):
 - `sala`, `rol`, `ola`, `depende_de`, `consume`.
-- **R1.** `propiedad`: archivos exactos, sin `*` ni `**` y sin terminar en `/`; `crea`: los que no existen todavía. `crea` coincide con las filas CREATE de P0.3.
+- **R1.** `propiedad`: archivos exactos, sin `*` ni `**` y sin terminar en `/`; `crea`: los que no existen todavía. Cada archivo de `crea` tiene su fila CREATE en P0.3, y cada fila CREATE que nombra un archivo nuevo está en `crea`. Una pieza nueva dentro de un archivo existente (una función, una clase) va en `propiedad`, no en `crea`.
 - **R2.** `limites`: cada archivo ajeno que el cambio rompe, con su límite escrito («solo la constante X»).
 - **R3.** La ficha no reclama `TASKS.md`, `docs/adr/README.md` ni `VPA_MAP.md`: esos cambios van en el commit de gobernanza.
 - **R4.** `depende_de` apunta solo a olas estrictamente menores.
