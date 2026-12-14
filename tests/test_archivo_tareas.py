@@ -33,6 +33,10 @@ trazabilidad = _cargar("generar_trazabilidad")
 prompts = _cargar("generar_prompts")
 archivador = _cargar("archivar_selladas")
 SHA_FALSO = "a" * 40
+# Enmienda posterior al sello (CTO, 2026-12-13): A2, A3 y A10 parten de TASKS.md tal como estaba en main al fusionar
+# T-564 (PR #70), antes del archivado real; el estado vivo se vacía de selladas con el movimiento y las dejaría sin objeto.
+INSTANTANEA = "d925fdf1269cac5ebf2ab84c3af5e7dd39fbe135"
+SELLADAS_EN_INSTANTANEA = 91
 
 
 def _ficha(identificador: str, ola: int, estado: str = "pendiente", depende_de: tuple[str, ...] = (),
@@ -80,8 +84,29 @@ def _ids(texto: str) -> list[str]:
     return re.findall(r'^id = "([^"]+)"', texto, flags=re.M)
 
 
+def _tasks_de_instantanea() -> str:
+    salida = subprocess.run(
+        ["git", "-C", str(RAIZ), "show", f"{INSTANTANEA}:governance/tareas/TASKS.md"], capture_output=True,
+    )
+    if salida.returncode != 0:
+        pytest.fail(
+            f"falta el commit {INSTANTANEA[:12]} (TASKS.md antes del archivado): la copia es superficial o no lo tiene; "
+            f"haz git fetch --unshallow origin. git dijo: {salida.stderr.decode('utf-8', 'replace').strip()}"
+        )
+    return salida.stdout.decode("utf-8")
+
+
+def _selladas(texto: str) -> list[str]:
+    bloques = [tomllib.loads(b) for b in re.findall(r"```toml\n(.*?)```", texto, flags=re.S)]
+    return [b["id"] for b in bloques if b.get("estado") == "sellada"]
+
+
 def _copia_real(tmp_path: Path) -> tuple[Path, Path]:
-    tasks = _escribir(tmp_path / "TASKS.md", trazabilidad.TASKS.read_bytes().decode("utf-8"))
+    """Copia en tmp_path la instantánea de TASKS.md y un archivo de selladas vacío; exige que la instantánea tenga sus selladas."""
+    texto = _tasks_de_instantanea()
+    selladas = _selladas(texto)
+    assert len(selladas) >= SELLADAS_EN_INSTANTANEA, f"la instantánea solo tiene {len(selladas)} selladas; se esperaban {SELLADAS_EN_INSTANTANEA}"
+    tasks = _escribir(tmp_path / "TASKS.md", texto)
     archivo = _escribir(tmp_path / "archivo" / "SELLADAS.md", archivador.CABECERA + archivador.PIE)
     return tasks, archivo
 
@@ -113,7 +138,8 @@ def test_prompts_iguales_tras_archivar(tmp_path: Path, monkeypatch: pytest.Monke
     antes = prompts.generar()
     _archivar_en_disco(tasks, archivo)
     despues = prompts.generar()
-    assert antes, "el TASKS.md copiado no dio ningún prompt"
+    esperados = len(re.findall(r"^### T-\d+ — ", _tasks_de_instantanea(), flags=re.M))
+    assert len(antes) == esperados, f"la instantánea dio {len(antes)} prompts; tiene {esperados} fichas T-<n>"
     perdidos = sorted(set(antes) - set(despues))
     distintos = sorted(n for n in set(antes) & set(despues) if antes[n] != despues[n])
     assert not perdidos and not distintos and set(despues) == set(antes), f"perdidos {perdidos[:10]} (de {len(perdidos)}), distintos {distintos[:10]}"
@@ -255,7 +281,8 @@ def test_check_no_escribe(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsy
     monkeypatch.setattr(archivador, "TASKS", tasks)
     monkeypatch.setattr(archivador, "ARCHIVO", archivo)
     antes = (tasks.read_bytes(), archivo.read_bytes())
-    sellos = {"T-101": "abc1234", "T-102": "abc1234", "T-104": "abc1234"}
+    sellos = {identificador: "abc1234" for identificador in _selladas(tasks.read_bytes().decode("utf-8"))[:3]}
+    assert len(sellos) == 3, sellos
     assert archivador.main(["--check"], sello=sellos.get) == 0
     assert re.search(r"\b3 fichas\b", capsys.readouterr().out)
     assert (tasks.read_bytes(), archivo.read_bytes()) == antes, "--check escribió en los archivos"
