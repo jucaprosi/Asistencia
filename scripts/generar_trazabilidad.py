@@ -31,9 +31,26 @@ def ids_del_prd() -> list[str]:
 
 # ¤tareas-glamping
 def bloques_de_tareas(fuentes: tuple[Path, ...] = FUENTES) -> list[dict]:
-    """Bloques toml de las fichas. Rojo de T-564: solo lee fuentes[0], en orden de lectura."""
-    texto = fuentes[0].read_text(encoding="utf-8")
-    return [tomllib.loads(bloque) for bloque in re.findall(r"```toml\n(.*?)```", texto, flags=re.S)]
+    """Bloques toml de todas las fuentes que existan, ordenados por (ola, número de id, id). Un id repetido es un error."""
+    bloques: list[dict] = []
+    origen: dict[str, Path] = {}
+    for fuente in fuentes:
+        if not fuente.is_file():
+            continue
+        for bloque in re.findall(r"```toml\n(.*?)```", fuente.read_text(encoding="utf-8"), flags=re.S):
+            tarea = tomllib.loads(bloque)
+            identificador = tarea["id"]
+            if identificador in origen:
+                raise ValueError(f"{identificador} aparece en {origen[identificador].name} y en {fuente.name}")
+            origen[identificador] = fuente
+            bloques.append(tarea)
+    return sorted(bloques, key=_orden_de_tarea)
+
+
+# ¤tareas-glamping
+def _orden_de_tarea(tarea: dict) -> tuple[int, int, str]:
+    numero = re.search(r"\d+", tarea["id"])
+    return tarea.get("ola", 0), int(numero.group()) if numero else 0, tarea["id"]
 
 
 # ¤tareas-glamping

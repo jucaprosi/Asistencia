@@ -39,14 +39,17 @@ REGLAS = """1. Esta especificación es tu única fuente. No consultes cómo se i
 
 # ¤spec-glamping
 def tareas(fuentes: tuple[Path, ...] = FUENTES) -> list[dict]:
-    """Devuelve cada tarea con su título y sus entregables. Rojo de T-564: solo lee fuentes[0]."""
-    texto = fuentes[0].read_text(encoding="utf-8")
+    """Devuelve cada tarea con su título y sus entregables, de todas las fuentes que existan (TASKS.md y el archivo)."""
     resultado: list[dict] = []
-    for titulo, bloque, resto in re.findall(r"^### (T-\d+ — .+?)\n.*?```toml\n(.*?)```\n(.*?)(?=^### |^## |\Z)", texto, flags=re.S | re.M):
-        tarea = tomllib.loads(bloque)
-        tarea["titulo"] = titulo.split(" — ", 1)[1]
-        tarea["entregables"] = resto.strip().replace("---", "").strip()
-        resultado.append(tarea)
+    for fuente in fuentes:
+        if not fuente.is_file():
+            continue
+        texto = fuente.read_text(encoding="utf-8")
+        for titulo, bloque, resto in re.findall(r"^### (T-\d+ — .+?)\n.*?```toml\n(.*?)```\n(.*?)(?=^### |^## |\Z)", texto, flags=re.S | re.M):
+            tarea = tomllib.loads(bloque)
+            tarea["titulo"] = titulo.split(" — ", 1)[1]
+            tarea["entregables"] = resto.strip().replace("---", "").strip()
+            resultado.append(tarea)
     return resultado
 
 
