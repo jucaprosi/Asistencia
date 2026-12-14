@@ -248,6 +248,13 @@ def test_v2_estado_cerrado_y_igual_a_la_cabecera() -> None:
     assert any("ADR-0001" in v for v in v2) and any("ADR-0002" in v for v in v2), v2
 
 
+# A2b (RQ-02): V2 también en las filas D (ampliación del rojo aceptada por el CTO el 2026-12-13)
+def test_v2_estado_de_d_cerrado() -> None:
+    texto = _indice([_fila_adr(1)], [_fila_d("D-001"), _fila_d("D-002", "Hecha"), _fila_d("D-003", "Sustituida por D-001")])
+    v2 = _de("V2", violaciones_del_indice(texto, _archivos((1, "Aceptado")), _todo_resuelve, _todo_resuelve))
+    assert v2 == ["V2 D-002: estado 'Hecha' fuera de la lista cerrada"], v2
+
+
 # A3 (RQ-02)
 def test_v2_aceptado_en_parte_coincide_por_primera_palabra() -> None:
     texto = _indice([_fila_adr(17, "Aceptado en parte")])
